@@ -31,7 +31,6 @@ QUEST = "TLM_RemoteProbe"
 PROBE = """Scriptname TLM:RemoteProbe extends Quest
 int heard = 0
 int activated = 0
-int wrongType = 0
 int epoch = 0
 int result = 0
 int stale = 0
@@ -49,8 +48,28 @@ Function Deaf(Actor who)
  UnregisterForRemoteEvent(who,"OnPlayerLoadGame")
 EndFunction
 
-Function ListenForActivation(Actor who)
- RegisterForRemoteEvent(who,"OnActivate")
+Function ListenForActivation(ObjectReference what)
+ RegisterForRemoteEvent(what,"OnActivate")
+EndFunction
+
+Function ListenForLoadOn(ObjectReference what)
+ RegisterForRemoteEvent(what,"OnPlayerLoadGame")
+EndFunction
+
+Function ListenForItems(Actor who)
+ RegisterForRemoteEvent(who,"OnItemAdded")
+EndFunction
+
+Function ListenToQuest(Quest which)
+ RegisterForRemoteEvent(which,"OnStageSet")
+EndFunction
+
+Function Halt()
+ Stop()
+EndFunction
+
+Function Again()
+ Start()
 EndFunction
 
 Function Ask(Actor who)
@@ -86,10 +105,6 @@ Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akAct
  activated += 1
  lastActivator = akActionRef
 EndEvent
-
-Event Quest.OnActivate(Quest akSender, ObjectReference akActionRef)
- wrongType += 1
-EndEvent
 """
 
 ON_ALIAS = """Scriptname TLM:RemoteAlias extends ReferenceAlias
@@ -113,6 +128,8 @@ PLUGIN = {"Records": [], "Messages": [], "Cells": [], "Npcs": [], "Quests": [{
     "EditorId": QUEST, "Flags": ["StartGameEnabled"], "Stages": [], "Objectives": [],
     "Aliases": [{"Id": 0, "Name": "Player", "Kind": "reference", "Flags": [], "Fill": None,
                  "Scripts": [{"Name": "TLM:RemoteAlias", "Props": []}]}],
+    "Scripts": [{"Name": "TLM:RemoteProbe", "Props": []}]}, {
+    "EditorId": "TLM_RemoteOther", "Flags": ["StartGameEnabled"], "Stages": [], "Objectives": [], "Aliases": [],
     "Scripts": [{"Name": "TLM:RemoteProbe", "Props": []}]}]}
 
 
@@ -122,6 +139,18 @@ def parse(text):
 
 def script(*lines):
     return parse("Scriptname Probe extends Quest\n" + "\n".join(lines) + "\n")
+
+
+def loaded(*lines, natives=NATIVES):
+    """A session on one quest script of these lines. Raises what the stand-in raises on loading it."""
+    folder = Path(tempfile.mkdtemp(prefix="tlm-remote-one-"))
+    (folder / "RemoteProbe.psc").write_text("Scriptname TLM:RemoteProbe extends Quest\n" + "\n".join(lines) + "\n")
+    made = {"Records": [], "Messages": [], "Cells": [], "Npcs": [], "Quests": [dict(PLUGIN["Quests"][1], EditorId=QUEST)]}
+    (folder / "plugin.json").write_text(json.dumps(made))
+    s = Session(folder, folder / "plugin.json", None, natives)
+    s.enter_game()
+    s.run(s.now + 1.0)
+    return s
 
 
 class Probe:
@@ -138,6 +167,8 @@ class Probe:
         self.alias.ref = s.player
         self.on_quest = self.quest.scripts[0]
         self.on_alias = self.alias.scripts[0]
+        self.other_quest = s.quests["TLM_RemoteOther"]
+        self.on_other = self.other_quest.scripts[0]
         self.step()
 
     def step(self, seconds=1.0):
@@ -191,11 +222,6 @@ class TheParser(unittest.TestCase):
     def test_a_type_in_a_namespace_qualifies_an_event(self):
         fn = script("Event TLM:Other.OnThing(TLM:Other akSender, int aiCount)", "EndEvent").functions["tlm:other.onthing"]
         self.assertEqual((fn.source_type, fn.event_name), ("TLM:Other", "OnThing"))
-
-    def test_two_types_may_each_have_their_handler_of_one_event(self):
-        s = script("Event Actor.OnActivate(Actor akSender, ObjectReference akActionRef)", "EndEvent",
-                   "Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akActionRef)", "EndEvent")
-        self.assertEqual(sorted(s.functions), ["actor.onactivate", "objectreference.onactivate"])
 
     def test_what_is_malformed_is_refused(self):
         for name, lines, said in (
@@ -285,14 +311,80 @@ class TheStandIn(unittest.TestCase):
         p.step(0.1)
         self.assertEqual((p.v("heard"), p.v("activated")), (0, 0))
 
-    def test_the_handler_qualified_with_a_type_the_sender_is_hears_it(self):
+    def test_an_actors_activation_reaches_the_handler_of_the_type_that_declares_it(self):
+        """OnActivate is declared on ObjectReference (tools/papyrus_natives.json). An actor is the
+        sender; the handler is ObjectReference's, and it is called once."""
         p = Probe()
         somebody = sim.Actor(sim.Form("Somebody", "Npc", has_model=True))
         p.call("ListenForActivation", somebody)
         p.s.ref_event(somebody, "OnActivate", [p.s.player], 0)
         p.step(0.1)
-        # An actor is an ObjectReference and not a Quest: one handler of the two.
-        self.assertEqual((p.v("activated"), p.v("lastActivator"), p.v("wrongType")), (1, p.s.player, 0))
+        self.assertEqual((p.v("activated"), p.v("lastActivator"), p.v("heard")), (1, p.s.player, 0))
+
+    def test_a_handler_qualified_with_a_type_that_does_not_declare_the_event_is_refused(self):
+        activate = "(%s akSender, ObjectReference akActionRef)"
+        for name, lines, said in (
+                ("Actor.OnActivate", ("Event Actor.OnActivate" + activate % "Actor", "EndEvent"),
+                 "Actor.OnActivate: the event OnActivate is declared on objectreference"),
+                ("Actor.OnActivate beside the right one",
+                 ("Event ObjectReference.OnActivate" + activate % "ObjectReference", "EndEvent",
+                  "Event Actor.OnActivate" + activate % "Actor", "EndEvent"),
+                 "Actor.OnActivate: the event OnActivate is declared on objectreference"),
+                ("Quest.OnActivate", ("Event Quest.OnActivate" + activate % "Quest", "EndEvent"),
+                 "Quest.OnActivate: the event OnActivate is declared on objectreference"),
+                ("ObjectReference.OnPlayerLoadGame", ("Event ObjectReference.OnPlayerLoadGame(ObjectReference akSender)", "EndEvent"),
+                 "ObjectReference.OnPlayerLoadGame: the event OnPlayerLoadGame is declared on actor"),
+                ("ReferenceAlias.OnDeath", ("Event ReferenceAlias.OnDeath(ReferenceAlias akSender, Actor akKiller)", "EndEvent"),
+                 "ReferenceAlias.OnDeath: the event OnDeath is declared on actor"),
+                ("ScriptObject.OnPlayerLoadGame", ("Event ScriptObject.OnPlayerLoadGame(ScriptObject akSender)", "EndEvent"),
+                 "is declared on actor")):
+            with self.subTest(name):
+                with self.assertRaises(sim.SimError) as refused:
+                    loaded(*lines)
+                self.assertIn(said, str(refused.exception))
+
+    def test_the_handlers_the_declarations_allow_are_loaded(self):
+        s = loaded("Event Actor.OnPlayerLoadGame(Actor akSender)", "EndEvent",
+                   "Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akActionRef)", "EndEvent",
+                   "Event Actor.OnDeath(Actor akSender, Actor akKiller)", "EndEvent")
+        self.assertEqual(s.remote_events, [])
+
+    def test_an_event_the_table_does_not_declare_cannot_be_registered_for(self):
+        """Its handler cannot be judged when the script is loaded; the registration is where it stops."""
+        p = Probe()
+        with self.assertRaises(sim.SimError) as refused:
+            p.call("ListenForItems", p.s.player)
+        self.assertIn("records no declaration of that event", str(refused.exception))
+        self.assertEqual(p.s.remote_events, [])
+
+    def test_without_the_table_of_declarations_nothing_is_registered(self):
+        s = loaded("Function Listen(Actor who)", ' RegisterForRemoteEvent(who,"OnPlayerLoadGame")', "EndFunction",
+                   "Event Actor.OnPlayerLoadGame(Actor akSender)", "EndEvent", natives=None)
+        inst = s.quests[QUEST].scripts[0]
+        s.spawn(s.call(inst, inst.script.functions["listen"], [s.player]), "Listen")
+        with self.assertRaises(sim.SimError) as refused:
+            s.run(s.now + 0.1)
+        self.assertIn("records no declaration of that event", str(refused.exception))
+        self.assertEqual(s.remote_events, [])
+
+    def test_an_object_that_does_not_have_the_event_cannot_be_registered_on(self):
+        p = Probe()
+        thing = sim.ObjectReference(sim.Form("Something", "MiscItem", has_model=True))
+        with self.assertRaises(sim.SimError) as refused:
+            p.call("ListenForLoadOn", thing)                      # OnPlayerLoadGame is Actor's; this is no actor
+        self.assertIn("the event is declared on actor, which this object is not", str(refused.exception))
+        self.assertEqual(p.s.remote_events, [])
+        p.call("ListenForActivation", thing)                      # OnActivate is ObjectReference's
+        self.assertEqual(len(p.s.remote_events), 1)
+
+    def test_a_quests_events_are_not_registered_for(self):
+        """The stand-in sends remote events of references only, and says so instead of keeping a
+        registration it would never answer."""
+        p = Probe()
+        with self.assertRaises(sim.SimError) as refused:
+            p.call("ListenToQuest", p.other_quest)
+        self.assertIn("the stand-in sends remote events of references only", str(refused.exception))
+        self.assertEqual(p.s.remote_events, [])
 
     def test_nothing_can_be_registered_for_on_none(self):
         p = Probe()
@@ -325,13 +417,68 @@ class TheStandIn(unittest.TestCase):
         p.load()
         self.assertEqual((p.v("heard"), p.v("remote", p.on_alias)), (0, 1))
 
-    def test_a_registration_stands_while_the_quest_is_stopped(self):
-        """[assumed] It is the script's, not the running quest's."""
+    def test_stopping_the_quest_removes_the_registrations_of_its_scripts_and_its_aliases(self):
         p = Probe()
         p.call("Listen", p.s.player)
-        p.quest.running = False
+        p.call("Listen", p.s.player, inst=p.on_alias)
+        p.call("Listen", p.s.player, inst=p.on_other)
+        self.assertEqual(len(p.s.remote_events), 3)
+        p.call("Halt")                                            # the script calls Stop() on its own quest
+        self.assertFalse(p.quest.running)
+        self.assertTrue(p.other_quest.running)
+        self.assertEqual([k[0] for k in p.s.remote_events], [p.on_other])
         p.load()
-        self.assertEqual((p.v("heard"), p.v("own", p.on_alias)), (1, 0))
+        self.assertEqual((p.v("heard"), p.v("remote", p.on_alias), p.v("heard", p.on_other)), (0, 0, 1))
+
+    def test_starting_the_quest_again_does_not_bring_them_back(self):
+        p = Probe()
+        p.call("Listen", p.s.player)
+        p.call("Listen", p.s.player, inst=p.on_alias)
+        p.call("Halt")
+        p.call("Again")
+        self.assertTrue(p.quest.running)
+        self.assertEqual(p.s.remote_events, [])
+        p.load()
+        self.assertEqual((p.v("heard"), p.v("remote", p.on_alias)), (0, 0))
+        p.call("Listen", p.s.player)                              # asked for again, it is heard again
+        p.load()
+        self.assertEqual((p.v("heard"), p.v("remote", p.on_alias)), (1, 0))
+
+    def test_an_event_sent_before_the_stop_is_not_heard_after_it(self):
+        p = Probe()
+        p.call("Listen", p.s.player)
+        p.s.actor_event(p.s.player, "OnPlayerLoadGame", [], 1.0)
+        p.step(2.0)
+        self.assertEqual(p.v("heard"), 1)
+        p.call("Halt")
+        p.load()
+        self.assertEqual((p.v("heard"), p.s.remote_events), (1, []))
+
+    def test_a_script_of_a_stopped_quest_cannot_register(self):
+        p = Probe()
+        p.call("Halt")
+        for inst in (p.on_quest, p.on_alias):
+            with self.subTest(inst.script.name):
+                with self.assertRaises(sim.SimError) as refused:
+                    p.call("Listen", p.s.player, inst=inst)
+                self.assertIn("which is not running: what the game does has not been seen", str(refused.exception))
+        self.assertEqual(p.s.remote_events, [])
+
+    def test_stopping_twice_and_stopping_with_nothing_registered_change_nothing(self):
+        p = Probe()
+        p.call("Listen", p.s.player, inst=p.on_other)
+        p.call("Halt")
+        p.call("Halt")
+        self.assertEqual(([k[0] for k in p.s.remote_events], p.errors()), ([p.on_other], []))
+
+    def test_a_stop_while_an_owned_request_waits_leaves_nothing_registered(self):
+        p = Probe()
+        p.call("Ask", p.s.player)
+        self.assertEqual((p.v("busy"), len(p.s.remote_events)), (True, 1))
+        p.call("Halt")
+        self.assertEqual(p.s.remote_events, [])
+        p.load()                                                  # nobody of this quest hears it
+        self.assertEqual(p.v("heard"), 0)
 
     def test_a_load_ends_the_owned_request_and_its_registration(self):
         p = Probe()
