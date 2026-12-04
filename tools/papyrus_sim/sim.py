@@ -396,6 +396,9 @@ class Session:
         self.order = 0
         self.distance_watches: List[dict] = []
         self.hit_watches = []
+        # RegisterForRemoteEvent: (the script instance, the object whose event it asked for, the event's
+        # name in lower case), in the order they were asked for.
+        self.remote_events: List[tuple] = []
         self.menu_watches = {}
         self.open_menus = set()
         self.menu_mode = False
@@ -686,6 +689,30 @@ class Session:
                         self.send_event(inst, event, args, delay)
                     for name, props in alias.default_scripts:
                         self._default_alias_script(alias, name, props, event, args, delay)
+        self.remote_event(ref, event, args, delay)
+
+    def remote_event(self, source, event: str, args: list, delay: float = 0.0):
+        """An event of an object, sent to every script that registered for it with
+        RegisterForRemoteEvent and has not unregistered since. [documented] (Creation Kit wiki, "Remote
+        Events") the handler is "Event <ScriptType>.<EventName>(<ScriptType> akSender, ...)": it is given
+        the sender first, then the event's own arguments, and it is not the script's handler of an event
+        of that name on its own object. [assumed] the handler that hears it is the one qualified with a
+        type the sender is; a registration with no such handler hears nothing; a registration is the
+        script's, not its quest's, and stands whether or not the quest is running. Not seen in the game.
+        Only events of references reach here (through ref_event). Events of quests and other forms,
+        and custom events, are not sent to registered scripts by the stand-in."""
+        low = event.lower()
+        for inst, registered, name in list(self.remote_events):
+            if registered is not source or name != low:
+                continue
+            for fn in inst.script.functions.values():
+                if fn.source_type is None or fn.event_name.lower() != low:
+                    continue
+                native = NATIVE_TYPES.get(fn.source_type.lower())
+                if native is None or native is object or not isinstance(source, native):
+                    continue
+                self.later(delay, "%s.%s" % (inst.script.name, fn.name),
+                           lambda inst=inst, fn=fn: self.call(inst, fn, [source] + list(args)))
 
     def _default_alias_script(self, alias: Alias, name: str, props: dict, event: str, args: list, delay: float):
         """What the Creation Kit wiki says the game's own script does.
@@ -1317,6 +1344,31 @@ class Session:
     def n_scriptobject_canceltimer(self, obj, context, timer_id=0):
         inst = self._need_context(context, "CancelTimer")
         self.timers.pop((id(inst), timer_id), None)
+
+    # remote events belong to the script that asks, as timers do.
+    def n_scriptobject_registerforremoteevent(self, obj, context, source, event):
+        # [SDK] ScriptObject.psc:133 bool RegisterForRemoteEvent(ScriptObject akEventSource,
+        # ScriptEventName asEventName), native. [assumed] true once the registration stands, also for
+        # one that stood already (it is then not made twice), and false with an error in the log for a
+        # source that is None. Whether the game refuses anything else has not been seen.
+        inst = self._need_context(context, "RegisterForRemoteEvent")
+        source = unwrap(source)
+        if source is None:
+            self.papyrus_error("Cannot register for the remote event %s of a None object" % event, inst)
+            return False
+        key = (inst, source, str(event).lower())
+        if not any(k[0] is inst and k[1] is source and k[2] == key[2] for k in self.remote_events):
+            self.remote_events.append(key)
+        return True
+
+    def n_scriptobject_unregisterforremoteevent(self, obj, context, source, event):
+        # [SDK] ScriptObject.psc:238, native, returns nothing. [assumed] one that does not stand is
+        # left alone. An event already on its way when this is called still arrives: [assumed], as an
+        # event of the game's that was sent before the script unregistered.
+        inst = self._need_context(context, "UnregisterForRemoteEvent")
+        source = unwrap(source)
+        low = str(event).lower()
+        self.remote_events = [k for k in self.remote_events if not (k[0] is inst and k[1] is source and k[2] == low)]
 
     def _ref_of(self, thing) -> Optional[ObjectReference]:
         thing = unwrap(thing)
