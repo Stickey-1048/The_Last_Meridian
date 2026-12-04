@@ -2073,6 +2073,10 @@ bool Function OfferAdaBrakeInquiry(Actor speakerActor)
     EndIf
    EndIf
   EndIf
+ ElseIf choice == 0
+  ; The purchase question was chosen but this owned conversation was lost while the menu was open.
+  ; Say so only: nothing is recorded, advanced or retried, and "Something else"/"Not now"/no answer stay silent.
+  Debug.Notification("Conversation interrupted. Ask Ada about the brake shoes again when she is available.")
  EndIf
  Actor listener = inquiryPlayer
  FinishInquiry(generation)
