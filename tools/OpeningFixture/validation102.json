@@ -1,0 +1,42 @@
+{
+  "scope": "Modeled quest-state reads only; not native/game or route acceptance",
+  "baseCommit": "c31453c",
+  "focusedAdapter": {
+    "command": "python -m unittest discover -s tools/OpeningFixture -p test_opening_fixture.py -v",
+    "exitCode": 0,
+    "tests": 30
+  },
+  "extraCoreSuite": {
+    "command": "python -m unittest discover -s tools/papyrus_sim -p test_sim.py",
+    "exitCode": 1,
+    "tests": 29,
+    "failures": 14,
+    "reason": "Fresh isolated worktree lacks generated build/sim/TheLastMeridian.json; all14 failures are fixture-missing setup checks; no broader build performed"
+  },
+  "honestPrologueAttempt": {
+    "started by stored flags": [],
+    "call": "TLM_OpeningPrologue.QueuePrologue()",
+    "stopped at": "TLM:OpeningPrologue line 104: Unresolved<owned Quest TLM_WS_Entry 00091C:TLMWorldSlice.esp>.IsRunning is not modelled by the stand-in",
+    "running after": [],
+    "boxes answered": [],
+    "messages shown": [],
+    "trace": []
+  },
+  "sdk": {
+    "questPSCSHA256": "6414F8468913BD6897995FE9F0D0FF2B3C9DDA13AD05CAA57A05464AF93BA777",
+    "signatures": [
+      "bool Function IsRunning() native",
+      "int Function GetCurrentStageID() native"
+    ],
+    "semantics": "GetCurrentStageID obtains highest completed stage; zero is existing modeled empty-list convention, not observed native state"
+  },
+  "unresolved91CStillRefused": true,
+  "noMetadataPinsChanged": true,
+  "noStartLoadAliasBehaviorAdded": true,
+  "noFullRouteOrDispatchClaim": true,
+  "sourceFilesSHA256": {
+    "tools/papyrus_sim/sim.py": "047E0437FB4BBBCF0C4D310E82E2A18F80E36D0AA1B191449ABD9D82A87531CF",
+    "tools/OpeningFixture/opening_fixture.py": "E8FEECBCA98B7EE63242A6FED4585368C9324A1602C5A15313CA4EC84CD6322C",
+    "tools/OpeningFixture/test_opening_fixture.py": "FCB2AF6BB808C92A01B57938E0E2B4FDB11A2F60C98ADC50E52EF11C92D352E8"
+  }
+}
