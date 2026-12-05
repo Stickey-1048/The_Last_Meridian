@@ -277,6 +277,24 @@ NATIVE_TYPES = {
     "miscobject": Form, "book": Form, "actorbase": Form, "static": Form, "package": Form,
 }
 GLOBAL_SCRIPTS = {"game", "debug", "utility", "math", "sound"}
+# Which of the game's scripts extends which. [documented] Creation Kit wiki, the script objects'
+# own pages ("Actor Script ... extends ObjectReference"); not read from the SDK in this repository.
+# Only the types the stand-in knows.
+SCRIPT_PARENTS = {
+    "actor": "objectreference", "objectreference": "form", "quest": "form", "referencealias": "alias",
+    "alias": "scriptobject", "form": "scriptobject", "message": "form", "globalvariable": "form",
+    "faction": "form", "cell": "form", "miscobject": "form", "book": "form", "actorbase": "form",
+    "static": "form", "package": "form", "sound": "form",
+}
+
+
+def script_ancestors(type_name: str) -> List[str]:
+    """The scripts a script inherits from, nearest first; nothing for a type not listed."""
+    found, at = [], SCRIPT_PARENTS.get(type_name.lower())
+    while at is not None and at not in found:
+        found.append(at)
+        at = SCRIPT_PARENTS.get(at)
+    return found
 
 
 def unwrap(v):
@@ -743,20 +761,29 @@ class Session:
 
     def _check_remote_handlers(self):
         """[documented] (Creation Kit wiki, "Remote Events") a remote handler is qualified with the
-        script that DEFINES the event, not with any script the sender also is: OnActivate is
-        ObjectReference's, so "Event Actor.OnActivate" is refused by the compiler. A handler
-        qualified with another type than the table records for its event stops the session, as a
-        script that does not compile. An event the table does not record cannot be judged here; a
-        script that registers for one is stopped then (RegisterForRemoteEvent)."""
+        script that DECLARES the event, not with a script that inherits it: OnActivate is declared on
+        ObjectReference, so "Event Actor.OnActivate" is refused by the compiler.
+
+        The table of declarations (tools/papyrus_natives.json) is NOT complete, and is never used
+        here as proof that a script does not declare an event. Review of the SDK reports, for
+        instance, that ReferenceAlias declares OnDeath and OnActivate of its own, which the table
+        does not record. So only one case is refused when a script is loaded: a qualifier that
+        inherits the event from a script the table DOES record as declaring it (Actor under
+        ObjectReference). Every other qualifier the table does not record is loaded and not judged;
+        the stand-in never calls such a handler, and a registration that would need one stops the
+        session as not modelled (RegisterForRemoteEvent). Events recorded on ScriptObject, which
+        everything inherits from, are not judged either."""
         for script in self.scripts.values():
             for fn in script.functions.values():
                 if fn.source_type is None:
                     continue
-                owners = self._event_owners(fn.event_name)
-                if owners is not None and fn.source_type.lower() not in owners:
-                    raise SimError("%s line %d: %s: the event %s is declared on %s, and a remote handler is qualified with the "
-                                   "script that declares the event" % (script.name, fn.line, fn.name, fn.event_name,
-                                                                       " or ".join(sorted(owners))))
+                owners = self._event_owners(fn.event_name) or set()
+                qualifier = fn.source_type.lower()
+                above = [o for o in script_ancestors(qualifier) if o in owners and o != "scriptobject"]
+                if qualifier not in owners and above:
+                    raise SimError("%s line %d: %s: %s inherits the event %s from %s, which declares it, and a remote handler "
+                                   "is qualified with the script that declares the event"
+                                   % (script.name, fn.line, fn.name, fn.source_type, fn.event_name, above[0]))
 
     def _defining_type(self, source, event: str):
         """The one type that declares this event for this sender (lower case), or None."""
@@ -776,8 +803,12 @@ class Session:
         event's own arguments, and it is not the script's handler of an event of that name on its
         own object. The declaring type is read from tools/papyrus_natives.json; exactly one handler
         of a script can hear one event. [assumed] a registration with no such handler hears nothing;
-        a script of a quest that is not running hears nothing, as with its own events. Not seen in
-        the game. Only events of references reach here (through ref_event)."""
+        a script of a quest that is not running hears nothing, as with its own events.
+        [assumed, and a choice] who hears an event is settled when it is SENT: an event already on
+        its way to a handler is still delivered if the script unregisters or its quest stops before
+        it arrives, as the stand-in does with a script's own events. The game may instead drop it;
+        neither has been seen, and a script has to be right under both. Not seen in the game. Only
+        events of references reach here (through ref_event)."""
         low = event.lower()
         defining = self._defining_type(source, event)
         if defining is None:
@@ -1460,9 +1491,18 @@ class Session:
         if not isinstance(source, ObjectReference):
             raise SimError("%s: RegisterForRemoteEvent(%r, %s): the stand-in sends remote events of references only"
                            % (inst.script.name, source, event))
-        if self._defining_type(source, str(event)) is None:
-            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the event is declared on %s, which this object is not"
+        defining = self._defining_type(source, str(event))
+        if defining is None:
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the table records the event on %s only, and this object is "
+                           "none of those. Not answered: the table is not complete, so this does not say the game refuses it"
                            % (inst.script.name, source, event, " or ".join(sorted(owners))))
+        others = sorted({fn.source_type for fn in inst.script.functions.values() if fn.source_type is not None
+                         and fn.event_name.lower() == str(event).lower() and fn.source_type.lower() != defining})
+        if others and not any(fn.source_type is not None and fn.event_name.lower() == str(event).lower()
+                              and fn.source_type.lower() == defining for fn in inst.script.functions.values()):
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the script's handler of it is qualified with %s; the stand-in "
+                           "calls only one qualified with %s, where the table records the event. Not modelled: this does "
+                           "not say the game refuses that handler" % (inst.script.name, source, event, ", ".join(others), defining))
         quest = self._owning_quest(inst)
         if quest is not None and not quest.running:
             raise SimError("%s: RegisterForRemoteEvent from a script of %s, which is not running: what the game does has "
