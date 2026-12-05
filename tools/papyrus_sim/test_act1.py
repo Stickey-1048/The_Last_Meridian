@@ -161,9 +161,14 @@ class WhatTheAuditCatches(unittest.TestCase):
     def test_a_marshal_who_is_alive(self):
         def alive(data):
             placed(data, "Marshal")["StartsDead"] = False
-        s = self.run_with(alive)
+        # Normal loaded-section setup now performs the one natural death transition.
+        self.assertEqual(summary(self.run_with(alive))["failed"], 0)
+        scripts = changed_scripts("Act1Walk.psc", "\t\t\tbody.Kill()\n",
+                                  "\t\t\t; mutant: omitted marshal death transition\n")
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(alive, scripts=scripts)
         self.assert_fails_on(s, "the marshal is dead")
-        # ... and the scenario kills him and goes on to the end.
+        # The audit detects the living marshal without issuing a second death transition.
         self.assertTrue(summary(s)["ends_by_itself"])
         self.assertEqual(summary(s)["failed"], 1, failures(s))
 
