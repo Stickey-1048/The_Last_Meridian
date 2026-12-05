@@ -1105,7 +1105,8 @@ class TheLinesAndTheScript(unittest.TestCase):
         share = messages[MSG + "DunmoreShare"]["Buttons"]
         self.assertEqual([b["Text"] for b in hold], [
             "[Risk combat] Pritchard hangs road-takers. Leave.",
-            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away."])
+            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.",
+            "[Call for help] Sheriff! Over here!"])
         self.assertEqual([b["Text"] for b in share], ["Take the share.", "[Leave] No deal. I'm leaving."])
 
     def test_handoff_and_repeat_talk_explain_the_demo_boundary(self):
