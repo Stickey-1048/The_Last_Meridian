@@ -265,6 +265,24 @@ NATIVE_TYPES = {
     "miscobject": Form, "book": Form, "actorbase": Form, "static": Form, "package": Form,
 }
 GLOBAL_SCRIPTS = {"game", "debug", "utility", "math"}
+# Which of the game's scripts extends which. [documented] Creation Kit wiki, the script objects'
+# own pages ("Actor Script ... extends ObjectReference"); not read from the SDK in this repository.
+# Only the types the stand-in knows.
+SCRIPT_PARENTS = {
+    "actor": "objectreference", "objectreference": "form", "quest": "form", "referencealias": "alias",
+    "alias": "scriptobject", "form": "scriptobject", "message": "form", "globalvariable": "form",
+    "faction": "form", "cell": "form", "miscobject": "form", "book": "form", "actorbase": "form",
+    "static": "form", "package": "form",
+}
+
+
+def script_ancestors(type_name: str) -> List[str]:
+    """The scripts a script inherits from, nearest first; nothing for a type not listed."""
+    found, at = [], SCRIPT_PARENTS.get(type_name.lower())
+    while at is not None and at not in found:
+        found.append(at)
+        at = SCRIPT_PARENTS.get(at)
+    return found
 
 
 def unwrap(v):
@@ -389,6 +407,7 @@ class Session:
         self.plugin = json.loads(Path(plugin_json).read_text())
         self.vanilla = json.loads(Path(vanilla_json).read_text()) if vanilla_json and Path(vanilla_json).exists() else []
         self.natives_doc = json.loads(Path(natives_json).read_text())["natives"] if natives_json else {}
+        self._check_remote_handlers()
         self.now = 0.0
         self.threads: List[Thread] = []
         self.timers: Dict[tuple, tuple] = {}          # (id(instance), timer id) -> (due, instance)
@@ -396,6 +415,9 @@ class Session:
         self.order = 0
         self.distance_watches: List[dict] = []
         self.hit_watches = []
+        # RegisterForRemoteEvent: (the script instance, the object whose event it asked for, the event's
+        # name in lower case), in the order they were asked for.
+        self.remote_events: List[tuple] = []
         self.menu_watches = {}
         self.open_menus = set()
         self.menu_mode = False
@@ -686,6 +708,86 @@ class Session:
                         self.send_event(inst, event, args, delay)
                     for name, props in alias.default_scripts:
                         self._default_alias_script(alias, name, props, event, args, delay)
+        self.remote_event(ref, event, args, delay)
+
+    def _event_owners(self, event: str):
+        """The script types tools/papyrus_natives.json records as declaring an event, in lower case,
+        or None when it records none (or the session was given no table). The table is the
+        project's record of the SDK's and the wiki's declarations; each entry says which."""
+        doc = self.natives_doc.get(event)
+        if doc is None:
+            doc = next((v for k, v in self.natives_doc.items() if k.lower() == event.lower()), None)
+        owners = set()
+        for d in doc or []:
+            if d.get("kind") == "event":
+                owners |= {o.strip().lower() for o in d["owner"].split("/")}
+        return owners or None
+
+    def _check_remote_handlers(self):
+        """[documented] (Creation Kit wiki, "Remote Events") a remote handler is qualified with the
+        script that DECLARES the event, not with a script that inherits it: OnActivate is declared on
+        ObjectReference, so "Event Actor.OnActivate" is refused by the compiler.
+
+        The table of declarations (tools/papyrus_natives.json) is NOT complete, and is never used
+        here as proof that a script does not declare an event. Review of the SDK reports, for
+        instance, that ReferenceAlias declares OnDeath and OnActivate of its own, which the table
+        does not record. So only one case is refused when a script is loaded: a qualifier that
+        inherits the event from a script the table DOES record as declaring it (Actor under
+        ObjectReference). Every other qualifier the table does not record is loaded and not judged;
+        the stand-in never calls such a handler, and a registration that would need one stops the
+        session as not modelled (RegisterForRemoteEvent). Events recorded on ScriptObject, which
+        everything inherits from, are not judged either."""
+        for script in self.scripts.values():
+            for fn in script.functions.values():
+                if fn.source_type is None:
+                    continue
+                owners = self._event_owners(fn.event_name) or set()
+                qualifier = fn.source_type.lower()
+                above = [o for o in script_ancestors(qualifier) if o in owners and o != "scriptobject"]
+                if qualifier not in owners and above:
+                    raise SimError("%s line %d: %s: %s inherits the event %s from %s, which declares it, and a remote handler "
+                                   "is qualified with the script that declares the event"
+                                   % (script.name, fn.line, fn.name, fn.source_type, fn.event_name, above[0]))
+
+    def _defining_type(self, source, event: str):
+        """The one type that declares this event for this sender (lower case), or None."""
+        owners = self._event_owners(event) or set()
+        found = [o for o in sorted(owners) if NATIVE_TYPES.get(o) not in (None, object) and isinstance(source, NATIVE_TYPES[o])]
+        return found[0] if len(found) == 1 else None
+
+    def _owning_quest(self, inst: Instance):
+        obj = inst.obj
+        return obj if isinstance(obj, Quest) else obj.quest if isinstance(obj, Alias) else None
+
+    def remote_event(self, source, event: str, args: list, delay: float = 0.0):
+        """An event of an object, sent to every script that registered for it with
+        RegisterForRemoteEvent and has not unregistered since. [documented] (Creation Kit wiki, "Remote
+        Events") the handler is "Event <ScriptType>.<EventName>(<ScriptType> akSender, ...)", where
+        ScriptType is the script that declares the event: it is given the sender first, then the
+        event's own arguments, and it is not the script's handler of an event of that name on its
+        own object. The declaring type is read from tools/papyrus_natives.json; exactly one handler
+        of a script can hear one event. [assumed] a registration with no such handler hears nothing;
+        a script of a quest that is not running hears nothing, as with its own events.
+        [assumed, and a choice] who hears an event is settled when it is SENT: an event already on
+        its way to a handler is still delivered if the script unregisters or its quest stops before
+        it arrives, as the stand-in does with a script's own events. The game may instead drop it;
+        neither has been seen, and a script has to be right under both. Not seen in the game. Only
+        events of references reach here (through ref_event)."""
+        low = event.lower()
+        defining = self._defining_type(source, event)
+        if defining is None:
+            return
+        for inst, registered, name in list(self.remote_events):
+            if registered is not source or name != low:
+                continue
+            quest = self._owning_quest(inst)
+            if quest is not None and not quest.running:
+                continue
+            for fn in inst.script.functions.values():
+                if fn.source_type is None or fn.event_name.lower() != low or fn.source_type.lower() != defining:
+                    continue
+                self.later(delay, "%s.%s" % (inst.script.name, fn.name),
+                           lambda inst=inst, fn=fn: self.call(inst, fn, [source] + list(args)))
 
     def _default_alias_script(self, alias: Alias, name: str, props: dict, event: str, args: list, delay: float):
         """What the Creation Kit wiki says the game's own script does.
@@ -1240,6 +1342,22 @@ class Session:
         for inst in quest.scripts:
             self.send_event(inst, "OnQuestInit", [])
 
+    def stop_quest(self, quest: Quest):
+        """[SDK] Quest.psc:182 Function Stop() native (tools/papyrus_natives.json). The stand-in's stop is
+        this and no more: the quest is no longer running, so its scripts and its aliases' scripts are
+        sent no events; and [documented] (Creation Kit wiki, "RegisterForRemoteEvent - ScriptObject":
+        aliases and quests unregister by themselves when the quest stops; cited in review, not read
+        again here) every remote registration of those scripts is removed. Starting the quest again
+        does not bring them back. NOT modelled: the aliases keep their references, timers already
+        started still fire, stages and objectives stay as they were, and nothing is asked of whether
+        the game stops at once or at the end of the frame."""
+        quest.running = False
+        owned = {id(i) for i in quest.scripts} | {id(i) for a in quest.aliases.values() for i in a.scripts}
+        self.remote_events = [k for k in self.remote_events if id(k[0]) not in owned]
+
+    def n_quest_stop(self, quest: Quest, context):
+        self.stop_quest(quest)
+
     def n_quest_start(self, quest: Quest, context):
         # [documented] "Starts this quest. Is latent and will not return until
         # the quest is actually started"; "True if the quest was successfully
@@ -1317,6 +1435,55 @@ class Session:
     def n_scriptobject_canceltimer(self, obj, context, timer_id=0):
         inst = self._need_context(context, "CancelTimer")
         self.timers.pop((id(inst), timer_id), None)
+
+    # remote events belong to the script that asks, as timers do.
+    def n_scriptobject_registerforremoteevent(self, obj, context, source, event):
+        # [SDK] ScriptObject.psc:133 bool RegisterForRemoteEvent(ScriptObject akEventSource,
+        # ScriptEventName asEventName), native. [assumed] true once the registration stands, also for
+        # one that stood already (it is then not made twice), and false with an error in the log for a
+        # source that is None. Whether the game refuses anything else has not been seen.
+        inst = self._need_context(context, "RegisterForRemoteEvent")
+        source = unwrap(source)
+        if source is None:
+            self.papyrus_error("Cannot register for the remote event %s of a None object" % event, inst)
+            return False
+        # What follows is not answered rather than guessed: none of it has been seen in the game.
+        owners = self._event_owners(str(event))
+        if owners is None:
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): tools/papyrus_natives.json records no declaration of that "
+                           "event, so the script that declares it is not known" % (inst.script.name, source, event))
+        if not isinstance(source, ObjectReference):
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the stand-in sends remote events of references only"
+                           % (inst.script.name, source, event))
+        defining = self._defining_type(source, str(event))
+        if defining is None:
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the table records the event on %s only, and this object is "
+                           "none of those. Not answered: the table is not complete, so this does not say the game refuses it"
+                           % (inst.script.name, source, event, " or ".join(sorted(owners))))
+        others = sorted({fn.source_type for fn in inst.script.functions.values() if fn.source_type is not None
+                         and fn.event_name.lower() == str(event).lower() and fn.source_type.lower() != defining})
+        if others and not any(fn.source_type is not None and fn.event_name.lower() == str(event).lower()
+                              and fn.source_type.lower() == defining for fn in inst.script.functions.values()):
+            raise SimError("%s: RegisterForRemoteEvent(%r, %s): the script's handler of it is qualified with %s; the stand-in "
+                           "calls only one qualified with %s, where the table records the event. Not modelled: this does "
+                           "not say the game refuses that handler" % (inst.script.name, source, event, ", ".join(others), defining))
+        quest = self._owning_quest(inst)
+        if quest is not None and not quest.running:
+            raise SimError("%s: RegisterForRemoteEvent from a script of %s, which is not running: what the game does has "
+                           "not been seen" % (inst.script.name, quest.editor_id))
+        key = (inst, source, str(event).lower())
+        if not any(k[0] is inst and k[1] is source and k[2] == key[2] for k in self.remote_events):
+            self.remote_events.append(key)
+        return True
+
+    def n_scriptobject_unregisterforremoteevent(self, obj, context, source, event):
+        # [SDK] ScriptObject.psc:238, native, returns nothing. [assumed] one that does not stand is
+        # left alone. An event already on its way when this is called still arrives: [assumed], as an
+        # event of the game's that was sent before the script unregistered.
+        inst = self._need_context(context, "UnregisterForRemoteEvent")
+        source = unwrap(source)
+        low = str(event).lower()
+        self.remote_events = [k for k in self.remote_events if not (k[0] is inst and k[1] is source and k[2] == low)]
 
     def _ref_of(self, thing) -> Optional[ObjectReference]:
         thing = unwrap(thing)

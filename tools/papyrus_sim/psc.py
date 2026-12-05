@@ -158,6 +158,11 @@ class Function:
     is_event: bool
     line: int
     flags: List[str] = field(default_factory=list)
+    # For the handler of another object's event, "Event Actor.OnPlayerLoadGame(Actor akSender)":
+    # the type the event belongs to ("Actor") and the event's own name ("OnPlayerLoadGame").
+    # None and the function's name for everything else.
+    source_type: Optional[str] = None
+    event_name: Optional[str] = None
 
 
 @dataclass
@@ -344,6 +349,24 @@ class Parser:
         head = self.next()
         is_event = head.low == "event"
         name = self.expect_id()
+        source_type = None
+        event_name = name.text
+        if self.is_op("."):
+            # [documented] Creation Kit wiki, "Remote Events": "Event <ScriptType>.<EventName>(<ScriptType>
+            # akSender, <the event's own parameters>)" handles an event of another object this script has
+            # registered for with RegisterForRemoteEvent. It is a different handler from an event of that
+            # name on the script's own object, and is kept under its qualified name.
+            if not is_event:
+                self.err("only an Event can be qualified with the type whose event it handles", name)
+            self.next()
+            if self.tok.kind != "id":
+                self.err("expected the event's name after %s." % name.text)
+            own = self.next()
+            if self.is_op("."):
+                self.err("an event's name is qualified by one type only")
+            source_type = name.text
+            event_name = own.text
+            name = Tok("id", name.text + "." + own.text, name.line)
         self.expect_op("(")
         params: List[Param] = []
         while not self.is_op(")"):
@@ -363,6 +386,9 @@ class Parser:
             elif not self.is_op(")"):
                 self.err("expected , or )")
         self.next()
+        if source_type is not None and (not params or params[0].type.lower() != source_type.lower()):
+            # [documented] in the same place: the sender comes first and has the qualifying type.
+            self.err("the handler of %s must take the sender first, as %s" % (name.text, source_type), name)
         flags = []
         while self.tok.kind == "id" and self.tok.low in FUNCTION_FLAGS:
             flags.append(self.next().low)
@@ -376,7 +402,8 @@ class Parser:
             self.end_of_line()
         if name.low in script.functions:
             self.err("%s is defined twice" % name.text, name)
-        script.functions[name.low] = Function(name.text, return_type, params, body, is_event, name.line, flags)
+        script.functions[name.low] = Function(name.text, return_type, params, body, is_event, name.line, flags,
+                                              source_type, event_name)
 
     # ---- statements
     def parse_block(self, closers) -> List[tuple]:
