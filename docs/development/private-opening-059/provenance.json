@@ -16,11 +16,19 @@
       "rawExportSHA256": "9DB2D9AEEA43306E5D900257BFB3864CE1676D3A97D6939A1FB59AFD1C539AB7",
       "rawExportBytes": 16331,
       "conversion": "CRLF to LF only; JSON values unchanged"
+    },
+    "native-state061.json": {
+      "sha256": "C0AADE3C7849DA78D28F4C09793CA5C404C9B68E6D5998D4DCBEE1C457383122",
+      "bytes": 2529,
+      "rawExportSHA256": "C0AADE3C7849DA78D28F4C09793CA5C404C9B68E6D5998D4DCBEE1C457383122",
+      "rawExportBytes": 2529,
+      "conversion": "New canonical UTF-8 LF bounded evidence packet; no source log repin"
     }
   },
   "reviews": {
     "runtime054": "Independent raw-record checks of 110 aliases, five quest records, 69 messages, 11 globals, 11 placed actors, seven owned NPC bases, INFO parent and 11 stock header-kind uses; all product pins exact",
-    "native055": "17 evidence rows checked against pinned primary artifacts; threshold source separately pinned; missing race value remains not_observed"
+    "native055": "17 evidence rows checked against pinned primary artifacts; threshold source separately pinned; missing race value remains not_observed",
+    "native061": "Independent058 source/package and061 exact native log/line review accepted; no full quest replay or walking claim"
   },
   "limits": [
     "Stored alias selectors are not live filled aliases",

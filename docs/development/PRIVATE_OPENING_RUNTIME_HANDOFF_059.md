@@ -38,3 +38,19 @@ then implement only evidence-supported fixture behavior in a separately
 reviewed change. This metadata publication does not itself change the stand-in,
 CI, current gameplay, recordings, profiles, mods or saves. Native unknowns must
 remain explicit, including unobserved race and live alias state.
+
+
+## Separate new native state observation061
+
+`native-state061.json` records one new read-only original-Dunmore query at
+22:56:38 on December4,2026 (raw local log time). Actual returned Race is the
+official Human identifier, sit state is0, unconscious isfalse, and the running
+world quest's alias12 matches the same original actor. The sequential reads
+span .964001seconds. Source log hash and exact three selected TLM-owned lines
+are retained. Probe/package and native result were independently reviewed.
+
+This fills a new context-specific evidence gap without editing historical
+029/055's unobserved race value. It does not establish arbitrary actor race
+inheritance, engine timing, player input or audible speech. The disposable game
+was closed without saving, private profile restored exactly and QA/hook
+disabled; 69 product files and555 regular files remained unchanged.
