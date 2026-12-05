@@ -1,0 +1,22 @@
+{
+  "scope": "Finite private-fixture source checks; no install or native launch",
+  "base079SHA256": "E3EF2CC595A0D84357B59436A48CFF9769E1B98B7C9C2CAFB485BB751FC3FD84",
+  "target080SHA256": "F71C079C3149326729C72CF2DBA85D495C5E10FDBDE082F471BF5FAFF2D91759",
+  "bytes": 675893,
+  "reproduced080ByteForByte": true,
+  "fullInverseRestores079ByteForByte": true,
+  "allBytesOutsideFourByteRotationXLiteral": true,
+  "original074And079ReproductionsRetained": true,
+  "sourceFixturesUnchanged": true,
+  "cliExitCodes": {
+    "reproduce": 0,
+    "wrongSameSizeInput": 2,
+    "existingOutput": 2
+  },
+  "wrongInputCreatedNoOutput": true,
+  "existingOutputBytesUnchanged": true,
+  "sourceFilesSHA256": {
+    "apply_part080.py": "7EC1130A42D29A876A9A63E7545FB13C67783679AA25F99618ADAEF9BDDF3945",
+    "part080.json": "D3D6E46CD6A3C3BA8D2464F0A6D46121BB98DE14F034FA63CC0D7DBFDD658D00"
+  }
+}
