@@ -115,10 +115,16 @@ class CurrentComposition(unittest.TestCase):
         root=copy_source();(root/'.github/workflows/extra.yml').write_text('name: unapproved\n');repin(root)
         self.assertIn('Exact composed source membership altered',candidate.problems(root))
     def test_dispatch_accounts_for_every_module_and_rejects_unmapped_source(self):
-        ids=[m+'.Example.test_accounted' for m in dispatch.MODULES]+list(dispatch.EXACT)
+        suite=unittest.defaultTestLoader.discover(str(ROOT/'tools/papyrus_sim'))
+        ids=[t.id() for t in dispatch.flatten(suite)]
+        form_ids=[n for n in ids if n.startswith('test_form_from_file.')]
+        self.assertEqual(len(form_ids),9)
+        self.assertTrue(set(form_ids)<=set(dispatch.classify(ids)['current']))
+        with patch.object(dispatch,'MODULES',tuple(m for m in dispatch.MODULES if m!='test_form_from_file')):
+            with self.assertRaisesRegex(AssertionError,'Unaccounted'):dispatch.classify(ids)
         groups=dispatch.classify(ids);self.assertEqual(sum(map(len,groups.values())),len(ids))
         with self.assertRaisesRegex(AssertionError,'Unaccounted'):dispatch.classify(ids+['test_new_unreviewed.Example.test_not_hidden'])
-        with self.assertRaisesRegex(AssertionError,'removed or renamed'):dispatch.classify([n for n in ids if n not in dispatch.EXACT])
+        with self.assertRaisesRegex(AssertionError,'removed or renamed'):dispatch.classify([n for n in ids if n!=next(iter(dispatch.EXACT))])
         with self.assertRaisesRegex(AssertionError,'Duplicate'):dispatch.classify(ids+[ids[0]])
     def test_current_terrain_layout_requires_exact_refs_heights_and_normals(self):
         p=ROOT/'build/terrain-002/projection/TheLastMeridian.esp';raw=p.read_bytes();described=layout.placed_from_json(p.with_suffix('.json'))

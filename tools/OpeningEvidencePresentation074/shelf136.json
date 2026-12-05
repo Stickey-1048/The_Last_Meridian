@@ -1,0 +1,1641 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "parent123SHA256": "2AED06905F65BDC4C566B90A2ECDFF6298D1870B9ED3E10AC09AB716C6F5D052",
+  "candidate136SHA256": "DD9249059272537CC03A7D19FA959504E0BD6D04A2ABD287F422D5A5CBE2754B",
+  "beforeBytes": 677264,
+  "afterBytes": 677281,
+  "land": {
+    "formKey": "00F29B:Fallout4.esm",
+    "recordType": "LAND",
+    "beforeRecordSHA256": "F90484B0B067F6D02F5A077E52C3143F2F7E4652FA182724FCD4AB9B02C06C4F",
+    "afterRecordSHA256": "A967BF5890C3134B0BB3AC71FE0782F72F211AC5909A58FD48ED8FBEE2735BFA",
+    "headerTailSHA256": "40D6F8B9C9C23F33D8EA6DC8CC107A0501CAA6A8AC3C235380A41248202FB3C4",
+    "beforePayloadSHA256": "35DA2A23DC1ED12EBCC15E550462536657BA6A0879A632E0DE462F16912B13EC",
+    "afterPayloadSHA256": "5B057A2E109A32846B6AA26BEDD3F75C07605D09561F22F03F1000E0B8A73746",
+    "payloadBytes": 19626,
+    "compressionLevel": 6,
+    "subrecordShape": [
+      [
+        "DATA",
+        4
+      ],
+      [
+        "VNML",
+        3267
+      ],
+      [
+        "VHGT",
+        1096
+      ],
+      [
+        "VCLR",
+        3267
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        576
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        1344
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        816
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        520
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        1784
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        608
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        568
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        1744
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        552
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        168
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        1344
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        328
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        896
+      ],
+      [
+        "ATXT",
+        8
+      ],
+      [
+        "VTXT",
+        440
+      ]
+    ],
+    "fields": [
+      {
+        "tag": "VNML",
+        "bytes": 3267,
+        "changedBytes": [
+          [
+            1099,
+            232,
+            206
+          ],
+          [
+            1100,
+            123,
+            115
+          ],
+          [
+            1102,
+            226,
+            206
+          ],
+          [
+            1103,
+            122,
+            115
+          ],
+          [
+            1104,
+            243,
+            242
+          ],
+          [
+            1105,
+            224,
+            205
+          ],
+          [
+            1106,
+            122,
+            116
+          ],
+          [
+            1108,
+            226,
+            209
+          ],
+          [
+            1109,
+            121,
+            116
+          ],
+          [
+            1110,
+            233,
+            234
+          ],
+          [
+            1111,
+            231,
+            219
+          ],
+          [
+            1112,
+            122,
+            119
+          ],
+          [
+            1194,
+            237,
+            209
+          ],
+          [
+            1195,
+            237,
+            238
+          ],
+          [
+            1196,
+            124,
+            116
+          ],
+          [
+            1197,
+            230,
+            212
+          ],
+          [
+            1198,
+            227,
+            205
+          ],
+          [
+            1199,
+            120,
+            108
+          ],
+          [
+            1200,
+            234,
+            246
+          ],
+          [
+            1201,
+            219,
+            197
+          ],
+          [
+            1202,
+            119,
+            112
+          ],
+          [
+            1203,
+            245,
+            249
+          ],
+          [
+            1204,
+            212,
+            199
+          ],
+          [
+            1205,
+            118,
+            113
+          ],
+          [
+            1206,
+            243,
+            252
+          ],
+          [
+            1207,
+            214,
+            208
+          ],
+          [
+            1208,
+            119,
+            118
+          ],
+          [
+            1209,
+            234,
+            252
+          ],
+          [
+            1210,
+            220,
+            218
+          ],
+          [
+            1211,
+            119,
+            121
+          ],
+          [
+            1212,
+            224,
+            233
+          ],
+          [
+            1214,
+            119,
+            121
+          ],
+          [
+            1293,
+            230,
+            206
+          ],
+          [
+            1294,
+            227,
+            228
+          ],
+          [
+            1295,
+            120,
+            113
+          ],
+          [
+            1296,
+            224,
+            197
+          ],
+          [
+            1297,
+            226,
+            242
+          ],
+          [
+            1298,
+            119,
+            111
+          ],
+          [
+            1299,
+            224,
+            233
+          ],
+          [
+            1300,
+            223,
+            233
+          ],
+          [
+            1301,
+            118,
+            123
+          ],
+          [
+            1302,
+            238,
+            0
+          ],
+          [
+            1303,
+            219,
+            236
+          ],
+          [
+            1304,
+            120,
+            125
+          ],
+          [
+            1305,
+            242,
+            0
+          ],
+          [
+            1306,
+            216,
+            240
+          ],
+          [
+            1307,
+            119,
+            126
+          ],
+          [
+            1308,
+            244,
+            252
+          ],
+          [
+            1309,
+            218,
+            233
+          ],
+          [
+            1310,
+            120,
+            125
+          ],
+          [
+            1392,
+            227,
+            217
+          ],
+          [
+            1393,
+            216,
+            217
+          ],
+          [
+            1394,
+            116,
+            114
+          ],
+          [
+            1395,
+            228,
+            215
+          ],
+          [
+            1396,
+            213,
+            234
+          ],
+          [
+            1397,
+            115,
+            118
+          ],
+          [
+            1398,
+            229,
+            240
+          ],
+          [
+            1399,
+            218,
+            0
+          ],
+          [
+            1400,
+            118,
+            126
+          ],
+          [
+            1401,
+            238,
+            0
+          ],
+          [
+            1402,
+            219,
+            0
+          ],
+          [
+            1403,
+            120,
+            127
+          ],
+          [
+            1404,
+            247,
+            248
+          ],
+          [
+            1405,
+            228,
+            0
+          ],
+          [
+            1406,
+            123,
+            127
+          ],
+          [
+            1407,
+            241,
+            233
+          ],
+          [
+            1408,
+            233,
+            244
+          ],
+          [
+            1409,
+            123,
+            124
+          ],
+          [
+            1410,
+            231,
+            226
+          ],
+          [
+            1411,
+            227,
+            223
+          ],
+          [
+            1412,
+            121,
+            119
+          ],
+          [
+            1491,
+            224,
+            220
+          ],
+          [
+            1493,
+            117,
+            116
+          ],
+          [
+            1494,
+            226,
+            233
+          ],
+          [
+            1495,
+            219,
+            226
+          ],
+          [
+            1496,
+            117,
+            121
+          ],
+          [
+            1497,
+            230,
+            0
+          ],
+          [
+            1498,
+            223,
+            233
+          ],
+          [
+            1499,
+            119,
+            125
+          ],
+          [
+            1500,
+            243,
+            0
+          ],
+          [
+            1501,
+            228,
+            229
+          ],
+          [
+            1502,
+            123,
+            124
+          ],
+          [
+            1503,
+            0,
+            245
+          ],
+          [
+            1504,
+            229,
+            222
+          ],
+          [
+            1505,
+            124,
+            122
+          ],
+          [
+            1506,
+            240,
+            220
+          ],
+          [
+            1507,
+            221,
+            213
+          ],
+          [
+            1508,
+            121,
+            114
+          ],
+          [
+            1509,
+            230,
+            219
+          ],
+          [
+            1511,
+            119,
+            117
+          ],
+          [
+            1593,
+            231,
+            229
+          ],
+          [
+            1594,
+            227,
+            229
+          ],
+          [
+            1595,
+            120,
+            121
+          ],
+          [
+            1596,
+            237,
+            245
+          ],
+          [
+            1597,
+            230,
+            222
+          ],
+          [
+            1599,
+            246,
+            245
+          ],
+          [
+            1600,
+            228,
+            205
+          ],
+          [
+            1601,
+            123,
+            116
+          ],
+          [
+            1602,
+            238,
+            232
+          ],
+          [
+            1603,
+            217,
+            197
+          ],
+          [
+            1604,
+            119,
+            110
+          ],
+          [
+            1606,
+            203,
+            195
+          ],
+          [
+            1607,
+            113,
+            109
+          ]
+        ]
+      },
+      {
+        "tag": "VHGT",
+        "bytes": 1096,
+        "changedBytes": [
+          [
+            403,
+            4,
+            11
+          ],
+          [
+            404,
+            3,
+            2
+          ],
+          [
+            405,
+            2,
+            1
+          ],
+          [
+            407,
+            1,
+            0
+          ],
+          [
+            408,
+            5,
+            1
+          ],
+          [
+            436,
+            4,
+            11
+          ],
+          [
+            438,
+            3,
+            0
+          ],
+          [
+            439,
+            3,
+            0
+          ],
+          [
+            440,
+            1,
+            0
+          ],
+          [
+            469,
+            4,
+            7
+          ],
+          [
+            471,
+            3,
+            0
+          ],
+          [
+            472,
+            2,
+            0
+          ],
+          [
+            473,
+            1,
+            2
+          ],
+          [
+            474,
+            3,
+            4
+          ],
+          [
+            502,
+            5,
+            6
+          ],
+          [
+            503,
+            4,
+            0
+          ],
+          [
+            504,
+            3,
+            0
+          ],
+          [
+            506,
+            0,
+            3
+          ],
+          [
+            507,
+            4,
+            7
+          ]
+        ]
+      }
+    ]
+  },
+  "poses": [
+    {
+      "formKey": "0008FE:TLMWorldSlice.esp",
+      "recordType": "ACHR",
+      "editorId": "TLM_WS_ST_Marshal",
+      "recordHeaderSHA256": "5E73125BAC3274E61ED7E05A04D91F96A8067E39D28BE2D32AC21C88810617D4",
+      "beforeRecordSHA256": "DE62CB26804BCF76D2CC75AFFCE1B99B91DDAD1B8D70F4F09D94A6B1B662E321",
+      "afterRecordSHA256": "97DB04E1AC219F9F3BD6BC58F2B3F7CD395D11F7FD84C654054C95745C235773",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89480.0,
+        71420.0,
+        7421.60009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "afterPoseF32": [
+        -89480.0,
+        71420.0,
+        7424.10009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "changedFloatIndices": [
+        2
+      ]
+    },
+    {
+      "formKey": "000B57:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_PROLOGUE_WreckMarshalMarker",
+      "recordHeaderSHA256": "C7944F6AE0DCD2628BBAF438FF31D7C37F28BA6413639B201E4D955DA529914F",
+      "beforeRecordSHA256": "C1FC9817CEDFD9AE68A08CBBCA3C8887428CDC180AD362A5293128237B64C9AA",
+      "afterRecordSHA256": "F9A68865DE7C46E1109A153A09F2231FEADA32F79834CA2C1211F1F59B470B62",
+      "subrecordShape": [
+        [
+          "EDID",
+          32
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89480.0,
+        71420.0,
+        7421.60009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "afterPoseF32": [
+        -89480.0,
+        71420.0,
+        7424.10009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "changedFloatIndices": [
+        2
+      ]
+    },
+    {
+      "formKey": "000880:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_APPROACH239_DispatchPlinth",
+      "recordHeaderSHA256": "FD2016C293E9CDE30FA34A35A93F38D3EFE76C0964C974947932F1629B872001",
+      "beforeRecordSHA256": "857808614C337427AB4873AF6D9C2941FB5C17BD601C41F1BD8704D6F15D8786",
+      "afterRecordSHA256": "7EC5B7D78115A1B35107A579B9853C89BA84AF13E47D6C8A9EBEB45BB932A14D",
+      "subrecordShape": [
+        [
+          "EDID",
+          31
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89224.0,
+        71370.0,
+        7436.203125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89224.0,
+        71370.0,
+        7429.1005859375,
+        -0.11809251457452774,
+        0.11222288757562637,
+        0.0
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "0008FF:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Dispatch",
+      "recordHeaderSHA256": "61E934021EC5E543F0697F02FA2F49F0DF2C07C5D17E2F1C6295789D7AEB8B54",
+      "beforeRecordSHA256": "7B2C7AB87F15546BA6DE5B014EBCE30DA88A36030B939707865A7358E2A202B7",
+      "afterRecordSHA256": "800541611DEE835D361CFEDA449DFECB2DDD073071A0A444BA2F335E338D3330",
+      "subrecordShape": [
+        [
+          "EDID",
+          19
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "XSCL",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89225.75,
+        71352.7421875,
+        7476.6044921875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89227.875,
+        71355.484375,
+        7470.42138671875,
+        -0.11809251457452774,
+        0.11222288757562637,
+        5.426329524604867e-12
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "formKey": "000901:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Journal",
+      "recordHeaderSHA256": "64487915AD21A55B4C36880E328DEF87C796D423CB59BA92C770A87CAE78D076",
+      "beforeRecordSHA256": "8B7E354C5715C0021860D34196B1851F5466974F2EFBC73A0CC3C1B45617A4B2",
+      "afterRecordSHA256": "D6D22BA9C8B40EB17A537058CB4C4488AF41683B2F54F756030F4FC7FE7CE301",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89250.34375,
+        71342.46875,
+        7473.00048828125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89252.3359375,
+        71345.09375,
+        7466.28466796875,
+        -0.11809251457452774,
+        0.11222288757562637,
+        5.426329524604867e-12
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "formKey": "000902:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Ledger",
+      "recordHeaderSHA256": "1A9C8401F4A1C9B3BB4CB189A45BEBF6CF40B91CF5A1B5835A3608D41A15BB4A",
+      "beforeRecordSHA256": "4D5153C507192CC5B011B27D00993F4E034B8C3D3D7E220E7B767A0C24BE833F",
+      "afterRecordSHA256": "348944AF958F6CF3CC2D07BDB5F75E9CADDFAAA7F4CF37EA2FF6E2DB5F933218",
+      "subrecordShape": [
+        [
+          "EDID",
+          17
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89202.609375,
+        71357.21875,
+        7478.74853515625,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89204.8359375,
+        71360.0,
+        7473.416015625,
+        -0.11809251457452774,
+        0.11222288757562637,
+        5.426329524604867e-12
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "formKey": "000903:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_BrakeShoes",
+      "recordHeaderSHA256": "70169AC63A4BF1E53C2CD73B736225B513B6065BA663FF360DCAC1E4DF502ABD",
+      "beforeRecordSHA256": "D244C2C0A0E5F73295D34A701FD576BD341CA9D1CD9E4D01EF04D303B1CC458A",
+      "afterRecordSHA256": "326B29FA1E1C8D199A1E1BAF2DE97B6253ACA5C3524BC8F825D796AF63EFE66E",
+      "subrecordShape": [
+        [
+          "EDID",
+          21
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89227.203125,
+        71411.25,
+        7487.48486328125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89229.4296875,
+        71414.59375,
+        7477.3046875,
+        -0.11809251457452774,
+        0.11222288757562637,
+        5.426329524604867e-12
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "formKey": "000904:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_DrawBar",
+      "recordHeaderSHA256": "C50EBC1D04AAC91D4B76B22A6A8BD2151DA5377A4B2CFC30FDD0BC6830176855",
+      "beforeRecordSHA256": "989212AFFCC29B462EC6CFC048C163962F6E1AF434A3D54B1DC7A1C0DDEC3875",
+      "afterRecordSHA256": "390B058512608600563D8BE811717A54EA05E65D762198B64243E7F5D069F48D",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89237.875,
+        71384.7109375,
+        7481.84228515625,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89240.0078125,
+        71387.78125,
+        7472.912109375,
+        -0.11809251457452774,
+        0.11222288757562637,
+        5.426329524604867e-12
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "formKey": "000887:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WRECK093_LowerSpilledParcel",
+      "recordHeaderSHA256": "397C592587F8CAC1ECCC560B7D60A435F873F8FEC85A3C29DDDC1485DB33B633",
+      "beforeRecordSHA256": "05B862B8E7F8DB5192DFDD4803E79DE3FB64C6CDA60D4495B89822DCF34A23E7",
+      "afterRecordSHA256": "CFFDBE5486B97CF1B896E0018511DF22B766D13D5827C3837186A84E7E5DE24A",
+      "subrecordShape": [
+        [
+          "EDID",
+          32
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89306.0,
+        71522.0,
+        7463.759765625,
+        -0.24682161211967468,
+        -0.0551300048828125,
+        0.20000000298023224
+      ],
+      "afterPoseF32": [
+        -89306.0,
+        71522.0,
+        7428.53955078125,
+        -0.056282591074705124,
+        0.1670158952474594,
+        0.20000000298023224
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "000888:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WRECK093_UpperSmallParcel",
+      "recordHeaderSHA256": "8F6A7116B2DC1E305700783B33A2F98890D8D7186FE5227E24482C0D1BBA0E24",
+      "beforeRecordSHA256": "266DB540714FCE8E79BBDF4ED415BD5AFF8958A2546CCA89910B46F66ECEC16A",
+      "afterRecordSHA256": "26C21728E15BF0B070E45291AF094512A6293956596DD84E5F4AFEF9FEB943B4",
+      "subrecordShape": [
+        [
+          "EDID",
+          30
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89306.75,
+        71513.5546875,
+        7480.81787109375,
+        -0.24682161211967468,
+        -0.0551300048828125,
+        0.20000000298023224
+      ],
+      "afterPoseF32": [
+        -89309.9921875,
+        71517.671875,
+        7446.65478515625,
+        -0.056282591074705124,
+        0.1670158952474594,
+        0.20000000298023224
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "000889:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WRECK093_SalvageCask",
+      "recordHeaderSHA256": "D43400921D916E78DAE8ED56957BCBE999BDAC43F9D1492DA0FD3A172218ADAC",
+      "beforeRecordSHA256": "DDCA4D29AEEE9F98C54BE9220B91A978B6C182A6133BDC916AB1E5842C2F0AA8",
+      "afterRecordSHA256": "7E90C9F076063D7519E1AC006E0CD3933CFF41B5C8DA74521177B4C1103DC7F6",
+      "subrecordShape": [
+        [
+          "EDID",
+          25
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89374.0,
+        71618.0,
+        7478.1416015625,
+        -0.17434419691562653,
+        0.06420496851205826,
+        -0.3499999940395355
+      ],
+      "afterPoseF32": [
+        -89300.0,
+        71440.0,
+        7428.26416015625,
+        -0.01504682656377554,
+        0.13737280666828156,
+        -0.3499999940395355
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "00088A:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_VERGE106_LowerLip",
+      "recordHeaderSHA256": "D6BE3CEA1AECB9EEAD575FAF89BB1B7D7A1CC850DACE5FEE4BF60771716BC0BB",
+      "beforeRecordSHA256": "AE120DC58D7F2B82966E9E0DFFA14A97EA5CDE9229EE085F138CDA7FB2FC1077",
+      "afterRecordSHA256": "10343BED4C2B25989A1064B7F068567C865873754BCFA3B6E9912049049105DD",
+      "subrecordShape": [
+        [
+          "EDID",
+          22
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89240.0,
+        71490.0,
+        7467.06884765625,
+        -0.1904657632112503,
+        0.04344164580106735,
+        0.10000000149011612
+      ],
+      "afterPoseF32": [
+        -89240.0,
+        71490.0,
+        7448.0,
+        -0.07452864199876785,
+        0.11759091913700104,
+        0.10000000149011612
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "00088B:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_VERGE106_RoadsideLip",
+      "recordHeaderSHA256": "D65F0C0D463718A4BEAE6E8F9D28F2D7522774A9F9AA2F94261D888168CCEDB9",
+      "beforeRecordSHA256": "817FB0E1B9D13678148D783FC6395400F4DD678A491C62413C8FBC36BDF68D8C",
+      "afterRecordSHA256": "18CE2A2B31E6F38E7739B93D367EBD423F2B925EA189A751482EFEDC56A3BA5A",
+      "subrecordShape": [
+        [
+          "EDID",
+          25
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89198.0,
+        71548.0,
+        7482.9345703125,
+        -0.2776341438293457,
+        -0.12750102579593658,
+        1.350000023841858
+      ],
+      "afterPoseF32": [
+        -89198.0,
+        71548.0,
+        7461.36767578125,
+        -0.4149817228317261,
+        0.0348186269402504,
+        1.350000023841858
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "00088C:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_VERGE106_BendToe",
+      "recordHeaderSHA256": "98EC992A91351311821D69B2F4D298638DF652C7A89757DABD55D396BDDFA7BB",
+      "beforeRecordSHA256": "B699DCFD4B121A16781459F078D1988C6AE76F02A9DC372B18A6DFCBB6B86076",
+      "afterRecordSHA256": "863482C62E3E3A695E254C376E198AABF4CADA0B3AFADDBAECF23CB85A537C19",
+      "subrecordShape": [
+        [
+          "EDID",
+          21
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89282.0,
+        71602.0,
+        7488.97705078125,
+        -0.36526089906692505,
+        0.3116147220134735,
+        -0.699999988079071
+      ],
+      "afterPoseF32": [
+        -89282.0,
+        71602.0,
+        7474.99951171875,
+        -0.3848420977592468,
+        0.5302906632423401,
+        -0.699999988079071
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "00088D:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_VERGE106_RockSide",
+      "recordHeaderSHA256": "7EBE942EB1680E7990CE8632DF9CF131635538713201D2243D6A3AB4D502D813",
+      "beforeRecordSHA256": "13569777EEBA06E997EBD8BDF7F6BC1DF5545AF308AC7AF24943D186ADB6C146",
+      "afterRecordSHA256": "76BB5A1427633D11DD94CC0C978DE11ED5DC84ED1EA223F5CDECEE20C5F960A1",
+      "subrecordShape": [
+        [
+          "EDID",
+          22
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89298.0,
+        71662.0,
+        7509.7646484375,
+        -0.1733371466398239,
+        -0.3093547224998474,
+        2.0999999046325684
+      ],
+      "afterPoseF32": [
+        -89298.0,
+        71662.0,
+        7510.287109375,
+        0.014221986755728722,
+        -0.5716646909713745,
+        2.0999999046325684
+      ],
+      "changedFloatIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "000900:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Revolver",
+      "recordHeaderSHA256": "62E03441D496BD9A4F76E5D81D919D368D622F74CB5A95D83616DF3591AA66EB",
+      "beforeRecordSHA256": "8FB40FB035BB0459071A4E861C116CD0628CC7027DF34B9404BEB8FAE13F42A8",
+      "afterRecordSHA256": "367019E0D5C6F2BE5945A1D5D1B95D7CFD557BB6DE3D76CAA12BE25D2555DF22",
+      "subrecordShape": [
+        [
+          "EDID",
+          19
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89326.0,
+        71364.0,
+        7429.92578125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89326.0,
+        71364.0,
+        7426.30078125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "changedFloatIndices": [
+        2
+      ]
+    },
+    {
+      "formKey": "000918:TLMWorldSlice.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_GuideWreck",
+      "recordHeaderSHA256": "AE092BDA0816AC11C6BA95F1C14F2A0B4CE7FD8F1AF613408CDDBAE1AE855784",
+      "beforeRecordSHA256": "5A5112EBD6601088E18819966324939D7E2ED6B482A652D0D88AA0F8F8D13195",
+      "afterRecordSHA256": "CC5F51EA7741919455F32F345670FFA55564B18750F8C52681FDF813DF8F42E1",
+      "subrecordShape": [
+        [
+          "EDID",
+          21
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89302.0,
+        71364.0,
+        7431.42578125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89302.0,
+        71364.0,
+        7429.30078125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "changedFloatIndices": [
+        2
+      ]
+    },
+    {
+      "formKey": "000810:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WRECK_InvestigationLantern162",
+      "recordHeaderSHA256": "F3CDB5BC47AF3B8000DC7E5BBD3250B46907A045BC67BB29F7D8C1B412379D7D",
+      "beforeRecordSHA256": "8065A726136FCEA4401CD254D4CC6B98B7FD2F02F9E9F8724A6F90E752C9F251",
+      "afterRecordSHA256": "B28A9A40EFD8402492BB8A87C3EF61547EADA9B31BDA9FB50B330AC0084F1596",
+      "subrecordShape": [
+        [
+          "EDID",
+          34
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89422.0,
+        71580.0,
+        7469.21875,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89320.0,
+        71476.0,
+        7426.74462890625,
+        -0.0,
+        0.18534794449806213,
+        0.0
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "formKey": "000811:TLMCommonwealthOpening141.esp",
+      "recordType": "REFR",
+      "editorId": "TLM_WRECK_InvestigationWarmLight162",
+      "recordHeaderSHA256": "D959128FCC9F1A2F3E85A788565BA8480D70396F9DBA55AA0FCC5B6C66372E04",
+      "beforeRecordSHA256": "521E5F6C54FBFD62330179BFED563A3165F219AECF5DF329676EC6CB8FF8979A",
+      "afterRecordSHA256": "0A7D2693F7F7611DB3D81ECC8A155C00385A3B650280352A001F86F5F1E1E9F4",
+      "subrecordShape": [
+        [
+          "EDID",
+          36
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89422.0,
+        71580.0,
+        7483.21875,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89320.0,
+        71476.0,
+        7440.74462890625,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "changedFloatIndices": [
+        0,
+        1,
+        2
+      ]
+    }
+  ]
+}

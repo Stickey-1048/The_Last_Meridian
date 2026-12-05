@@ -1317,6 +1317,43 @@ class Session:
     def g_game_getplayer(self):
         return self.player
 
+    def g_game_getformfromfile(self, form_id, filename):
+        # [SDK] Game.psc:137: Form Function GetFormFromFile(int aiFormID,
+        # string asFilename) native global: identity originates in that file.
+        # [assumed] File+Masters is this finite stand-in description's complete
+        # loaded-file inventory (NOT the user's installed/runtime load order).
+        # An absent file returns None. A present but unexported form REFUSES:
+        # an incomplete description cannot prove that the game lacks a form.
+        # Only local24-bit IDs are supported; runtime/light-plugin indexing is
+        # not guessed. No files are opened and no forms are created by lookup.
+        if isinstance(form_id, bool) or not isinstance(form_id, int) or not 0 <= form_id <= 0xFFFFFF:
+            raise SimError("Game.GetFormFromFile: only a local24-bit integer FormID is modelled")
+        if (not isinstance(filename, str) or not filename or
+                any(c in filename for c in ("/", "\\", ":", "\x00")) or
+                not filename.lower().endswith((".esp", ".esm", ".esl"))):
+            raise SimError("Game.GetFormFromFile: a plugin filename, not a path or EditorID, is required")
+        own = self.plugin.get("File")
+        masters = self.plugin.get("Masters")
+        if not isinstance(own, str) or not own or not isinstance(masters, list) or not all(isinstance(m, str) and m for m in masters):
+            raise SimError("Game.GetFormFromFile: description has no explicit file inventory")
+        if filename.casefold() not in {n.casefold() for n in [own] + masters}:
+            return None
+        key = ("%06X:%s" % (form_id, filename)).casefold()
+        for formkey, value in self.by_formkey.items():
+            if formkey.casefold() == key:
+                return value
+        for kind in ("Records", "Messages", "Quests", "Sounds", "Npcs", "Cells"):
+            for row in self.plugin.get(kind) or []:
+                if (row.get("FormKey") or "").casefold() == key:
+                    if kind == "Cells":
+                        cell_key = (row.get("EditorId") or row["FormKey"]).lower()
+                        if cell_key in self.cells:
+                            return self.cells[cell_key]
+                    elif row.get("EditorId") in self.forms:
+                        return self.forms[row["EditorId"]]
+                    raise SimError("Game.GetFormFromFile: described identity has no modelled object: " + key)
+        raise SimError("Game.GetFormFromFile: file is present but this FormKey is not exported: " + key)
+
     def g_game_fadeoutgame(self, fading_out, black, secs_before, duration, stay_faded=False):
         # [SDK] Game.psc:25 Function FadeOutGame(bool abFadingOut, bool abBlackFade, float
         # afSecsBeforeFade, float afFadeDuration, bool abStayFaded = false) native global

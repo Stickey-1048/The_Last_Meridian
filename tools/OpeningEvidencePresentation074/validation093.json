@@ -1,0 +1,25 @@
+{
+  "scope": "Finite private-fixture source checks only; no installation/native launch",
+  "base088SHA256": "E22977959F83B15280F82CC9C7CED04A319A9632F470ED73F741036A7DEA70F7",
+  "target093SHA256": "A7557399DD1325DE9F84580A5D0193F9274C5E27F62481AE57AFFB72B8698A1A",
+  "beforeBytes": 675893,
+  "afterBytes": 676220,
+  "reproduced093ByteForByte": true,
+  "completeInverseExact": true,
+  "allOldNonheaderRecordsLiteral": true,
+  "onlyHEDRCountNextIDAndMechanicalGroupSizesChanged": true,
+  "prior074079080086ReproductionsRetained": true,
+  "sourceFixturesUnchanged": true,
+  "cliExitCodes": {
+    "reproduce": 0,
+    "wrongSameSizeInput": 2,
+    "existingOutput": 2
+  },
+  "wrongInputCreatedNoOutput": true,
+  "existingOutputUnchanged": true,
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_cargo093.py": "41365B42B10B0434858CA54A31901948D8244D999B8FDA35BEF62076B7E2943B",
+    "cargo093.json": "36976B30485C4DBE99B3DFBFFACBD0A4909AE6317B8FCF0C592F55CCC142954E"
+  }
+}

@@ -36,7 +36,9 @@ import tlm_model as model                                         # noqa: E402
 from gen_matrix_cases import ANSWER_CODE, ANSWER_LYING, VARIANT_CODE   # noqa: E402
 
 # What scenario 12 scores on the plugin as built against the stand-in master.
-CHECKS = 42
+# The physical-comparison expansion added the papers-alone refusal check.
+CHECKS = 43
+PAPERS_CHECK = "act1: papers alone do not finish the wreck comparison"
 PLAY = 900                       # the scenario number that sets the section up for a person
 REF = "TLM_REF_A1_"
 MSG = "TLM_MSG_A1_"
@@ -102,6 +104,7 @@ class TheAuditAsBuilt(unittest.TestCase):
         s = run_scenario(12, SCRIPTS, PLUGIN, VANILLA, NATIVES)
         got = summary(s)
         self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"], got["result_line"]), (CHECKS, 0, True, True), failures(s))
+        self.assertEqual(s.user_logs["TLM"].count("PASS  not: " + PAPERS_CHECK), 1)
 
     def test_it_opens_no_box(self):
         # A box that opened would have stopped the session with an error (and
@@ -141,12 +144,31 @@ class WhatTheAuditCatches(unittest.TestCase):
         for word in words:
             self.assertTrue(any(word in f for f in failed), "%r is in none of: %s" % (word, failed))
 
+    def test_removing_the_papers_only_check_breaks_the_score_contract(self):
+        # Removing a check must not silently redefine the expected score.
+        old = '\takTest.CheckFalse("' + PAPERS_CHECK + '", TLM_SQ01.GetStageDone(20))\n'
+        scripts = changed_scripts("Act1Walk.psc", old,
+                                  '\takTest.Note("removed check mutant")\n')
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(scripts=scripts)
+        got = summary(s)
+        self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"]),
+                         (42, 0, True))
+        self.assertFalse(any(PAPERS_CHECK in line for line in s.user_logs["TLM"]))
+        with self.assertRaises(AssertionError):
+            self.assertEqual((got["passed"], got["failed"]), (CHECKS, 0))
+
     def test_a_marshal_who_is_alive(self):
         def alive(data):
             placed(data, "Marshal")["StartsDead"] = False
-        s = self.run_with(alive)
+        # Normal loaded-section setup now performs the one natural death transition.
+        self.assertEqual(summary(self.run_with(alive))["failed"], 0)
+        scripts = changed_scripts("Act1Walk.psc", "\t\t\tbody.Kill()\n",
+                                  "\t\t\t; mutant: omitted marshal death transition\n")
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(alive, scripts=scripts)
         self.assert_fails_on(s, "the marshal is dead")
-        # ... and the scenario kills him and goes on to the end.
+        # The audit detects the living marshal without issuing a second death transition.
         self.assertTrue(summary(s)["ends_by_itself"])
         self.assertEqual(summary(s)["failed"], 1, failures(s))
 
@@ -844,6 +866,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p.press("Dispatch", events=["take_dispatch"])
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         said = p.press("Pritchard", {"PritchardCaseAndMore": [2], "PritchardReported": [0]}, ["sq_report"])
         self.assertEqual(said, ["PritchardCaseAndMore", "PritchardReported"])
@@ -855,6 +880,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Pritchard", {"PritchardNoCaseAndMore": [3], "PritchardReported": [0]}, ["sq_report"])
         self.assertEqual(p.g("TLM_G_SQ01_Outcome"), 1)
@@ -875,6 +903,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Vane", {"VaneOffer": [1]})
         self.assertEqual(p.g("TLM_G_SQ01_Outcome"), 0)
@@ -887,6 +918,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Pike", {"PikeBook": [0]}, ["pike_parts_book"])
         p.press("NoticeBoard", boxes={"TLM_MSG_PublishChoice": [3]})
@@ -1071,7 +1105,8 @@ class TheLinesAndTheScript(unittest.TestCase):
         share = messages[MSG + "DunmoreShare"]["Buttons"]
         self.assertEqual([b["Text"] for b in hold], [
             "[Risk combat] Pritchard hangs road-takers. Leave.",
-            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away."])
+            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.",
+            "[Call for help] Sheriff! Over here!"])
         self.assertEqual([b["Text"] for b in share], ["Take the share.", "[Leave] No deal. I'm leaving."])
 
     def test_handoff_and_repeat_talk_explain_the_demo_boundary(self):
