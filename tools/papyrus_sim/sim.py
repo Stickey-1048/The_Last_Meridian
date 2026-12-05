@@ -149,6 +149,14 @@ class Sound(Form):
         self.category = category
 
 
+class VoiceType(Form):
+    """A voice type record. The stand-in keeps which one it is and nothing else: no voice files,
+    no lines, and nothing it says about a voice type is a statement about what anybody sounds like."""
+
+    def __init__(self, editor_id):
+        super().__init__(editor_id, "VoiceType", has_model=True)
+
+
 class Cell(Form):
     def __init__(self, editor_id):
         super().__init__(editor_id, "Cell")
@@ -205,6 +213,8 @@ class Actor(ObjectReference):
         # Killed by the player: counts as fighting the player until then.
         self.fights_player_until = -1.0
         self.restrained = False
+        # SetOverrideVoiceType: this actor's own override, or None for none.
+        self.voice_override: Optional["VoiceType"] = None
         self.ai_on = True
         self.equipped: set = set()
         # When it was last put on its seat or put back: it "sits" and, put
@@ -275,7 +285,7 @@ class Thread:
 NATIVE_TYPES = {
     "scriptobject": object, "form": Form, "quest": Quest, "globalvariable": GlobalVariable,
     "message": Message, "faction": Faction, "objectreference": ObjectReference, "actor": Actor,
-    "alias": Alias, "referencealias": Alias, "cell": Cell, "sound": Sound,
+    "alias": Alias, "referencealias": Alias, "cell": Cell, "sound": Sound, "voicetype": VoiceType,
     # base forms the scripts only pass around
     "miscobject": Form, "book": Form, "actorbase": Form, "static": Form, "package": Form,
 }
@@ -287,7 +297,7 @@ SCRIPT_PARENTS = {
     "actor": "objectreference", "objectreference": "form", "quest": "form", "referencealias": "alias",
     "alias": "scriptobject", "form": "scriptobject", "message": "form", "globalvariable": "form",
     "faction": "form", "cell": "form", "miscobject": "form", "book": "form", "actorbase": "form",
-    "static": "form", "package": "form", "sound": "form",
+    "static": "form", "package": "form", "sound": "form", "voicetype": "form",
 }
 
 
@@ -550,6 +560,8 @@ class Session:
         for v in self.vanilla:
             if v["Kind"] == "Player":
                 self.by_formkey[v["FormKey"]] = self.player
+            elif v["Kind"] == "VoiceType":
+                self.by_formkey[v["FormKey"]] = VoiceType(v["EditorId"])
             else:
                 # The game's own records have models. [seen] for the marker
                 # (MoveTo returns) and the settler (it stands, fights and dies).
@@ -647,13 +659,15 @@ class Session:
         raise SimError("the plugin points at %s, which the stand-in does not have" % name)
 
     def _sound_or_none(self, value, script, name):
-        """A Sound property filled with a record that is not a sound. [assumed] the game leaves the
-        property None and writes an error about a form of the wrong type; the words of that error
-        here are the stand-in's own and have not been compared with a log of the game's. Only Sound
-        properties are checked: the stand-in does not check the type of any other property. A record
-        the description does not hold at all never comes this far (_target stops the session)."""
+        """A Sound or VoiceType property filled with a record that is not one. [assumed] the game
+        leaves the property None and writes an error about a form of the wrong type; the words of
+        that error here are the stand-in's own and have not been compared with a log of the game's.
+        Only Sound and VoiceType properties are checked: the stand-in does not check the type of any
+        other property. A record the description does not hold at all never comes this far (_target
+        stops the session)."""
         kind = script.properties[name.lower()].type.lower().replace("[]", "")
-        if kind != "sound" or value is None or isinstance(value, Sound):
+        wanted = {"sound": Sound, "voicetype": VoiceType}.get(kind)
+        if wanted is None or value is None or isinstance(value, wanted):
             return value
         self.papyrus_error("Property %s on script %s cannot be bound because %r is not the right type" % (name, script.name, value))
         return None
@@ -2046,6 +2060,49 @@ class Session:
     # [documented] exact SDK signatures; synthetic observations, no native proof.
     def n_objectreference_blockactivation(self, ref, context, blocked=True, hide_text=False):
         ref.activation_blocked = bool(blocked)
+
+    # Voice types. NOBODY SPEAKS: this is which record an actor is said to have, and no more.
+    def _base_voice(self, actor: Actor):
+        """The voice type of the actor's own record, where the plugin's description gives one (a
+        "Voice" entry in "Npcs": a record's id or EditorID, or null for a record with none). The
+        builder's reader does not write that entry today, so for the real plugin this is not known
+        for anybody, and for the player and the game's own actors it is never known here. Not known
+        is not answered: a guess would let a script's read-back pass or fail on nothing."""
+        info = self.npc_info.get(getattr(actor.base, "editor_id", None))
+        if info is None or "Voice" not in info:
+            raise SimError("GetVoiceType on %r: no override is set, and the description does not say which voice type its "
+                           "actor record has. Not answered" % actor)
+        if info["Voice"] is None:
+            return None
+        voice = self._target(info["Voice"])
+        if not isinstance(voice, VoiceType):
+            raise SimError("the description gives %r the voice %r, which is not a voice type" % (actor, voice))
+        return voice
+
+    def n_actor_setoverridevoicetype(self, actor, context, voice):
+        # [SDK] Actor.psc:723 Function SetOverrideVoiceType(VoiceType akVoiceType) native, returns
+        # nothing (tools/papyrus_natives.json). The override is this actor's own: the actor record
+        # and every other actor made from it keep what they had. [assumed] None takes the override
+        # away again (the Creation Kit wiki is remembered to say so; the page was not read for this).
+        # [assumed] it takes effect at once, for an actor in any state, and setting the same one
+        # twice is setting it once. None of this has been seen in the game.
+        voice = unwrap(voice)
+        if voice is not None and not isinstance(voice, VoiceType):
+            raise SimError("SetOverrideVoiceType(%r) on %r: not a voice type" % (voice, actor))
+        actor.voice_override = voice
+
+    def n_objectreference_getvoicetype(self, ref, context):
+        # [SDK] ObjectReference.psc:516 VoiceType Function GetVoiceType() native. [assumed] for an actor
+        # with an override it answers the override, and without one the voice type of its actor
+        # record. THE FIRST HALF IS WHAT THE PROJECT'S OWN SCRIPT TESTS IN THE GAME (Act1Walk's
+        # PreservePritchardVoice traces when the override "did not read back"): the stand-in cannot
+        # settle it, and a pass here is not that read-back. For a reference that is not an actor
+        # (a talking activator has a voice type too) nothing is known here, and it is not answered.
+        if not isinstance(ref, Actor):
+            raise SimError("GetVoiceType on %r: only an actor's voice type is modelled" % ref)
+        if ref.voice_override is not None:
+            return ref.voice_override
+        return self._base_voice(ref)
 
     def n_objectreference_isactivationblocked(self, ref, context):
         # [SDK] ObjectReference.psc:574 bool Function IsActivationBlocked() native
