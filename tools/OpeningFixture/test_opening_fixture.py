@@ -289,6 +289,158 @@ class WhatIsNotInTheMetadataIsRefused(unittest.TestCase):
                 changed(change).describe()
 
 
+def state(quest):
+    """Everything of a quest that starting, staging or an objective would change."""
+    return (quest.running, list(quest.done), dict(quest.displayed), dict(quest.completed_objectives), quest.completed)
+
+
+UNTOUCHED = (False, [], {}, {}, False)
+REFUSED = "on %s is refused, and nothing of the quest is changed"
+
+
+class AQuestWithMissingPartsIsNotRun(unittest.TestCase):
+    """Explicit mode makes MQ01 and SQ01 without their own scripts, and the prologue without its
+    alias scripts. None of them may be started, staged or sent an event as if nothing were missing."""
+
+    def setUp(self):
+        self.s = REAL.session(unresolved="explicit")
+        self.frame = {"inst": script_on(self.s, "TLM_WS_A1")}
+
+    def test_which_quests_are_blocked_and_what_is_named(self):
+        blocked = self.s.fixture_blocked
+        self.assertEqual(sorted(blocked), ["TLM_MQ01", "TLM_OpeningPrologue", "TLM_SQ01"])
+        self.assertEqual(len(blocked["TLM_MQ01"]), 1)
+        self.assertIn("its own quest-level script is missing: the record carries script data (VMAD 3934BC89F0B737AC) whose script name and bindings "
+                      "are not among the attachments asked for", blocked["TLM_MQ01"][0])
+        self.assertEqual([b.split(" is not there")[0] for b in blocked["TLM_OpeningPrologue"]],
+                         ["TLM:OpeningPrologueInteract on alias %d" % n for n in (0, 1, 2)])
+        self.assertEqual([b.split(" is not there")[0] for b in blocked["TLM_SQ01"][:4]], ["TLM:MessageStageAlias on alias %d" % n for n in (4, 5, 10, 11)])
+        self.assertIn("its own quest-level script is missing", blocked["TLM_SQ01"][4])
+        # The name of a quest's own script is not in the packets, and none is supplied for it.
+        self.assertEqual([q.scripts for q in (self.s.quests["TLM_MQ01"], self.s.quests["TLM_SQ01"])], [[], []])
+
+    def test_every_way_of_moving_such_a_quest_on_is_refused_before_anything_changes(self):
+        for name in ("TLM_MQ01", "TLM_SQ01", "TLM_OpeningPrologue"):
+            q = self.s.quests[name]
+            stage = sorted(q.stages)[1] if q.stages else 10
+            objective = sorted(q.objectives)[0]
+            heard = [i for a in q.aliases.values() for i in a.scripts] + list(q.scripts)
+            ways = {
+                "the engine's start": lambda: self.s.start_quest(q),
+                "the engine's stop": lambda: self.s.stop_quest(q),
+                "Start": lambda: self.s.n_quest_start(q, None),
+                "Stop": lambda: self.s.n_quest_stop(q, None),
+                "SetStage": lambda: self.s.n_quest_setstage(q, None, stage),
+                "SetObjectiveDisplayed": lambda: self.s.n_quest_setobjectivedisplayed(q, None, objective),
+                "SetObjectiveCompleted": lambda: self.s.n_quest_setobjectivecompleted(q, None, objective),
+                "a script's own SetStage": lambda: list(self.s.native(None, q, None, "SetStage", [stage], self.frame, 1)),
+                "a script's own Start": lambda: list(self.s.native(None, q, None, "Start", [], self.frame, 1)),
+            }
+            if heard:
+                ways["an event for one of its scripts"] = lambda: self.s.send_event(heard[0], "OnTimer", [1])
+            self.assertEqual(state(q), UNTOUCHED)
+            for what, do in ways.items():
+                with self.subTest(quest=name, what=what):
+                    with self.assertRaisesRegex(sim.SimError, REFUSED % name):
+                        do()
+                    self.assertEqual(state(q), UNTOUCHED)
+                    self.assertEqual((self.s.threads, self.s.messages_shown, self.s.papyrus_log), ([], [], []))
+            self.assertIn(stage if q.stages else sorted(q.objectives)[0], q.stages if q.stages else q.objectives)     # a real stage or objective was asked for
+
+    def test_what_is_stored_can_still_be_read(self):
+        q = self.s.quests["TLM_MQ01"]
+        self.assertEqual((self.s.n_quest_isrunning(q, None), self.s.n_quest_iscompleted(q, None), self.s.n_quest_getstagedone(q, None, 15),
+                          self.s.n_quest_isobjectivedisplayed(q, None, 10), self.s.n_quest_isobjectivecompleted(q, None, 10)),
+                         (False, False, False, False, False))
+        self.assertIs(self.s.n_quest_getalias(q, None, 2), q.aliases[2])
+        self.assertEqual((len(q.stages), sorted(q.objectives)), (20, [10, 20]))
+        self.assertEqual(state(q), UNTOUCHED)
+
+    def test_every_quest_native_that_is_not_a_read_is_behind_the_refusal(self):
+        for name in dir(sim.Session):
+            if name.startswith("n_quest_"):
+                with self.subTest(name=name):
+                    if name in of.QUEST_READS:
+                        self.assertIs(getattr(self.s, name).__func__, getattr(sim.Session, name))     # the engine's own, untouched
+                    else:
+                        self.assertEqual(getattr(self.s, name).__name__, "guarded")
+        self.assertEqual({n for n in of.QUEST_READS if not hasattr(sim.Session, n)}, set())
+        self.assertEqual((self.s.start_quest.__name__, self.s.stop_quest.__name__, self.s.send_event.__name__), ("guarded", "guarded", "guarded_send"))
+
+    def test_a_quest_with_all_its_parts_is_not_blocked(self):
+        ws = self.s.quests["TLM_WS_A1"]
+        self.assertNotIn("TLM_WS_A1", self.s.fixture_blocked)
+        self.assertNotIn("TLM_A1", self.s.fixture_blocked)
+        self.s.start_quest(ws)
+        self.assertTrue(ws.running)
+
+    def test_a_quest_whose_attachment_was_not_asked_for_is_blocked_too(self):
+        s = REAL.session([CURRENT], unresolved="explicit")
+        self.assertEqual(sorted(s.fixture_blocked), ["TLM_A1", "TLM_MQ01", "TLM_OpeningPrologue", "TLM_SQ01"])
+        old = s.quests["TLM_A1"]
+        with self.assertRaisesRegex(sim.SimError, (REFUSED % "TLM_A1") + ": its own quest-level script is missing"):
+            s.start_quest(old)
+        self.assertEqual(state(old), UNTOUCHED)
+        s.start_quest(s.quests["TLM_WS_A1"])
+        self.assertTrue(s.quests["TLM_WS_A1"].running)
+
+
+class StoredFragmentsAndConditionsAreNotDropped(unittest.TestCase):
+    """The reviewed packet stores none of these. A packet that did would have the game run or
+    withhold something the engine has no part for; such a quest is named and blocked, not made bare."""
+
+    @staticmethod
+    def content(r, editor_id):
+        return [q for q in r["questContent"] if q["record"]["editorId"] == editor_id][0]
+
+    def test_the_reviewed_packet_has_none(self):
+        kinds = {u.kind for u in REAL.describe()[2]}
+        self.assertEqual(kinds, {"alias-fill", "alias-script", "quest-script", "record", "stock", "template"})
+        for row in REAL.quests.values():
+            self.assertEqual(row["vmadFragmentAndAliasMetadata"]["Fragments"], [])
+
+    def test_each_is_named_refused_by_default_and_blocks_its_quest(self):
+        c = self.content
+        fragment = {"type": "QuestScriptFragment", "Stage": 10, "StageIndex": 0, "ScriptName": "Fragments:Quests:QF_Example", "FragmentName": "Fragment_Stage_0010_Item_00"}
+        cases = (
+            ("stage-fragment", "TLM_WS_A1", lambda r: c(r, "TLM_WS_A1")["vmadFragmentAndAliasMetadata"]["Fragments"].append(dict(fragment))),
+            ("stage-fragment", "TLM_MQ01", lambda r: c(r, "TLM_MQ01")["vmadFragmentAndAliasMetadata"]["Fragments"].append(dict(fragment))),
+            ("stage-fragment", "TLM_A1", lambda r: c(r, "TLM_A1")["vmadFragmentAndAliasMetadata"]["Script"].update(Name="Fragments:Quests:QF_Example")),
+            ("stage-condition", "TLM_MQ01", lambda r: c(r, "TLM_MQ01")["record"]["Stages"][1]["LogEntries"][0].update(Conditions=[{"type": "ConditionFloat"}])),
+            ("stage-flag", "TLM_SQ01", lambda r: c(r, "TLM_SQ01")["record"]["Stages"][0].update(Flags="StartUpStage")),
+            ("objective-condition", "TLM_OpeningPrologue", lambda r: c(r, "TLM_OpeningPrologue")["record"]["Objectives"][0]["Targets"][0].update(Conditions=[{"type": "ConditionFloat"}])),
+            ("objective-flag", "TLM_MQ01", lambda r: c(r, "TLM_MQ01")["record"]["Objectives"][0].update(Flags="ORedWithPrevious")),
+            ("quest-condition", "TLM_WS_A1", lambda r: c(r, "TLM_WS_A1")["record"].update(UnusedConditions=[{"type": "ConditionFloat"}])),
+        )
+        for kind, quest, change in cases:
+            with self.subTest(kind=kind, quest=quest):
+                f = changed(change)
+                self.assertEqual([(u.kind, u.where) for u in f.describe()[2] if u.kind == kind], [(kind, quest)])
+                with self.assertRaisesRegex(FixtureError, "1 %s" % kind):
+                    f.session()
+                s = f.session(unresolved="explicit")
+                self.assertIn(quest, s.fixture_blocked)
+                q = s.quests[quest]
+                for do in (lambda: s.start_quest(q), lambda: s.n_quest_setstage(q, None, sorted(q.stages)[0] if q.stages else 10),
+                           lambda: s.n_quest_setobjectivedisplayed(q, None, 10)):
+                    with self.assertRaisesRegex(sim.SimError, REFUSED % quest):
+                        do()
+                    self.assertEqual(state(q), UNTOUCHED)
+                # The stored stages and objectives are still there to read; nothing was dropped to make the quest run.
+                row = c(f.runtime, quest)["record"]
+                self.assertEqual((sorted(q.stages), q.objectives), ([x["Index"] for x in row["Stages"]], {o["Index"] for o in row["Objectives"]}))
+
+    def test_the_playable_quest_started_before_and_does_not_with_a_fragment(self):
+        plain = REAL.session(unresolved="explicit")
+        plain.start_quest(plain.quests["TLM_WS_A1"])
+        self.assertTrue(plain.quests["TLM_WS_A1"].running)
+        s = changed(lambda r: self.content(r, "TLM_WS_A1")["vmadFragmentAndAliasMetadata"]["Fragments"].append({"Stage": 10})).session(unresolved="explicit")
+        with self.assertRaisesRegex(sim.SimError, "its stages have script fragments, which run when a stage is set and which the engine does not run"):
+            s.start_quest(s.quests["TLM_WS_A1"])
+        self.assertFalse(s.quests["TLM_WS_A1"].running)
+        self.assertEqual([a.ref for a in s.quests["TLM_WS_A1"].aliases.values() if a.fill], [None] * 7)      # and no alias was filled on the way
+
+
 class OneAttemptAtThePrologue(unittest.TestCase):
     def test_it_goes_as_far_as_the_engine_goes_and_stops_there(self):
         out = of.attempt_prologue(REAL)

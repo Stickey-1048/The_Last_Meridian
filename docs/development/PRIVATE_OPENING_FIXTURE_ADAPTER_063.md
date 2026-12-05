@@ -95,8 +95,9 @@ does not model; this attempt did not reach it.
 
 ## Tests
 
-`python3 tools/OpeningFixture/test_opening_fixture.py`: 19 tests, run once: 19 passed,
-0 failed, 0 skipped (Linux, LF checkout). They cover: the reviewed counts and that all 103
+`python3 tools/OpeningFixture/test_opening_fixture.py`: 28 tests after corrective 071 (19
+before it), run once after the correction: 28 passed, 0 failed, 0 skipped (Linux, LF
+checkout). The first 19 cover: the reviewed counts and that all 103
 named aliases are defined; the packet's pins (both pinned forms; six changes refused); current
 against legacy identity and the older attachment's incompleteness; lookup by quest and whole
 script only; the hold-up menu's exact order and all 69 messages' stored buttons, with nobody
@@ -113,8 +114,68 @@ portable checks.
   fixture does not know where the player is.
 - A cell is a label (the game's identifier for it); nothing of its content is known.
 - The engine keeps one record per EditorID; a name used by two records is refused.
-- Stage fragments are stored empty, so a stage that is set runs the scripts' own handlers and
-  nothing else.
+- Stage fragments are stored empty in the reviewed packet, so a stage that is set runs the
+  scripts' own handlers and nothing else. A packet that stores any is not run as if it stored
+  none (corrective 071, below).
+
+## Corrective 071: a quest with missing parts is not run
+
+Two gaps found in review of `9954021`, both closed in the adapter only. Neither is a fault of
+the installed game: the reviewed packet stores no fragment and no such condition.
+
+**Stored fragments, conditions and flags are no longer dropped.** `describe()` now names, per
+quest, each of these if the packet stores it, as an unsupported item of its own kind:
+
+| Kind | What is stored |
+|---|---|
+| `stage-fragment` | a non-empty `vmadFragmentAndAliasMetadata.Fragments`, or a fragment script with a name or properties |
+| `quest-condition` | non-empty `UnusedConditions` on the quest |
+| `stage-condition` | conditions on a stage's log entry |
+| `stage-flag` | a stage flag other than `0` |
+| `objective-condition` | conditions on an objective's target |
+| `objective-flag` | an objective flag other than `0` |
+
+The fixture has no callback for a fragment and no evaluator for a condition, and none was
+written. In the default mode such a packet is refused outright; in the explicit mode the quest
+that carries it is blocked (next paragraph). The reviewed packet has none of the six.
+
+**A quest whose scripts are not all there is blocked.** A quest is blocked when any of the
+above is stored on it, when a script on one of its aliases could not be attached, or when its
+record carries quest-level script data and no attachment for that quest was asked for. On the
+reviewed packet, in the explicit mode with all three attachments:
+
+| Quest | Why |
+|---|---|
+| `TLM_MQ01` | quest-level script data (VMAD `3934BC89F0B737AC`) with no attachment in the packets |
+| `TLM_SQ01` | the same for its own record, and `TLM:MessageStageAlias` on aliases 4, 5, 10 and 11 not attached |
+| `TLM_OpeningPrologue` | `TLM:OpeningPrologueInteract` on aliases 0, 1 and 2 not attached |
+
+`TLM_WS_A1` and `TLM_A1` are not blocked while their attachments are asked for; asking for
+only one of them blocks the other. The packets do not give the name of the quest-level script
+of `TLM_MQ01` or `TLM_SQ01` (the fragment script's name is stored empty), so the refusal names
+what is known, the record's script data by its hash, and no name is made up for it.
+
+For a blocked quest these are refused with an engine error that names the quest and every
+reason, before anything of the quest is changed: `start_quest`, `stop_quest`, every quest
+native of the engine that is not a read (`Start`, `Stop`, `SetStage`, `SetObjectiveDisplayed`,
+`SetObjectiveCompleted` and the rest, whether called from a test or from a script), and the
+delivery of an event to a script on the quest or on one of its aliases. These still answer
+from what is stored: `IsRunning`, `IsCompleted`, `GetStageDone`, `GetAlias`,
+`IsObjectiveDisplayed`, `IsObjectiveCompleted`. The guard wraps the engine's own functions on
+the session; `sim.py` is not changed, no native is added, and no source is patched.
+
+What this costs, plainly: no event reaches the prologue's own script in the fixture until its
+three alias definitions are in the packet, and the two old quests cannot be started or staged
+at all. The one attempt is unchanged: `QueuePrologue()` is called as a function and still
+stops at line 104 on `TLM_WS_Entry.IsRunning`.
+
+The nine new tests: which quests are blocked and what is named; nine ways of moving a blocked
+quest on, and a tenth (an event) where a script of the quest is there to hear one, each refused with running, stages, objectives and completion as they were and no
+thread, message or log line made; the stored reads; that every non-read quest native is behind
+the refusal; that an unblocked quest starts; that a subset blocks the quest left out; that the
+reviewed packet stores none of the six; eight damaged copies of the packet (test-only, in
+memory), each named, refused by default and blocking its quest; and the playable quest
+starting plainly but not with a fragment.
 
 ## Next blocker, in order
 

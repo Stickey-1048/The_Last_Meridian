@@ -51,6 +51,10 @@ NATIVES = ROOT / "tools" / "papyrus_natives.json"
 PACKET_FILES = ("runtime.json", "native-evidence.json", "native-state061.json")
 EXPECTED = {"aliases": 110, "quests": 5, "messages": 69, "globals": 11, "placedActors": 11, "npcBases": 7, "stockKinds": 11}
 STAGE_ITEM_FLAGS = {"0": False, "CompleteQuest": True}           # what the engine's stages can say
+# The engine's quest natives that only read. Every other n_quest_* (those it has now and any it is
+# given later), start_quest, stop_quest and the delivery of an event are refused for a blocked quest.
+QUEST_READS = {"n_quest_isrunning", "n_quest_iscompleted", "n_quest_getstagedone", "n_quest_getalias",
+               "n_quest_isobjectivedisplayed", "n_quest_isobjectivecompleted"}
 
 
 class FixtureError(bg.GraphError):
@@ -298,6 +302,32 @@ class Fixture:
 
         for key, row in self.quests.items():
             rec, vmad = row["record"], row.get("vmadFragmentAndAliasMetadata") or {}
+            blocked = []                                # why nothing may start, stage or send events to this quest here
+
+            def block(kind, what, why, rec=rec, blocked=blocked):
+                unsupported.append(Unsupported(kind, rec["editorId"], what, why))
+                blocked.append("%s (%s)" % (why, what))
+
+            # What the record would have the game do that the engine has no part for. None is read as absent:
+            # each is named, and the quest is then one that cannot be started or staged here.
+            if vmad.get("Fragments"):
+                block("stage-fragment", "%d stored fragments" % len(vmad["Fragments"]),
+                      "its stages have script fragments, which run when a stage is set and which the engine does not run")
+            fragment_script = vmad.get("Script") or {}
+            if fragment_script.get("Name") or fragment_script.get("Properties"):
+                block("stage-fragment", "fragment script %r" % fragment_script.get("Name"), "its record names a fragment script, which the engine does not run")
+            if rec.get("UnusedConditions"):
+                block("quest-condition", "%d conditions" % len(rec["UnusedConditions"]), "its record has conditions of its own, which the engine does not read")
+            for s in rec.get("Stages") or []:
+                if str(s.get("Flags")) not in ("0", "None"):
+                    block("stage-flag", "stage %s: %s" % (s.get("Index"), s.get("Flags")), "a stage has a flag the engine's stages do not have")
+                if any(e.get("Conditions") for e in s.get("LogEntries") or []):
+                    block("stage-condition", "stage %s" % s.get("Index"), "a stage item has conditions, which decide whether it runs and which the engine does not read")
+            for o in rec.get("Objectives") or []:
+                if str(o.get("Flags")) not in ("0", "None"):
+                    block("objective-flag", "objective %s: %s" % (o.get("Index"), o.get("Flags")), "an objective has a flag the engine's objectives do not have")
+                if any(t.get("Conditions") for t in o.get("Targets") or []):
+                    block("objective-condition", "objective %s" % o.get("Index"), "an objective's target has conditions, which the engine does not read")
             stages = []
             for s in rec.get("Stages") or []:
                 flags = [f for e in s.get("LogEntries") or [] for f in str(e.get("Flags")).split(", ")]
@@ -310,6 +340,8 @@ class Fixture:
                 if (key, number) not in self.aliases:
                     unsupported.append(Unsupported("alias-script", where, ", ".join(s["Name"] for s in entry["Scripts"]),
                                                    "the quest's record puts a script on this alias, and the alias itself is not defined in the packet"))
+                    blocked.append("%s on alias %s is not there to hear its events: the alias is not defined in the packet"
+                                   % (", ".join(s["Name"] for s in entry["Scripts"]), number))
                     continue
                 for s in entry["Scripts"]:
                     props, missing = [], None
@@ -329,6 +361,7 @@ class Fixture:
                             raise FixtureError("%s: %s.%s is a %s, which is not read here" % (where, s["Name"], p.get("Name"), p.get("type")))
                     if missing:
                         unsupported.append(Unsupported("alias-script", where, s["Name"], missing + "; the script is not put on the alias"))
+                        blocked.append("%s on alias %s is not there to hear its events: %s" % (s["Name"], number, missing))
                     else:
                         alias_scripts.setdefault(number, []).append({"Name": s["Name"], "Props": props})
             aliases = []
@@ -359,12 +392,19 @@ class Fixture:
                     else:
                         props.append({"Name": p["name"], "Kind": "object[]", "Value": [{"Target": t, "Alias": n} for t, n in found]})
                 binds.append({"Name": a.script, "Props": props})
-            if vmad.get("Script") and not binds:
-                unsupported.append(Unsupported("quest-script", rec["editorId"], str((vmad["Script"] or {}).get("Name")),
-                                               "its bindings are not among the three exported attachments; the quest is made without it"))
+            vmad_hash = (row.get("provenance") or {}).get("VMADSHA256")
+            if vmad_hash and not binds:
+                # The record carries script data. Which quest-level scripts it attaches, and their bindings, are
+                # in the packets only for the attachments asked for: for this quest they are not, name included.
+                what = "quest-level script data, VMAD %s" % str(vmad_hash)[:16]
+                unsupported.append(Unsupported("quest-script", rec["editorId"], what,
+                                               "its record carries script data and no quest-level script of it is attached here: the name and bindings "
+                                               "of its own script are not among the attachments asked for; the quest is made without it"))
+                blocked.append("its own quest-level script is missing: the record carries script data (VMAD %s) whose script name and bindings "
+                               "are not among the attachments asked for, so what it does on start, on a stage or on an event is unknown" % str(vmad_hash)[:16])
             quests_out.append({"EditorId": name_once(rec["editorId"], key), "FormKey": key, "Flags": [f for f in str(row.get("storedQuestFlags")).split(", ") if f],
                                "Stages": stages, "Objectives": [{"Index": o["Index"], "Text": o.get("DisplayText")} for o in rec.get("Objectives") or []],
-                               "Aliases": aliases, "Scripts": binds})
+                               "Aliases": aliases, "Scripts": binds, "Blocked": blocked})
         messages = []
         for key, row in self.messages.items():
             rec = row["record"]
@@ -437,6 +477,33 @@ class Fixture:
                 raise FixtureError("%s has %d instances of %s" % (quest, len(inst), script))
             made = [f if isinstance(f, Unresolved) else (s.quests[f[0]].aliases[f[1]] if f[1] is not None else s._target(f[0])) for f in found]
             inst[0].props[name.lower()] = made[0] if kind == "object" else made
+        # A quest whose own scripts, alias scripts, fragments or conditions are missing or unreadable is
+        # not started, stopped, staged, given objectives or sent events: the refusal comes before the
+        # engine changes anything, and names what is missing. Reading it (is it running, is a stage done,
+        # which alias) is answered from what is stored and what has happened, which is nothing.
+        s.fixture_blocked = {q["EditorId"]: list(q["Blocked"]) for q in description["Quests"] if q["Blocked"]}
+
+        def refuse_if_blocked(quest, doing):
+            if isinstance(quest, sim.Quest) and quest.editor_id in s.fixture_blocked:
+                raise sim.SimError("%s on %s is refused, and nothing of the quest is changed: %s. Not run without them"
+                                   % (doing, quest.editor_id, "; ".join(s.fixture_blocked[quest.editor_id])))
+
+        def guard(name):
+            inner = getattr(s, name)
+
+            def guarded(quest, *args, **more):
+                refuse_if_blocked(quest, name)
+                return inner(quest, *args, **more)
+            return guarded
+        for name in ["start_quest", "stop_quest"] + sorted(n for n in dir(sim.Session) if n.startswith("n_quest_") and n not in QUEST_READS):
+            setattr(s, name, guard(name))
+        send = s.send_event
+
+        def guarded_send(inst, event, args, *rest, **more):
+            owner = inst.obj.quest if isinstance(inst.obj, sim.Alias) else inst.obj
+            refuse_if_blocked(owner, "the event %s for %s" % (event, inst.script.name))
+            return send(inst, event, args, *rest, **more)
+        s.send_event = guarded_send
         # Two refusals the engine does not make by itself. Neither answers anything.
         cast, business = s.cast, s._has_business
 
