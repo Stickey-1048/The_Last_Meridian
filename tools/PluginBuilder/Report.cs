@@ -62,8 +62,15 @@ public static class Report
     public sealed record NpcInfo(string EditorId, string FormKey, string? Name, int Packages, bool HasDefaultPackageList,
         List<string> Scripts, List<string> TemplateFlags, List<string> TemplateLinks, bool Compressed,
         string? LooksFrom = null, List<string>? Factions = null, string? Temper = null);
+    /// <summary>A sound descriptor of this plugin's own: what a script's Sound property is filled with.
+    /// Kept apart from Records, which stay as they were.</summary>
+    /// <param name="Files">The sound files the record names, as the file holds them. Whether any exists is not read here.</param>
+    /// <param name="Loop">The record's loop setting ("None" for one that plays once), or null when it carries none.</param>
+    /// <param name="Category">The sound category it is in: EditorID for this plugin's, id for the game's; null for none.</param>
+    public sealed record SoundInfo(string EditorId, string FormKey, List<string> Files, string? Loop, string? Category);
     public sealed record PluginInfo(string File, List<string> Masters, float HeaderVersion, uint LowestFormId,
-        List<SimpleInfo> Records, List<MessageInfo> Messages, List<QuestInfo> Quests, List<CellInfo> Cells, List<NpcInfo> Npcs);
+        List<SimpleInfo> Records, List<MessageInfo> Messages, List<QuestInfo> Quests, List<CellInfo> Cells, List<NpcInfo> Npcs,
+        [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<SoundInfo>? Sounds = null);
 
     public static PluginInfo Read(string path)
     {
@@ -99,6 +106,9 @@ public static class Report
         foreach (var c in mod.Containers)
             simple.Add(new("Container", c.EditorID!, c.FormKey.ToString(), c.Name?.String, NullIfEmpty(c.Model?.File),
                 (c.Items ?? Enumerable.Empty<IContainerEntryGetter>()).Select(i => $"{i.Item.Count} of {Target(i.Item.Item.FormKey)}").ToList()));
+        var sounds = mod.SoundDescriptors.Where(s => s.EditorID != null).Select(s => new SoundInfo(s.EditorID!, s.FormKey.ToString(),
+            s.SoundFiles.Select(f => f.ToString() ?? "").ToList(), s.LoopAndRumble?.Loop.ToString(),
+            s.Category.IsNull ? null : Target(s.Category.FormKey))).ToList();
         var npcs = new List<NpcInfo>();
         foreach (var n in mod.Npcs)
         {
@@ -199,7 +209,7 @@ public static class Report
             mod.ModHeader.MasterReferences.Select(m => m.Master.FileName.String).ToList(),
             mod.ModHeader.Stats.Version,
             ids.Keys.Where(k => k.ModKey == mod.ModKey).Select(k => k.ID).DefaultIfEmpty(0u).Min(),
-            simple, messages, quests, cells, npcs);
+            simple, messages, quests, cells, npcs, sounds.Count == 0 ? null : sounds);
     }
 
     static string? NullIfEmpty(string? s) => string.IsNullOrEmpty(s) ? null : s;

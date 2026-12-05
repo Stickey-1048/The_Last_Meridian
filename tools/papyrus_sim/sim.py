@@ -137,6 +137,18 @@ class Faction(Form):
         self.player_enemy = False
 
 
+class Sound(Form):
+    """A sound descriptor of the plugin's own: what the builder fills a script's Sound property with.
+    The stand-in keeps what the record names and plays nothing: it has no sound files, knows no
+    length of any, and nothing it says about a Sound is a statement about what a player hears."""
+
+    def __init__(self, editor_id, files=(), loop=None, category=None):
+        super().__init__(editor_id, "Sound")
+        self.files = list(files)
+        self.loop = loop
+        self.category = category
+
+
 class Cell(Form):
     def __init__(self, editor_id):
         super().__init__(editor_id, "Cell")
@@ -260,11 +272,11 @@ class Thread:
 NATIVE_TYPES = {
     "scriptobject": object, "form": Form, "quest": Quest, "globalvariable": GlobalVariable,
     "message": Message, "faction": Faction, "objectreference": ObjectReference, "actor": Actor,
-    "alias": Alias, "referencealias": Alias, "cell": Cell,
+    "alias": Alias, "referencealias": Alias, "cell": Cell, "sound": Sound,
     # base forms the scripts only pass around
     "miscobject": Form, "book": Form, "actorbase": Form, "static": Form, "package": Form,
 }
-GLOBAL_SCRIPTS = {"game", "debug", "utility", "math"}
+GLOBAL_SCRIPTS = {"game", "debug", "utility", "math", "sound"}
 # Which of the game's scripts extends which. [documented] Creation Kit wiki, the script objects'
 # own pages ("Actor Script ... extends ObjectReference"); not read from the SDK in this repository.
 # Only the types the stand-in knows.
@@ -272,7 +284,7 @@ SCRIPT_PARENTS = {
     "actor": "objectreference", "objectreference": "form", "quest": "form", "referencealias": "alias",
     "alias": "scriptobject", "form": "scriptobject", "message": "form", "globalvariable": "form",
     "faction": "form", "cell": "form", "miscobject": "form", "book": "form", "actorbase": "form",
-    "static": "form", "package": "form",
+    "static": "form", "package": "form", "sound": "form",
 }
 
 
@@ -418,6 +430,11 @@ class Session:
         # RegisterForRemoteEvent: (the script instance, the object whose event it asked for, the event's
         # name in lower case), in the order they were asked for.
         self.remote_events: List[tuple] = []
+        # Sound.Play: every instance a script was given, by its number, never forgotten and never
+        # given twice: {"sound", "source", "at", "stopped" (the time, or None), "stops"}. And the
+        # numbers Sound.StopInstance was called with that no Play of this session returned.
+        self.sound_instances: Dict[int, dict] = {}
+        self.sound_stray_stops: List[int] = []
         self.menu_watches = {}
         self.open_menus = set()
         self.menu_mode = False
@@ -521,6 +538,11 @@ class Session:
                 self.forms[eid] = Form(eid, rec["Type"], has_model=bool(rec.get("Model")) or rec["Type"] == "Npc")
         for m in self.plugin["Messages"]:
             self.forms[m["EditorId"]] = Message(m["EditorId"], m["Box"], m["Buttons"])
+        # The plugin's sound descriptors, as the builder's reader lists them ("Sounds"; a description
+        # written before the reader listed them has none, and a property that points at one then
+        # still stops the session in _target).
+        for snd in self.plugin.get("Sounds") or []:
+            self.forms[snd["EditorId"]] = Sound(snd["EditorId"], snd.get("Files") or [], snd.get("Loop"), snd.get("Category"))
         self.by_formkey: Dict[str, Any] = {}
         for v in self.vanilla:
             if v["Kind"] == "Player":
@@ -621,6 +643,18 @@ class Session:
             return self.by_formkey[name]
         raise SimError("the plugin points at %s, which the stand-in does not have" % name)
 
+    def _sound_or_none(self, value, script, name):
+        """A Sound property filled with a record that is not a sound. [assumed] the game leaves the
+        property None and writes an error about a form of the wrong type; the words of that error
+        here are the stand-in's own and have not been compared with a log of the game's. Only Sound
+        properties are checked: the stand-in does not check the type of any other property. A record
+        the description does not hold at all never comes this far (_target stops the session)."""
+        kind = script.properties[name.lower()].type.lower().replace("[]", "")
+        if kind != "sound" or value is None or isinstance(value, Sound):
+            return value
+        self.papyrus_error("Property %s on script %s cannot be bound because %r is not the right type" % (name, script.name, value))
+        return None
+
     def _attach(self, bind, obj, quest) -> Optional[Instance]:
         script = self.scripts.get(bind["Name"].lower())
         if script is None:
@@ -641,11 +675,13 @@ class Session:
                     inst.props[low] = self.quests[p["Target"]].aliases[p["Alias"]]
                 else:
                     inst.props[low] = self._target(p["Target"])
+                inst.props[low] = self._sound_or_none(inst.props[low], script, p["Name"])
             elif p["Kind"] in ("int[]", "string[]"):
                 inst.props[low] = list(p["Value"])
             elif p["Kind"] == "object[]":
                 inst.props[low] = [self.quests[o["Target"]].aliases[o["Alias"]] if o["Alias"] is not None else self._target(o["Target"])
                                    for o in p["Value"]]
+                inst.props[low] = [self._sound_or_none(v, script, p["Name"]) for v in inst.props[low]]
             else:
                 inst.props[low] = p["Value"]
         for low, prop in script.properties.items():
@@ -1484,6 +1520,43 @@ class Session:
         source = unwrap(source)
         low = str(event).lower()
         self.remote_events = [k for k in self.remote_events if not (k[0] is inst and k[1] is source and k[2] == low)]
+
+    # Sound. NOTHING IS PLAYED: an instance here is a number a script was handed and may hand back.
+    def n_sound_play(self, obj, context, source):
+        # [SDK] Sound.psc:5 int Function Play(ObjectReference akSource) native (tools/papyrus_natives.json).
+        # [documented] (Creation Kit wiki, "Play - Sound") it answers the instance's number, for
+        # StopInstance. [assumed] every number is new and above zero, never one given before; the
+        # numbers the game gives have not been seen. [assumed] Play comes back at once. The stand-in
+        # does not end an instance by itself: it knows no sound's length, so one that plays once
+        # stays "not stopped" here until a script stops it. Whether the source is loaded, enabled
+        # or near the player is not looked at, and nothing follows from it: that a call was
+        # answered says nothing about a sound having been heard.
+        source = unwrap(source)
+        if not isinstance(source, ObjectReference):
+            # Not seen and not documented: an error, a zero or a minus one would each be a guess a
+            # script's guard could pass or fail on. The stand-in does not answer.
+            raise SimError("Sound.Play(%r) on %s: what the game answers for a source that is not a reference has not been seen" % (source, obj.editor_id))
+        number = len(self.sound_instances) + 1
+        self.sound_instances[number] = {"sound": obj, "source": source, "at": self.now, "stopped": None, "stops": 0}
+        return number
+
+    def g_sound_stopinstance(self, instance):
+        # [SDK] Sound.psc:11 Function StopInstance(int aiPlaybackInstance) native global, returns
+        # nothing. It is global: whoever holds the number can stop it, and which script may is the
+        # scripts' own business. [assumed] a second stop of one instance does nothing more, and a
+        # number no Play returned stops nothing; both are written down (the instance's "stops", and
+        # sound_stray_stops) so that a test can say a script never did either.
+        known = self.sound_instances.get(instance) if isinstance(instance, int) and not isinstance(instance, bool) else None
+        if known is None:
+            self.sound_stray_stops.append(instance)
+            return
+        known["stops"] += 1
+        if known["stopped"] is None:
+            known["stopped"] = self.now
+
+    def sounds_not_stopped(self) -> List[int]:
+        """The instances a script was given and nobody has stopped. Not "what is playing"."""
+        return [n for n, i in self.sound_instances.items() if i["stopped"] is None]
 
     def _ref_of(self, thing) -> Optional[ObjectReference]:
         thing = unwrap(thing)
