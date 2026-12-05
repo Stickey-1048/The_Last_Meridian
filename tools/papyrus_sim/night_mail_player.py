@@ -130,6 +130,10 @@ class Rider:
                     self.test.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
                     p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
                     self.test.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
+                elif sq01 == "posted":
+                    self.test.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+                    p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+                    self.test.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
             else:
                 p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
         p.to_town()
