@@ -308,7 +308,13 @@ class Attachment:
 
     @property
     def key(self):
+        """As written: what it is shown and listed by."""
         return (self.quest, self.script)
+
+    @property
+    def identity(self):
+        """What it is: the quest's FormKey exactly, the script's whole name in any letter case."""
+        return (self.quest, self.script.lower())
 
     def by_name(self) -> dict:
         return {p["name"]: p for p in self.properties}
@@ -320,6 +326,11 @@ class Graph:
 
     def __init__(self, bindings, provenance, recordings, sdk, handoff=None, file_forms=None):
         check_shape(bindings, provenance, recordings, sdk, handoff)
+        file_pins(provenance)                  # the pin tables are whole and agree, or this is no graph; load() has done the same
+        if file_forms is not None:
+            for name, form in _need(file_forms, dict, "file_forms").items():
+                if name not in DATA_FILES or form not in (CANONICAL, EXPORTED):
+                    raise GraphError("file_forms says %r is %r; it says of a data file which approved form it is" % (name, form))
         self.bindings, self.provenance, self.recordings, self.sdk, self.handoff = bindings, provenance, recordings, sdk, handoff
         self.file_forms = dict(file_forms or {})       # {file name: which approved form its bytes are}
         self.load_order = list(bindings.get("loadOrder", []))
@@ -336,24 +347,39 @@ class Graph:
             if key in self.descriptors:
                 self.descriptor_duplicates.append(key)
             self.descriptors[key] = d
+        # An attachment is one script on one quest. A script's name is the same name in any letter
+        # case (Papyrus's rule, and script_source's), so TLM:Act1Walk and tlm:act1walk on one quest
+        # are the same attachment given twice. The first is kept under the name it was written
+        # with; every later one is kept apart, checked like the rest, and reported.
         self.attachments = {}
-        self.attachment_duplicates = []
+        self.duplicate_attachments = []        # [(the later Attachment, the key of the one it repeats)]
+        self._identity = {}                    # (quest FormKey, script name in lower case) -> key as written
         for raw in bindings.get("attachments", []):
             a = Attachment(raw)                   # its shape was checked above
-            if a.key in self.attachments:
-                self.attachment_duplicates.append(a.key)
-            self.attachments[a.key] = a
+            first = self._identity.setdefault(a.identity, a.key)
+            if first in self.attachments:
+                self.duplicate_attachments.append((a, first))
+            else:
+                self.attachments[a.key] = a
 
     def attachment(self, quest_form_key: str, script: str) -> Attachment:
-        """By quest and script, exactly. There is no lookup by script alone."""
-        if (quest_form_key, script) not in self.attachments:
+        """By quest and script, both whole; the script's letter case aside. There
+        is no lookup by script alone, and none of an attachment given twice."""
+        if not isinstance(quest_form_key, str) or not isinstance(script, str):
+            raise GraphError("an attachment is asked for by a quest FormKey and a script name")
+        key = self._identity.get((quest_form_key, script.lower()))
+        if key is None:
             raise GraphError("no attachment of %s on %s; the export has %s"
                              % (script, quest_form_key, sorted(self.attachments)))
-        return self.attachments[(quest_form_key, script)]
+        again = [a.script for a, first in self.duplicate_attachments if first == key]
+        if again:
+            raise GraphError("%s is attached to %s %d times (as %s): which one is meant cannot be said"
+                             % (key[1], quest_form_key, 1 + len(again), ", ".join([key[1]] + again)))
+        return self.attachments[key]
 
     def quests_carrying(self, script: str) -> list:
         """Every quest that carries the script: a list, so that nobody takes one for the other."""
-        return sorted(q for q, s in self.attachments if s == script)
+        return sorted({q for q, s in self._identity if s == str(script).lower()})
 
     def recording_for(self, sound_form_key: str):
         """(descriptor record, recording row) for a sound record, through its
@@ -608,8 +634,10 @@ def check_export(graph: Graph) -> list:
     for name, form in sorted(graph.file_forms.items()):
         if form != CANONICAL:
             finds.append(Finding("note", "line-ends", name, "this copy is the %s form the provenance approves, not the %s bytes the repository holds" % (form, CANONICAL)))
-    for key in graph.attachment_duplicates:
-        error("duplicate-attachment", "%s on %s" % (key[1], key[0]), "the same script is attached twice to the same quest")
+    for a, first in graph.duplicate_attachments:
+        error("duplicate-attachment", "%s on %s" % (a.script, a.quest),
+              "the same script is attached to the same quest more than once: this repeats %s%s"
+              % (first[1], "" if first[1] == a.script else " (a script's name is one name in any letter case)"))
     for key in graph.index_duplicates:
         error("duplicate-index", key, "twice in the owned index")
     for key in graph.descriptor_duplicates:
@@ -746,8 +774,7 @@ def check_recorded_sounds(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) 
 
 def validate(graph: Graph, scripts: Path = SCRIPTS) -> list:
     finds = check_export(graph)
-    for key in sorted(graph.attachments):
-        a = graph.attachments[key]
+    for a in [graph.attachments[key] for key in sorted(graph.attachments)] + [a for a, _ in graph.duplicate_attachments]:
         finds += check_attachment(graph, a, scripts)
         finds += check_recorded_sounds(graph, a, scripts)
     return finds

@@ -122,10 +122,28 @@ Three gaps found in review, each closed with counterexamples:
    number, null or nothing is an error (`stock-flag`), and such a link is counted neither as
    the game's nor as owned. The quest a script is attached to must be exactly `false`.
 
+## Corrective 060
+
+Two residuals from review, closed narrowly:
+
+1. **The same script twice on one quest, in other letter case.** `TLM:Act1Walk` and
+   `tlm:act1walk` on one quest are one attachment given twice, and are now a
+   `duplicate-attachment` error however the counts are made to agree. An attachment's identity
+   is the quest's FormKey exactly and the script's whole name in any letter case; it is still
+   shown and listed as written. The first is kept, the later one is kept apart and checked like
+   any other, and asking for that script on that quest is refused. The same script on another
+   quest, and another namespace's script of the same last name, are not duplicates.
+2. **A graph made directly, not through `load`.** `Graph(...)` now holds the provenance's pin
+   tables to the same rule `load` does, so a `fileRepresentations` that is a list, null, text
+   or missing a file is a `GraphError` naming the place, not an `AttributeError` later.
+
+After it the whole module was run once in the cloud container: 56 tests, 0 failed, 0 skipped.
+That run is a Linux run of the LF checkout; it is not a Windows run.
+
 ## Tests
 
-`python3 tools/BindingGraph/test_binding_graph.py`: 53 tests. After the corrective the whole
-module was run once: 53 passed, 0 failed, 0 skipped. (Before it: 38 tests; see the first
+`python3 tools/BindingGraph/test_binding_graph.py`: 56 tests since corrective 060 (53 after
+corrective 053, when the whole module was run once: 53 passed, 0 failed, 0 skipped). (Before it: 38 tests; see the first
 commit's message and the pull request for that run.)
 
 Tests that need to get past the pins to a later check write **test-only** pins for a changed
