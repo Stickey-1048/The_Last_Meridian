@@ -1,3 +1,5 @@
+> Follow-up050: [actual private bindings, SDK and WAV metadata](PRIVATE_OPENING_BINDING_HANDOFF_050.md) provide observed values and clarify defaults/playback budgets. This audit describes the earlier source-builder state; it is not an installed-product diagnosis.
+
 # Binding and interface audit of the private opening source (task 047)
 
 Audit only. Nothing is implemented, bound, built or repinned here. Read against commit

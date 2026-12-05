@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "status": "Owned metadata handoff; no implementation, installation or native acceptance",
+  "sourceSnapshotCommit": "0086b6bbedd24c064fd206f72d8c3d497432080c",
+  "auditCommit": "4cc666e0a630b651498abdfd9abde0f02e78d06f",
+  "sourcePlugins": [
+    {
+      "file": "TheLastMeridian.esp",
+      "sha256": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+      "bytes": 520117,
+      "masters": [
+        "Fallout4.esm"
+      ],
+      "recordCount": 1926,
+      "readOnly": true
+    },
+    {
+      "file": "TLMWorldSlice.esp",
+      "sha256": "8C390153C4A3E9E65511B3A46EA9DB490B0A8D162FD82880704AB5F892FF58EE",
+      "bytes": 483059,
+      "masters": [
+        "Fallout4.esm",
+        "TheLastMeridian.esp"
+      ],
+      "recordCount": 931,
+      "readOnly": true
+    },
+    {
+      "file": "TLMCommonwealthOpening141.esp",
+      "sha256": "6C116B379E09E1DEAA2947D882770D3A7605F601277D749761E9313914D51912",
+      "bytes": 675893,
+      "masters": [
+        "Fallout4.esm",
+        "TheLastMeridian.esp",
+        "TLMWorldSlice.esp"
+      ],
+      "recordCount": 103,
+      "readOnly": true
+    }
+  ],
+  "originalExportSHA256": "46837344E3C0B05BB087BB40D21BE947ED3B6E8E630961F00AFB90EFBD611731",
+  "subset": {
+    "sourceSHA256": "46837344E3C0B05BB087BB40D21BE947ED3B6E8E630961F00AFB90EFBD611731",
+    "publishedSubsetSHA256": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+    "originalBytes": 1065461,
+    "subsetBytes": 269944,
+    "originalIndex": 2895,
+    "referencedIndex": 146,
+    "attachmentsUnchanged": true,
+    "descriptorsUnchanged": true,
+    "allReferencedOwnedIDsIncluded": true
+  },
+  "files": {
+    "bindings.json": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+    "recording-metadata.json": "0CB7F9686AA82B632859D8F92B40C90CD0C25C354BE8D7F261B59362CD1AD869",
+    "sdk-interfaces.json": "8D1F16081D260E3818C2554E4FAB2A4439A4133FC308168E2B63BD07677B9024"
+  },
+  "attachmentCounts": [
+    106,
+    128,
+    33
+  ],
+  "descriptorCount": 34,
+  "independentReview": "Accepted metadata/export/subset/interface/WAV checks. Not native, installation or merge acceptance.",
+  "limits": [
+    "All267 VMAD properties and34 descriptors preserved from original export; only unreferenced owned-record index rows omitted.",
+    "Stock references are identifiers only; inherited template/live actor state is not resolved.",
+    "SDK declarations and WAV headers establish interface/file metadata, not behavior or audible quality.",
+    "No compiled plugin/script, audio, stock master, vendor SDK, save, credential or private log included."
+  ]
+}
