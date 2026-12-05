@@ -1,6 +1,6 @@
 # Reproduce the reviewed074 evidence presentation
 
-This preserves the actual developmental pose work as portable source. It reproduces exactly the privately reviewed025→069 addon delta installed in074. It does not install anything, build a complete mod, change quest logic or claim a finished opening.
+This preserves the actual developmental pose work as portable source. It reproduces exactly the privately reviewed025â†’069 addon delta installed in074. It does not install anything, build a complete mod, change quest logic or claim a finished opening.
 
 The three existing owned references are identified by master-normalized FormKey in `poses.json`, not runtime load-order prefixes:
 
@@ -43,3 +43,8 @@ Private fixture/output bytes remained in a local ignored build directory and are
 Root installed069 as developmental074 after narrow independent review. Actual072 direct fresh-wreck testing reported dispatch distance150.344 and an automated pickup PASS. This is automated activation after disclosed startup placement, not normal reticle interaction or walking. Root's074 installation receipt reports the other68 product files and555 protected regular files preserved.
 
 The case's lower base remained near the cropped screen edge and the corpse settled partly behind rock. Clear complete-case framing and corpse presentation remain OPEN; physical walking, ordinary input, a finished opening and audio/acting quality are not established by this pose work. This source reproduces the accepted state rather than silently fixing those further issues. Rollback remains the separately held private025 backup; this tool neither installs nor restores game files.
+
+
+## Latest development successor117
+
+The retained scene chain now continues through the [six-rock verge](README109.md) and [weathered porch bench](README115.md). These steps reproduce the actual private development117 addon while retaining all earlier scene content. Their narrow native visual acceptance and remaining contact, walking and full-opening limits are recorded separately; this is not a release build.
