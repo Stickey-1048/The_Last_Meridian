@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base025SHA256": "6C116B379E09E1DEAA2947D882770D3A7605F601277D749761E9313914D51912",
+  "target069SHA256": "620DFC1DFBA321AEE99FA6C60FAD5188B39B677027B2F7D2A0AD3F78C3EB3A63",
+  "bytes": 675893,
+  "records": [
+    {
+      "formKey": "000804:TLMWorldSlice.esp",
+      "role": "wider arrival",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_Arrival",
+      "recordHeaderSHA256": "A020C5DB4DC4C9A90BEF8C893EA8C2A5ED95374B29B2034E7DEBF88CCAFA4533",
+      "beforeRecordSHA256": "A058F5EB14AF7C5D4971065C836ECE75BF7F933CE4D71722C0B4C4A96845236B",
+      "afterRecordSHA256": "C2DAD4253FE9F8B95A3EE92326ACC8AE94F77A816CFF984E7FACB02C9F9701F2",
+      "subrecordShape": [
+        [
+          "EDID",
+          15
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89206.0,
+        71316.0,
+        7446.73681640625,
+        0.0,
+        0.0,
+        -1.0390722751617432
+      ],
+      "afterPoseF32": [
+        -89119.8046875,
+        71265.296875,
+        7430.6611328125,
+        0.0,
+        0.0,
+        -1.0390722751617432
+      ],
+      "beforeScaleF32": null,
+      "afterScaleF32": null,
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    },
+    {
+      "formKey": "000880:TLMCommonwealthOpening141.esp",
+      "role": "evidence crate",
+      "recordType": "REFR",
+      "editorId": "TLM_APPROACH239_DispatchPlinth",
+      "recordHeaderSHA256": "FD2016C293E9CDE30FA34A35A93F38D3EFE76C0964C974947932F1629B872001",
+      "beforeRecordSHA256": "7E7BC4A1AB3FF1CF4D34FA3E4DCAEF1ED0FA806E744DFE9D89707E06935793EE",
+      "afterRecordSHA256": "857808614C337427AB4873AF6D9C2941FB5C17BD601C41F1BD8704D6F15D8786",
+      "subrecordShape": [
+        [
+          "EDID",
+          31
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ],
+        [
+          "XSCL",
+          4
+        ]
+      ],
+      "beforePoseF32": [
+        -89278.0,
+        71459.0,
+        7450.6376953125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89224.0,
+        71370.0,
+        7436.203125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "beforeScaleF32": 1.0,
+      "afterScaleF32": 1.5,
+      "fieldsChanged": [
+        "DATA.xyz",
+        "XSCL"
+      ]
+    },
+    {
+      "formKey": "0008FF:TLMWorldSlice.esp",
+      "role": "sealed dispatch",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Dispatch",
+      "recordHeaderSHA256": "61E934021EC5E543F0697F02FA2F49F0DF2C07C5D17E2F1C6295789D7AEB8B54",
+      "beforeRecordSHA256": "D7D3FA0317582DF9587F9DD423FD1C6C588177E1177B9112DF4D503083410978",
+      "afterRecordSHA256": "7B2C7AB87F15546BA6DE5B014EBCE30DA88A36030B939707865A7358E2A202B7",
+      "subrecordShape": [
+        [
+          "EDID",
+          19
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "XSCL",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89278.875,
+        71444.3671875,
+        7477.02099609375,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89225.75,
+        71352.7421875,
+        7476.6044921875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "beforeScaleF32": 0.6499999761581421,
+      "afterScaleF32": 0.6499999761581421,
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    }
+  ]
+}

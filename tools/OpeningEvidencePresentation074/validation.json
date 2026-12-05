@@ -1,0 +1,17 @@
+{
+  "scope": "Finite local standard-library patcher validation; no game/install or general test-suite claim",
+  "base025SHA256": "6C116B379E09E1DEAA2947D882770D3A7605F601277D749761E9313914D51912",
+  "reviewed069SHA256": "620DFC1DFBA321AEE99FA6C60FAD5188B39B677027B2F7D2A0AD3F78C3EB3A63",
+  "reproducedSHA256": "620DFC1DFBA321AEE99FA6C60FAD5188B39B677027B2F7D2A0AD3F78C3EB3A63",
+  "byteForByteEqualsReviewed069": true,
+  "inputUnchanged": true,
+  "wrongSameSizeHashRefusedBeforeOutput": true,
+  "existingOutputRefusedAndByteUnchanged": true,
+  "successfulExitCode": 0,
+  "refusalExitCodes": [
+    2,
+    2
+  ],
+  "privateFixtures": "Local ignored build directory only; no plugin bytes/logs/assets committed",
+  "software": "Python3 standard library; no game or external package required"
+}
