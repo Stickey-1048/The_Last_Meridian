@@ -2,7 +2,7 @@
 
 This next portable scene step adds exactly six owned passive REFRs88A–88F using existing stock base `02F79B:Fallout4.esm`. It supplies owned placement metadata only, without stock meshes, textures, a complete plugin or binary record payload. All existing body, case, clues, crate, cargo, arrival, actor, quest, script, voice, terrain and precombine records remain literal. No new geometry or API behavior is introduced.
 
-Root's actual107 image exists and was awaiting narrow development-retention adjudication when this source was prepared. The right side is partly cropped. This is scene dressing, **not LAND modification**, and does not establish all rock contacts, collision, physical walking, audio or full-opening acceptance. No durable installation is asserted here; Root's later installation receipt is the authority for retained state. This source tool does not install or launch anything.
+Root's actual107 image and independent review accepted narrow development retention; Root subsequently installed this exact addon as **DEV110**. Its installation receipt associates manifest `39D8806929C47E9CF42F9477313990D8B342A95EEC04176B652D166C6CE12DB9` with the output hash below. The right side of the native image is partly cropped. This is scene dressing, **not LAND modification**, and does not establish all rock contacts, collision, physical walking, audio or full-opening acceptance. Installation and native observation are separate from this source tool, which does not install or launch anything.
 
 ## Exact portable reproduction
 
