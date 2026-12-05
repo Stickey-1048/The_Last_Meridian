@@ -381,6 +381,10 @@ Function ConfigurePikeActivation()
   VoiceType actualVoice = pike.GetVoiceType()
   Debug.Trace("TLM_A1: Pike recorded voice actual=" + actualVoice + " expected=" + PikeRecordedVoice + " match=" + (actualVoice == PikeRecordedVoice))
  EndIf
+ ; Only the explicit missing optional binding uses the current addon identity.
+ If !PikeRecordedVoice
+  ResolveMissingPikeVoice185(pike)
+ EndIf
 EndFunction
 
 int Function CastAll()
@@ -2571,4 +2575,31 @@ bool Function PlayDunmoreYield263(int capturedEpoch)
  bool finalContext = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE) && HelpContext(capturedEpoch)
  int finalRoadEpoch = HelpRoad().SheriffHelpEpoch
  Return elapsed && current && finalContext && finalRoadEpoch == capturedEpoch && generation == openingVoiceEpoch && helpEpoch == capturedEpoch && helpPlayer == listener && !openingVoicePending && openingVoiceInstance < 0 && !inquiryBusy && inquiryRegisterEpoch < 0
+EndFunction
+
+; Current authored addon owns private Ada VoiceType894; never substitute a stock
+; voice or change the already-bound property path. This local lookup handles only
+; an unfilled optional property. Missing addon/wrong record type is no change.
+Function ResolveMissingPikeVoice185(Actor pike)
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || !pike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike.IsDead()
+  Return
+ EndIf
+ VoiceType resolvedPikeVoice185 = Game.GetFormFromFile(0x00000894,"TLMCommonwealthOpening141.esp") as VoiceType
+ If !resolvedPikeVoice185
+  Debug.Trace("TLM_A1: Pike private voice fallback unavailable; no override")
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike != OpeningOriginalPike || pike.IsDead()
+  Return
+ EndIf
+ ; Final pure identity/property check after yielding actor context queries.
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ pike.SetOverrideVoiceType(resolvedPikeVoice185)
+ VoiceType actualPikeVoice185 = pike.GetVoiceType()
+ Debug.Trace("TLM_A1: Pike private voice fallback actual=" + actualPikeVoice185 + " resolved=" + resolvedPikeVoice185 + " match=" + (actualPikeVoice185 == resolvedPikeVoice185))
 EndFunction

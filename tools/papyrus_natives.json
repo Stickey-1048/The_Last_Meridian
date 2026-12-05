@@ -1699,6 +1699,21 @@
     "returns": "",
     "source": "Local owned FO4 SDK Base/Actor.psc:1000 zero-argument event + ScriptObject.psc:126-133 documented remote sender prefix; inspected 2026-11-24"
    }
+  ],
+  "GetFormFromFile": [
+   {
+    "global": true,
+    "kind": "function",
+    "max_args": 2,
+    "min_args": 2,
+    "owner": "Game",
+    "params": [
+     "int aiFormID",
+     "string asFilename"
+    ],
+    "returns": "Form",
+    "source": "Local official Creation Kit Base/Game.psc line137; SHA256 CD625D2670249C64B20CEC0914B2EC011063DCFD29341D6885652CCF04B325E1"
+   }
   ]
  }
 }
