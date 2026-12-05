@@ -45,6 +45,7 @@ reached the game.}
 bool marshalDeathIssued = false
 VoiceType Property PritchardOriginalVoice Auto Const
 VoiceType Property DunmoreRecordedVoice Auto Const
+VoiceType Property PikeRecordedVoice Auto Const
 ReferenceAlias[] Property HelpCast Auto Const
 ReferenceAlias[] Property HelpAnchors Auto Const
 Message Property SaySheriffWarning Auto Const
@@ -374,6 +375,12 @@ Function ConfigurePikeActivation()
  EndIf
  pike.BlockActivation(true,false)
  Debug.Trace("TLM_A1: Pike custom activation blocked=" + pike.IsActivationBlocked() + "; prompt and OnActivate retained")
+ ; Optional Ada-only identity: keep authored FX paths; suppress default-voice eligibility.
+ If PikeRecordedVoice && Alias_Pike.GetActorReference() == pike && pike == OpeningOriginalPike && !pike.IsDead()
+  pike.SetOverrideVoiceType(PikeRecordedVoice)
+  VoiceType actualVoice = pike.GetVoiceType()
+  Debug.Trace("TLM_A1: Pike recorded voice actual=" + actualVoice + " expected=" + PikeRecordedVoice + " match=" + (actualVoice == PikeRecordedVoice))
+ EndIf
 EndFunction
 
 int Function CastAll()
