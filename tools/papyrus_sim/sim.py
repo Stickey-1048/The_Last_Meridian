@@ -447,6 +447,10 @@ class Session:
         # given twice: {"sound", "source", "at", "stopped" (the time, or None), "stops"}. And the
         # numbers Sound.StopInstance was called with that no Play of this session returned.
         self.sound_instances: Dict[int, dict] = {}
+        # Game.FadeOutGame: every call, in the order it was made, as it was asked:
+        # {"at", "by" (the script that called), "out", "black", "wait", "duration", "stay"}.
+        self.fade_calls: List[dict] = []
+        self.native_caller: Optional[Instance] = None     # the script whose call of a native is being answered
         self.sound_stray_stops: List[int] = []
         self.menu_watches = {}
         self.open_menus = set()
@@ -1289,6 +1293,7 @@ class Session:
         elif self.native_delay and (global_script or obj is not frame["inst"].obj):
             # a call out of the script: other threads get a turn
             yield ("sleep", self.native_delay)
+        self.native_caller = frame["inst"]
         result = fn(*args) if global_script else fn(obj, context, *args)
         if hasattr(result, "send"):          # a function that makes the script wait
             result = yield from result
@@ -1311,6 +1316,41 @@ class Session:
     # Game
     def g_game_getplayer(self):
         return self.player
+
+    def g_game_fadeoutgame(self, fading_out, black, secs_before, duration, stay_faded=False):
+        # [SDK] Game.psc:25 Function FadeOutGame(bool abFadingOut, bool abBlackFade, float
+        # afSecsBeforeFade, float afFadeDuration, bool abStayFaded = false) native global
+        # (tools/papyrus_natives.json). NOTHING IS DRAWN AND NOTHING IS TIMED: the stand-in has no
+        # screen. It writes down that the call was made, by whom, when, and with what, and that is
+        # all a test can ask it. [assumed] the call comes back at once, whatever the two times say;
+        # whether the game waits has not been seen. What the player sees, how long it lasts, what a
+        # second call does to a fade under way, and what a held fade does across a save and a load
+        # are none of them modelled.
+        # The values go into typed slots as Papyrus puts them: anything into a bool, a number into a
+        # float. What the compiler would refuse (a float slot given something that is no number) and
+        # what has not been seen (a time below zero, or not a finite number) are not answered.
+        times = []
+        for name, value in (("afSecsBeforeFade", secs_before), ("afFadeDuration", duration)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise SimError("Game.FadeOutGame: %s is %r, which is no number" % (name, value))
+            value = float(value)
+            if value != value or value in (float("inf"), float("-inf")) or value < 0.0:
+                raise SimError("Game.FadeOutGame: %s is %r: what the game does with it has not been seen" % (name, value))
+            times.append(value)
+        by = self.native_caller.script.name if self.native_caller is not None else None
+        self.fade_calls.append({"at": self.now, "by": by, "out": truthy(fading_out), "black": truthy(black),
+                                "wait": times[0], "duration": times[1], "stay": truthy(stay_faded)})
+
+    def fade_last_asked(self) -> Optional[dict]:
+        """The last FadeOutGame call, or None. What was ASKED last, not what the screen shows."""
+        return self.fade_calls[-1] if self.fade_calls else None
+
+    def fade_left_held(self) -> bool:
+        """True when the last call asked to fade out and stay faded and no call since asked anything
+        else: a script that asked for a held fade and has not asked for it to end. It is a statement
+        about the calls. It is not a statement that the screen is black, or was."""
+        last = self.fade_last_asked()
+        return bool(last and last["out"] and last["stay"])
 
     # Utility
     def g_utility_wait(self, seconds):
