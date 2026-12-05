@@ -31,6 +31,8 @@ Sound Property RecordedGanttMotive Auto Const
 Sound Property RecordedGanttWork Auto Const
 Sound Property RecordedGanttRequest Auto Const
 Sound Property RecordedGanttAccept Auto Const
+Sound Property RecordedGanttCaseInstruction Auto Const
+Sound Property RecordedGanttWhoPritchard Auto Const
 
 bool used = false
 int phase = 0
@@ -54,6 +56,15 @@ bool marshalBlockOwned = false
 Actor player
 int TIMER_SCENE = 74 Const
 int TIMER_MOTIVE = 75 Const
+int TIMER_CASE_CUE = 76 Const
+bool caseCueIssued = false
+bool caseCuePending = false
+int caseCueHandle = -1
+int caseCueEpoch = -1
+int caseCueSerial = 0
+Actor caseCuePlayer
+Actor caseCueSpeaker
+float caseCueLeft = 0.0
 int motiveHandle = -1
 int motiveEpoch = -1
 int motiveSerial = 0
@@ -61,6 +72,13 @@ bool motivePending = false
 Actor motivePlayer
 Actor motiveSpeaker
 float motiveLeft = 0.0
+; Private063 observation caches only; no new property, timer or gameplay authority.
+int observedReturnSerial = 0
+int observedRawAnswer = -2
+int observedReturnEpoch = -1
+int observedReturnPhase = -1
+bool observedReturnBusy = false
+int observedAcceptedMotive = -1
 
 bool Function HeardRequest()
  Return heard
@@ -145,6 +163,10 @@ Function QueuePrologue()
 EndFunction
 
 Event OnTimer(int aiTimerID)
+ If aiTimerID == TIMER_CASE_CUE
+  WatchCaseInstruction()
+  Return
+ EndIf
  If aiTimerID == TIMER_MOTIVE
   WatchMotiveAudio()
   Return
@@ -155,8 +177,9 @@ Event OnTimer(int aiTimerID)
  int generation = epoch
  If phase == 1
   polls += 1
-  If polls > 30 || !OldQuestsFresh()
-   StopSafely("carriage startup interrupted")
+  bool startupFresh = OldQuestsFresh()
+  If polls > 60 || !startupFresh
+   StopSafely("carriage startup interrupted; polls=" + polls + "; oldQuestsFresh=" + startupFresh)
    Return
   EndIf
   If !CurrentPlayer(CarriageCell) || Utility.IsInMenuMode()
@@ -189,7 +212,7 @@ Event OnTimer(int aiTimerID)
    Return
   EndIf
   If !OriginalMarshal.Is3DLoaded()
-   StartTimer(0.5,TIMER_SCENE)
+   StartTimer(1.0,TIMER_SCENE)
    Return
   EndIf
   If !OriginalMarshal.IsActivationBlocked()
@@ -202,6 +225,7 @@ Event OnTimer(int aiTimerID)
   phase = 2
   SetObjectiveDisplayed(10)
   Debug.Trace("TLM_PROLOGUE carriage ready; original Gantt alive; dispatch remains unavailable until wreck")
+  QueueCaseInstruction(generation)
  ElseIf phase == 4
   ; Await ordinary authored loading, never repeat the MoveTo.
   polls += 1
@@ -255,6 +279,7 @@ Function SecureCase(int generation)
  EndIf
  caseSecured = false
  caseMoved = true
+ StopCaseInstruction()
  ToolCase.MoveTo(ToolCaseSecuredMarker)
  If !Pending(generation,2) || !ActualCaseSecured() || !CurrentPlayer(CarriageCell)
   Return
@@ -291,9 +316,11 @@ Function TalkGantt(int generation)
  If motive < 0
   int choice = ShowMotiveChoice(generation)
   If !LivingGantt(generation) || choice < 0 || choice > 2
+   Debug.Trace("TLM_PROLOGUE_OBSERVE063 REFUSED outer_motive_guard choice=" + choice + " raw=" + observedRawAnswer + " returnSerial=" + observedReturnSerial + " returnEpoch=" + observedReturnEpoch + " epoch=" + epoch + " phase=" + phase)
    Return
   EndIf
   motive = choice
+  observedAcceptedMotive = choice
  EndIf
  If !requestFinished && !accepted && !declined
   int acknowledged = -1
@@ -320,7 +347,7 @@ Function RequestDuty(int generation)
  EndIf
  heard = true
  If choice == 2
-  If WhoPritchard.Show() != 0 || !LivingGantt(generation)
+  If ShowGanttRecording(WhoPritchard,RecordedGanttWhoPritchard,9.69,generation) != 0 || !LivingGantt(generation)
    Return
   EndIf
   ; One reoffer per ordinary activation, never an automatic infinite question loop.
@@ -329,7 +356,7 @@ Function RequestDuty(int generation)
    Return
   EndIf
   If choice == 2
-   WhoPritchard.Show()
+   ShowGanttRecording(WhoPritchard,RecordedGanttWhoPritchard,9.69,generation)
    Return
   EndIf
  EndIf
@@ -468,7 +495,14 @@ bool Function ReleaseAliases()
 EndFunction
 
 Function BeginOldWreck(int generation)
- If entryIssued || !Pending(generation,4) || !AtWreck() || !OldQuestsFresh()
+ If entryIssued || !Pending(generation,4)
+  Return
+ EndIf
+ If !AtWreck() || !OldQuestsFresh()
+  ; Native eligibility calls may yield: only the current attempt may end this fade.
+  If Pending(generation,4) && !entryIssued
+   StopSafely("wreck context changed before releasing scene aliases")
+  EndIf
   Return
  EndIf
  If !ReleaseAliases()
@@ -508,6 +542,7 @@ Function MarshalDied(Actor whom)
   epoch += 1
   busy = false
   StopMotiveAudio()
+  StopCaseInstruction()
   SetObjectiveCompleted(20)
   If caseSecured && ActualCaseSecured()
    SetObjectiveDisplayed(30)
@@ -536,6 +571,7 @@ Function CompletePrologue()
  epoch += 1
  busy = false
  StopMotiveAudio()
+ StopCaseInstruction()
  CancelTimer(TIMER_SCENE)
  RestoreFade()
  ReleaseMarshalBlock()
@@ -553,6 +589,7 @@ Function StopSafely(string reason)
  phase = 7
  busy = false
  StopMotiveAudio()
+ StopCaseInstruction()
  CancelTimer(TIMER_SCENE)
  RestoreFade()
  ReleaseMarshalBlock()
@@ -572,6 +609,7 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
  epoch += 1
  busy = false
  StopMotiveAudio()
+ StopCaseInstruction()
  If phase == 1
   int generation = epoch
   ; A valid saved startup resumes readiness, not transport. Keep its existing deadline.
@@ -662,7 +700,7 @@ int Function ShowGanttRecording(Message lineMessage, Sound recording, float dura
    motiveHandle = instance
    motiveLeft = duration
    StartTimer(0.25,TIMER_MOTIVE)
-   Debug.Trace("TLM_PROLOGUE_VOICE PLAY caption=" + lineMessage + " handle=" + instance + " seconds=" + duration)
+   Debug.Trace("TLM_PROLOGUE_VOICE PLAY caption=" + lineMessage + " handle=" + instance + " seconds=" + duration + " priorReturnSerial=" + observedReturnSerial + " priorRaw=" + observedRawAnswer + " priorReturnEpoch=" + observedReturnEpoch + " priorReturnPhase=" + observedReturnPhase + " priorReturnBusy=" + observedReturnBusy + " acceptedMotive=" + observedAcceptedMotive)
    If !MotiveAudioContext(listener,speakerActor,generation)
     StopGanttRecordingIfOwned(instance,generation,serial)
     Return -1
@@ -672,14 +710,23 @@ int Function ShowGanttRecording(Message lineMessage, Sound recording, float dura
   EndIf
  EndIf
  If !Pending(generation,2) || !LivingGantt(generation)
+  Debug.Trace("TLM_PROLOGUE_OBSERVE063 REFUSED pre_show_guard caption=" + lineMessage + " generation=" + generation + " epoch=" + epoch + " phase=" + phase)
   Return -1
  EndIf
  int answer = lineMessage.Show()
+ ; Pure assignments only: preserve original post-Show native/guard timing.
+ observedReturnSerial += 1
+ observedRawAnswer = answer
+ observedReturnEpoch = epoch
+ observedReturnPhase = phase
+ observedReturnBusy = busy
  StopGanttRecordingIfOwned(instance,generation,serial)
  If !Pending(generation,2)
+  Debug.Trace("TLM_PROLOGUE_OBSERVE063 REFUSED post_show_epoch caption=" + lineMessage + " raw=" + observedRawAnswer + " returnSerial=" + observedReturnSerial + " generation=" + generation + " epoch=" + epoch + " phase=" + phase)
   Return -1
  EndIf
  If instance >= 0 && !MotiveAudioContext(listener,speakerActor,generation)
+  Debug.Trace("TLM_PROLOGUE_OBSERVE063 REFUSED post_show_audio_context caption=" + lineMessage + " raw=" + observedRawAnswer + " returnSerial=" + observedReturnSerial + " generation=" + generation + " epoch=" + epoch + " phase=" + phase)
   Return -1
  EndIf
  Return answer
@@ -723,13 +770,129 @@ Function WatchMotiveAudio()
    busy = false
   EndIf
   StopGanttRecordingIfOwned(instance,generation,serial)
+  Debug.Trace("TLM_PROLOGUE_OBSERVE063 WATCH context_lost generation=" + generation + " epoch=" + epoch + " serial=" + serial + " instance=" + instance)
   Return
  EndIf
  motiveLeft -= 0.25
  If motiveLeft <= 0.0
   StopGanttRecordingIfOwned(instance,generation,serial)
+  Debug.Trace("TLM_PROLOGUE_OBSERVE063 WATCH duration_elapsed generation=" + generation + " epoch=" + epoch + " serial=" + serial + " instance=" + instance)
  ElseIf Pending(generation,2) && motivePending && motiveEpoch == generation && motiveSerial == serial && motiveHandle == instance
   StartTimer(0.25,TIMER_MOTIVE)
  EndIf
 EndFunction
 
+
+; Optional nonmodal first-ready instruction. Never owns interaction busy or scene progression.
+bool Function CaseInstructionContext(Actor listener, Actor speakerActor, int generation)
+ If caseMoved || caseSecured || !OldQuestsFresh() || ActualCaseSecured() || !MotiveAudioContext(listener,speakerActor,generation)
+  Return false
+ EndIf
+ Return Pending(generation,2) && !caseMoved && !caseSecured && listener == player && speakerActor == OriginalMarshal
+EndFunction
+
+Function QueueCaseInstruction(int generation)
+ If caseCueIssued
+  Return
+ EndIf
+ caseCueIssued = true
+ If !RecordedGanttCaseInstruction || !Pending(generation,2) || caseMoved || caseSecured
+  Return
+ EndIf
+ caseCuePending = true
+ caseCueEpoch = generation
+ caseCueSerial += 1
+ caseCuePlayer = player
+ caseCueSpeaker = OriginalMarshal
+ caseCueLeft = -1.0
+ StartTimer(1.0,TIMER_CASE_CUE)
+EndFunction
+
+Function PlayCaseInstruction(int generation)
+ If !caseCuePending || caseCueEpoch != generation || caseCueLeft >= 0.0
+  Return
+ EndIf
+ int serial = caseCueSerial
+ Actor listener = caseCuePlayer
+ Actor speakerActor = caseCueSpeaker
+ caseCueLeft = 0.0
+ bool eligible = CaseInstructionContext(listener,speakerActor,generation)
+ If !caseCuePending || caseCueEpoch != generation || caseCueSerial != serial
+  Return
+ EndIf
+ If !eligible || !Pending(generation,2) || caseMoved || caseSecured
+  StopCaseInstructionIfOwned(generation,serial)
+  Return
+ EndIf
+ int instance = RecordedGanttCaseInstruction.Play(speakerActor)
+ If !caseCuePending || caseCueEpoch != generation || caseCueSerial != serial || !Pending(generation,2)
+  If instance >= 0
+   Sound.StopInstance(instance)
+  EndIf
+  Return
+ EndIf
+ caseCueHandle = instance
+ If instance < 0
+  StopCaseInstructionIfOwned(generation,serial)
+  Return
+ EndIf
+ bool current = CaseInstructionContext(listener,speakerActor,generation)
+ If !caseCuePending || caseCueEpoch != generation || caseCueSerial != serial
+  Return
+ EndIf
+ If !current
+  StopCaseInstructionIfOwned(generation,serial)
+  Return
+ EndIf
+ caseCueLeft = 5.36
+ StartTimer(0.25,TIMER_CASE_CUE)
+EndFunction
+
+Function StopCaseInstructionIfOwned(int generation, int serial)
+ If caseCuePending && caseCueEpoch == generation && caseCueSerial == serial
+  StopCaseInstruction()
+ EndIf
+EndFunction
+
+Function StopCaseInstruction()
+ int instance = caseCueHandle
+ caseCuePending = false
+ caseCueHandle = -1
+ caseCueEpoch = -1
+ caseCueSerial += 1
+ caseCuePlayer = None
+ caseCueSpeaker = None
+ caseCueLeft = 0.0
+ CancelTimer(TIMER_CASE_CUE)
+ If instance >= 0
+  Sound.StopInstance(instance)
+ EndIf
+EndFunction
+
+Function WatchCaseInstruction()
+ If !caseCuePending
+  Return
+ EndIf
+ int generation = caseCueEpoch
+ If caseCueHandle < 0
+  If caseCueLeft < 0.0
+   PlayCaseInstruction(generation)
+  EndIf
+  Return
+ EndIf
+ int serial = caseCueSerial
+ bool current = CaseInstructionContext(caseCuePlayer,caseCueSpeaker,generation)
+ If !caseCuePending || caseCueEpoch != generation || caseCueSerial != serial
+  Return
+ EndIf
+ If !current
+  StopCaseInstructionIfOwned(generation,serial)
+  Return
+ EndIf
+ caseCueLeft -= 0.25
+ If caseCueLeft <= 0.0
+  StopCaseInstructionIfOwned(generation,serial)
+ Else
+  StartTimer(0.25,TIMER_CASE_CUE)
+ EndIf
+EndFunction
