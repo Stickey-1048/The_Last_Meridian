@@ -441,6 +441,42 @@ class StoredFragmentsAndConditionsAreNotDropped(unittest.TestCase):
         self.assertEqual([a.ref for a in s.quests["TLM_WS_A1"].aliases.values() if a.fill], [None] * 7)      # and no alias was filled on the way
 
 
+class ModeledQuestStateReads(unittest.TestCase):
+    def test_running_and_highest_completed_stage_follow_existing_model_state(self):
+        session = REAL.session(unresolved="explicit")
+        quest = sim.Quest({"EditorId": "SyntheticStateRead102", "Flags": [],
+                           "Stages": [{"Index": n, "CompleteQuest": False, "Items": 0} for n in (10, 20)],
+                           "Objectives": []})
+        self.assertFalse(session.n_quest_isrunning(quest, None))
+        self.assertEqual(session.n_quest_getcurrentstageid(quest, None), 0)
+        self.assertEqual(quest.done, [])
+        # The existing stage operation starts the quest. Complete a lower stage
+        # afterwards: the SDK specifies the highest completed ID, not last set.
+        list(session.n_quest_setstage(quest, None, 20))
+        list(session.n_quest_setstage(quest, None, 10))
+        self.assertTrue(session.n_quest_isrunning(quest, None))
+        self.assertEqual(quest.done, [20, 10])
+        self.assertEqual(session.n_quest_getcurrentstageid(quest, None), 20)
+        session.stop_quest(quest)
+        self.assertFalse(session.n_quest_isrunning(quest, None))
+        self.assertEqual(session.n_quest_getcurrentstageid(quest, None), 20)
+        self.assertEqual(quest.done, [20, 10])
+        other = sim.Quest({"EditorId": "OtherStateRead102", "Flags": [], "Stages": [], "Objectives": []})
+        self.assertEqual(session.n_quest_getcurrentstageid(other, None), 0)
+        self.assertFalse(session.n_quest_isrunning(other, None))
+
+    def test_read_on_script_blocked_quest_does_not_allow_start_or_fill(self):
+        session = REAL.session(unresolved="explicit")
+        quest = session.quests["TLM_MQ01"]
+        before = state(quest)
+        self.assertFalse(session.n_quest_isrunning(quest, None))
+        self.assertEqual(session.n_quest_getcurrentstageid(quest, None), 0)
+        self.assertEqual(state(quest), before)
+        with self.assertRaises(sim.SimError):
+            session.start_quest(quest)
+        self.assertFalse(quest.running)
+
+
 class OneAttemptAtThePrologue(unittest.TestCase):
     def test_it_goes_as_far_as_the_engine_goes_and_stops_there(self):
         out = of.attempt_prologue(REAL)
@@ -454,7 +490,8 @@ class OneAttemptAtThePrologue(unittest.TestCase):
         s = REAL.session(unresolved="explicit")
         natives = {n for n in dir(s) if n.startswith(("n_", "g_"))}
         self.assertEqual(natives, {n for n in dir(sim.Session) if n.startswith(("n_", "g_"))})
-        for name in ("n_actor_getrace", "n_objectreference_say", "n_quest_getcurrentstageid"):
+        self.assertIn("n_quest_getcurrentstageid", natives)  #102 core read only; not an adapter-native override
+        for name in ("n_actor_getrace", "n_objectreference_say"):
             self.assertNotIn(name, natives)
         self.assertEqual(s.calls_on_none, 0)
 

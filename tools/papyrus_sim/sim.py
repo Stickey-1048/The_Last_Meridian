@@ -1507,6 +1507,12 @@ class Session:
     def n_quest_isrunning(self, quest, context):
         return quest.running
 
+    def n_quest_getcurrentstageid(self, quest, context):
+        # [SDK] Quest.psc: highest completed stage, not the last stage set.
+        # Read only this modeled quest's existing done list; no stage/start/fill
+        # is performed and an Unresolved record does not acquire Quest state.
+        return max(quest.done, default=0)
+
     def n_quest_iscompleted(self, quest, context):
         return quest.completed
 

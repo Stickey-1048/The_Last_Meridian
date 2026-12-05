@@ -10,8 +10,9 @@ It joins two reviewed packets and nothing else:
     globals, placed actors, actor bases.
 
 and writes a description in the form tools/papyrus_sim/sim.py already reads.
-It is apart from the older builders and does not use their output. sim.py is
-not changed; no native is added.
+It is apart from the older builders and does not use their output. Quest
+running/highest-completed-stage reads use existing modeled Quest state only;
+an unresolved record is not given state to make either read succeed.
 
 What it holds to:
 
@@ -54,7 +55,7 @@ STAGE_ITEM_FLAGS = {"0": False, "CompleteQuest": True}           # what the engi
 # The engine's quest natives that only read. Every other n_quest_* (those it has now and any it is
 # given later), start_quest, stop_quest and the delivery of an event are refused for a blocked quest.
 QUEST_READS = {"n_quest_isrunning", "n_quest_iscompleted", "n_quest_getstagedone", "n_quest_getalias",
-               "n_quest_isobjectivedisplayed", "n_quest_isobjectivecompleted"}
+               "n_quest_isobjectivedisplayed", "n_quest_isobjectivecompleted", "n_quest_getcurrentstageid"}
 
 
 class FixtureError(bg.GraphError):
