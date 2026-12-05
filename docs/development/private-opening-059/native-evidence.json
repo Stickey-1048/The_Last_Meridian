@@ -1,0 +1,323 @@
+{
+  "kind": "BOUNDED_NATIVE_EVIDENCE_REGISTER055",
+  "scope": "Read-only extraction; no tests, capture, forced state, native launch or published claim",
+  "timestamps": "Raw native log wallclock as written, no timezone conversion or latency inference; null when source has no native timestamp",
+  "sources": [
+    {
+      "id": "native029.log",
+      "workspaceRelativeArtifact": "work/meridian-resume-20261204/test029/full-opening-closed.log",
+      "sha256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED"
+    },
+    {
+      "id": "native029.RESULT.json",
+      "workspaceRelativeArtifact": "work/meridian-resume-20261204/test029/RESULT.json",
+      "sha256": "4C49F42C7E616E839DEF3951892FE98F2E4D26502FB174F7F81B526F17D2A86E"
+    },
+    {
+      "id": "native017.capture.json",
+      "workspaceRelativeArtifact": "task/iris/native-ada-output-asr-015/native-ada-017.json",
+      "sha256": "1BFEB753B9D0E9AF28D5CD0E9EF4CBFC2AB9AF7F2ABE07B136027E1534B80860"
+    },
+    {
+      "id": "native017.blind-hypotheses.json",
+      "workspaceRelativeArtifact": "task/iris/native-ada-output-asr-015/native-ada-017-blind-hypotheses.json",
+      "sha256": "799B7D3E4E47237C44A54040060B7C077FCC123EF5AE26D6515C348703EFC35F"
+    },
+    {
+      "id": "current.product-manifest.json",
+      "workspaceRelativeArtifact": "work/meridian-resume-20261203/current-build.json",
+      "sha256": "58E2F1583C24AE9C559C7128A6B9234210B043A9D967A27B98DE03E171B8A321"
+    },
+    {
+      "id": "native017.measure.py",
+      "workspaceRelativeArtifact": "task/iris/native-ada-output-asr-015/measure.py",
+      "sha256": "B7F808FB0879A7AD76CA6C5203F2F68DA41AF39347C29F66AB1A5E20D238AFDA"
+    }
+  ],
+  "rows": [
+    {
+      "id": "029.GetRace.Dunmore",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": null,
+      "searchedLineRange": [
+        1,
+        1085
+      ],
+      "timestamp": null,
+      "status": "not_observed",
+      "observedValue": null,
+      "searchedTLMOwnedPatterns": [
+        "GetRace",
+        "race=",
+        "speakerRace=",
+        "RaceHuman",
+        "HumanRace"
+      ],
+      "limit": "No TLM-owned race value logged in029. Do not infer Human from NPC data, appearance, other runs, or GetVoiceType readback; SDK support is not a runtime value observation."
+    },
+    {
+      "id": "029.Quest.IsActive.beforeInquiry",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1059,
+      "timestamp": "12/04/2026 - 07:24:17PM",
+      "status": "observed",
+      "observedValue": {
+        "mainActive": false,
+        "inquiryRunning": false,
+        "inquiryActive": false,
+        "inquiryObjective10shown": false
+      },
+      "limit": "Sequential engine readbacks before inquiry acceptance; not proof that a prior SetActive failed or an atomic combined state.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:24:17PM] TLM_FUNCTIONAL_QA014 DELIVERY SNAPSHOT n=1 poll=11 main50=True main50seen=True inventory=1 mainRunning=True mainActive=False objective20complete=True objective20shown=True mainSheriffAlias=[Actor < (08000910)>] mainSheriffMatches910=True inquiryRunning=False inquiryActive=False inquiryObjective10shown=False inquiryObjective10complete=False inquiryObjective20shown=False inquiryObjective20complete=False adaAlias=None adaMatches911=False sheriffAlias=None sheriffMatches910=False menu=True sampleSeconds=0.299988"
+    },
+    {
+      "id": "029.Quest.SetActive.acceptedReadback",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1070,
+      "timestamp": "12/04/2026 - 07:25:20PM",
+      "status": "observed",
+      "observedValue": {
+        "tracked": true,
+        "objective10shown": true,
+        "current": true,
+        "generation": 1
+      },
+      "limit": "Application trace after accepted-inquiry SetActive and IsActive readback. Supports this specific tracked result, not every native invocation or visible HUD/physical navigation.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:25:20PM] TLM_A1 INQUIRY_ACCEPTED tracked=True objective10shown=True current=True generation=1"
+    },
+    {
+      "id": "029.Quest.IsActive.afterReport",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1081,
+      "timestamp": "12/04/2026 - 07:26:46PM",
+      "status": "observed",
+      "observedValue": {
+        "inquiryCompleted": true,
+        "objective10completed": true,
+        "objective20completed": true,
+        "objective10shown": false,
+        "objective20shown": false,
+        "active": false,
+        "menu": true
+      },
+      "limit": "Staged QA report receipt with sequential readbacks. Does not observe an explicit SetActive(false) call, hearing, walking, or nonmodal UI completion.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:26:46PM] TLM_FUNCTIONAL_QA014 REPORT PASS completedJournal/actualobjectives10and20complete/dispatchstill0; objective10shown=False objective20shown=False active=False menu=True"
+    },
+    {
+      "id": "029.Actor.Say.attempt",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1053,
+      "timestamp": "12/04/2026 - 07:23:40PM",
+      "status": "observed",
+      "observedValue": {
+        "speakerRuntimeId": "08000910",
+        "topicRuntimeId": "08000B9A",
+        "operation": "Say attempt announced"
+      },
+      "limit": "Trace precedes the guarded Say call. It is not a sound capture, heard/lip-quality proof, or independent proof of the exact emitted words.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:23:40PM] TLM_NATIVEVOICE195 SAY_ATTEMPT topic=[Topic <TLM_DIAL_PritchardCase195 (08000B9A)>] speaker=[Actor < (08000910)>]; original115 dispatch11.12; no FX replay/native playback unproved"
+    },
+    {
+      "id": "029.Actor.IsTalking.start",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1054,
+      "timestamp": "12/04/2026 - 07:23:41PM",
+      "status": "observed",
+      "observedValue": {
+        "talkingObserved": true
+      },
+      "limit": "Observed IsTalking true in the original Pritchard native-dispatch routine; no inference about heard words or lip animation.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:23:41PM] TLM_NATIVEVOICE195 TALKING_OBSERVED; not audio/lip proof"
+    },
+    {
+      "id": "029.Actor.IsTalking.end",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1055,
+      "timestamp": "12/04/2026 - 07:23:52PM",
+      "status": "observed",
+      "observedValue": {
+        "talkEndedObserved": true,
+        "nextAction": "unchanged handover choices"
+      },
+      "limit": "Observed end in polling and application continuation; not sample-accurate duration, waveform identity, hearing or lip-quality evidence.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:23:52PM] TLM_NATIVEVOICE195 TALK_ENDED_CHOICES_NEXT; unchanged original buttons/caption"
+    },
+    {
+      "id": "029.Ada.Sound.request",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1076,
+      "timestamp": "12/04/2026 - 07:25:42PM",
+      "status": "observed",
+      "observedValue": {
+        "soundRuntimeId": "09000886",
+        "speakerRuntimeId": "08000911",
+        "captionRuntimeId": "08000B71"
+      },
+      "limit": "Request binds the new account to original Ada in this runtime load order; a request is not successful output playback. Prefixes are run-specific.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:25:42PM] TLM_OPENVOICE REQUEST caption=[message < (08000B71)>] recording=[Sound < (09000886)>] speaker=[Actor < (08000911)>]"
+    },
+    {
+      "id": "029.Ada.inquiryBorrow",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1077,
+      "timestamp": "12/04/2026 - 07:25:42PM",
+      "status": "observed",
+      "observedValue": {
+        "inquiryEpoch": 3
+      },
+      "limit": "Application borrowed-owner trace; not invented engine inquiry state, speech content or capture evidence.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:25:42PM] TLM_OPENVOICE BORROW inquiryEpoch=3"
+    },
+    {
+      "id": "029.Ada.Sound.Play.return",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1078,
+      "timestamp": "12/04/2026 - 07:25:43PM",
+      "status": "observed",
+      "observedValue": {
+        "handle": 155,
+        "configuredSeconds": 13.84
+      },
+      "limit": "Positive returned Sound.Play handle and configured playback duration only. No fresh digital audio capture occurred in029; this does not measure actual heard duration or intelligibility.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:25:43PM] TLM_OPENVOICE PLAY handle=155 seconds=13.840000"
+    },
+    {
+      "id": "029.Ada.accountObjectiveReceipt",
+      "sourceArtifact": "native029.log",
+      "sourceArtifactSHA256": "0863539C910E8238FB35B44F249DA23CB11BDC38CE7CD5701C0B542F7A3A56ED",
+      "line": 1079,
+      "timestamp": "12/04/2026 - 07:26:42PM",
+      "status": "observed",
+      "observedValue": {
+        "objective10complete": true,
+        "objective10shown": false,
+        "objective20shown": true,
+        "objective20complete": false
+      },
+      "limit": "Actual staged objective readbacks after real UI acknowledgment; product inquiryState3 is described by application code, not independently read via a native private-state API.",
+      "exactTLMOwnedLine": "[12/04/2026 - 07:26:42PM] TLM_FUNCTIONAL_QA014 ADA ACCOUNT PASS actual objective10complete=True objective10shown=False objective20shown=True objective20complete=False; corresponds to product inquiryState3, not a forced stage"
+    },
+    {
+      "id": "029.coverage.noFreshCapture",
+      "sourceArtifact": "native029.RESULT.json",
+      "sourceArtifactSHA256": "4C49F42C7E616E839DEF3951892FE98F2E4D26502FB174F7F81B526F17D2A86E",
+      "line": 16,
+      "timestamp": null,
+      "status": "observed",
+      "observedValue": false,
+      "limit": "Frozen029 result explicitly reports no new digital output capture.017 evidence remains historical.",
+      "jsonPointer": "/newDigitalAudioCapture"
+    },
+    {
+      "id": "029.coverage.notWalking",
+      "sourceArtifact": "native029.RESULT.json",
+      "sourceArtifactSHA256": "4C49F42C7E616E839DEF3951892FE98F2E4D26502FB174F7F81B526F17D2A86E",
+      "line": 14,
+      "timestamp": null,
+      "status": "observed",
+      "observedValue": false,
+      "limit": "Run used disclosed staged positions. Quest/dialogue receipts are not a physical traversal pass.",
+      "jsonPointer": "/physicalWalkingVerified"
+    },
+    {
+      "id": "017.historical.speechBandPresence",
+      "sourceArtifact": "native017.capture.json",
+      "sourceArtifactSHA256": "1BFEB753B9D0E9AF28D5CD0E9EF4CBFC2AB9AF7F2ABE07B136027E1534B80860",
+      "line": 37,
+      "timestamp": "12/04/2026 - 03:05:43PM",
+      "status": "observed",
+      "observedValue": {
+        "channel": 1,
+        "speechBandCorrelation": 0.6093089258713011,
+        "reversedControlCorrelation": 0.036926850832598744,
+        "unchangedThreshold": 0.55,
+        "speechBandEvidenceAccepted": true,
+        "referenceWAVSHA256": "87D28BD4892289B967F47F65345AE8F481882A7185EA3941FE914300F7CC6A11"
+      },
+      "limit": "Historical017 render-output waveform-presence evidence only; not a029 capture, exact intelligibility, human hearing, acting/accent or lip-quality pass.",
+      "jsonPointer": "/speechBandMatches/1",
+      "timestampBasis": "Associated017 capture freshNativeRequest from the same JSON, not a separate metric measurement time",
+      "thresholdBasis": {
+        "sourceArtifact": "native017.measure.py",
+        "sourceArtifactSHA256": "B7F808FB0879A7AD76CA6C5203F2F68DA41AF39347C29F66AB1A5E20D238AFDA",
+        "line": 145,
+        "exactSourceLine": "'accepted':score >= .55 and score > 8*reverse_score})",
+        "limit": "Original017 measurement criterion; source pin only, no new metric or threshold interpretation."
+      }
+    },
+    {
+      "id": "017.historical.fullBandNotMatched",
+      "sourceArtifact": "native017.capture.json",
+      "sourceArtifactSHA256": "1BFEB753B9D0E9AF28D5CD0E9EF4CBFC2AB9AF7F2ABE07B136027E1534B80860",
+      "line": 22,
+      "timestamp": "12/04/2026 - 03:05:43PM",
+      "status": "observed",
+      "observedValue": {
+        "fullBandCorrelation": 0.4749443531036377,
+        "threshold": 0.55,
+        "matched": false
+      },
+      "limit": "Original full-band threshold failed and remains failed; speech-band success does not rewrite this decision.",
+      "jsonPointer": "/matched",
+      "timestampBasis": "Associated017 capture freshNativeRequest from the same JSON, not a separate metric measurement time",
+      "thresholdBasis": {
+        "sourceArtifact": "native017.measure.py",
+        "sourceArtifactSHA256": "B7F808FB0879A7AD76CA6C5203F2F68DA41AF39347C29F66AB1A5E20D238AFDA",
+        "line": 150,
+        "exactSourceLine": "'matches':matches, 'matched':best['correlation'] >= .55 and best['matchedSegmentRms'] > .0001,",
+        "limit": "Original017 measurement criterion; source pin only, no new metric or threshold interpretation."
+      }
+    },
+    {
+      "id": "017.historical.strictASRFailed",
+      "sourceArtifact": "native017.capture.json",
+      "sourceArtifactSHA256": "1BFEB753B9D0E9AF28D5CD0E9EF4CBFC2AB9AF7F2ABE07B136027E1534B80860",
+      "line": 111,
+      "timestamp": "12/04/2026 - 03:05:43PM",
+      "status": "observed",
+      "observedValue": {
+        "rightChannelCanonicalWordsCorrect": 33,
+        "canonicalWords": 34,
+        "wordEditDistance": 1,
+        "entireAccountContiguousExact": false,
+        "intelligibilityEvidenceAccepted": false,
+        "difference": "recognized 'in that carriage' instead of canonical 'to that carriage'."
+      },
+      "limit": "Historical blind whole-channel ASR strict exact-account criterion FAILED.33/34 is descriptive and cannot be promoted to a pass or current hearing/acting/lip approval.",
+      "jsonPointer": "/ASR/intelligibilityEvidenceAccepted",
+      "timestampBasis": "Associated017 capture freshNativeRequest from the same JSON, not a separate metric measurement time"
+    },
+    {
+      "id": "current.assetLinkage.notFreshObservation",
+      "sourceArtifact": "current.product-manifest.json",
+      "sourceArtifactSHA256": "58E2F1583C24AE9C559C7128A6B9234210B043A9D967A27B98DE03E171B8A321",
+      "line": 52,
+      "timestamp": null,
+      "status": "observed",
+      "observedValue": {
+        "WAVSHA256": "87D28BD4892289B967F47F65345AE8F481882A7185EA3941FE914300F7CC6A11",
+        "matchesHistorical017Reference": true
+      },
+      "limit": "Asset hash linkage only. An unchanged WAV does not establish unchanged native mix, a fresh digital capture, full intelligibility or quality approval.",
+      "jsonPointer": "/Files/Sound~1FX~1MeridianRecordings~1ada_inquiry_history.wav"
+    }
+  ],
+  "coverageBoundaries": [
+    "No GetRace/Human value observed in029.",
+    "029 staged functional chain passed; physical walking not verified.",
+    "029 Ada request/borrow/handle is not fresh digital capture.",
+    "017 speech-band waveform presence accepted historically; full-band failed.",
+    "017 strict blind exact-account intelligibility criterion failed33/34.",
+    "Say/IsTalking/positive handles never establish heard/lip quality."
+  ]
+}
