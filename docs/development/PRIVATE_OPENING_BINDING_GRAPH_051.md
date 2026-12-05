@@ -147,6 +147,21 @@ not yet part of the portable checks.
 
 ## Minimum still needed before the current source could be run in the stand-in
 
+### Independent Windows checkout check (056)
+
+The first independent Windows run of corrective 053 ran 53 tests and failed
+three assertions with one error. With `core.autocrlf=true`, Git checked out the
+three data files in their approved CRLF form; the tests assume a canonical LF
+checkout and one CRLF test converted that copy a second time. The reader itself
+accepted the approved CRLF bytes. These failures were not a game defect.
+
+Three path-specific `.gitattributes` rules now keep those byte-pinned data files
+LF on Windows. No data blob, provenance pin, validator or test assertion changed.
+After restoring those files from the exact committed Git blobs, the complete
+module passed independently on Windows: 53 tests, no failures, errors or skips,
+3.949 seconds. The original failing run is retained locally. These are metadata
+tests; physical walking, fresh audio and in-game acceptance remain unverified.
+
 None of this is in the export, and none of it is invented here.
 
 1. **Alias tables** of the quests the bindings point into (`0008FD:TLMWorldSlice.esp` first;
