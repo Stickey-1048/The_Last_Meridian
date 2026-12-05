@@ -15,6 +15,7 @@ description and the current script agree with each other.
 import copy
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -262,6 +263,16 @@ class ThePairing(unittest.TestCase):
         plugin, vanilla, _ = pairing.paired_plugin(PLUGIN, SCRIPTS)
         with patch("test_act1.PLUGIN", plugin), self.assertRaises(PairingError):
             Person(self)
+
+    def test_no_module_here_answers_the_hold_up_by_number(self):
+        # Every caller of the shared person (test_departure, test_guide, test_death_ack, test_mercy_briefing,
+        # test_greenwater, test_red_hollow, greenwater_player, night_mail_player) answers by road or not at all.
+        found = []
+        for source in sorted(Path(__file__).parent.glob("*.py")):
+            for number, line in enumerate(source.read_text().splitlines(), 1):
+                if re.search(r"DunmoreHold['\"]\s*:\s*\[\s*\d", line):
+                    found.append("%s:%d" % (source.name, number))
+        self.assertEqual(found, [])
 
     def test_the_person_plays_on_the_paired_menu_and_answers_by_road_only(self):
         p = Person(self)
