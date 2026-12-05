@@ -17,9 +17,16 @@
   "existingOutputBytesUnchanged": true,
   "sourceFilesSHA256": {
     "apply_scene079.py": "071CF5369DCE3A3CFC6B1AF87C18FE141647A808BBEB047B329CE7052945CB9D",
+    "scene079.json": "03AF51666DD439587CEDC7DAAC951F99E7FB23412ECD886D9E5EFD4E10FB579A",
+    "apply_pose.py": "EDE04DFCE156E98A758FAF3F1BABA5FB5A0F131BDF3B9543B5B8154C6090E555",
+    "poses.json": "89BE250C6779978A3581C8B3CCC9D950BF07C8C3640E17D8933343607F585FCA"
+  },
+  "nativeAcceptance": "Not established by these source checks",
+  "originalValidatedWorkingCopySHA256": {
+    "apply_scene079.py": "071CF5369DCE3A3CFC6B1AF87C18FE141647A808BBEB047B329CE7052945CB9D",
     "scene079.json": "EF6099E3A9E5CEC8BDFB95D5BBC102F4D973A18C249F6208CAC07FCBD85A962A",
     "apply_pose.py": "EDE04DFCE156E98A758FAF3F1BABA5FB5A0F131BDF3B9543B5B8154C6090E555",
     "poses.json": "17FFC2FAF45605AC0BE9C88016301FEA72F5466D170C2D50D4A6F38FF8492377"
   },
-  "nativeAcceptance": "Not established by these source checks"
+  "sourceHashBasis": "sourceFilesSHA256 pins committed Git blob bytes (LF); originalValidatedWorkingCopySHA256 preserves local bytes used for fixture checks, including JSON CRLF where present."
 }
