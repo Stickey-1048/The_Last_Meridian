@@ -126,6 +126,10 @@ class Rider:
             p.press("Ledger", events=["take_ledger"])
             if sq01 in ("sold", "posted"):
                 p.press("Journal", events=["take_journal"])
+                if sq01 == "sold":
+                    self.test.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+                    p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+                    self.test.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
             else:
                 p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
         p.to_town()
