@@ -13,7 +13,7 @@ class LivingDeparture(unittest.TestCase):
     def test_living_gang_notice_only_after_town_removal_once(self):
         p = Person(self, coin=1)
         p.to_the_ambush()
-        p.press('Dunmore', {'DunmoreHold': [0], 'DunmoreBreaks': [0]}, ['dunmore_speech_success'])
+        p.press('Dunmore', {'DunmoreHold': ['risk'], 'DunmoreBreaks': [0]}, ['dunmore_speech_success'])
         self.assertEqual(self.cues(p.s), [])
         p.to_town()
         self.assertEqual(self.cues(p.s), ['The surviving Cutters have left the caravan road.'])
@@ -39,7 +39,7 @@ class LivingDeparture(unittest.TestCase):
     def test_all_dead_never_claims_departure(self):
         p = Person(self)
         p.to_the_ambush()
-        p.press('Dunmore', {'DunmoreHold': [1], 'DunmoreTurns': [0]}, ['attack_cutter'])
+        p.press('Dunmore', {'DunmoreHold': ['fight'], 'DunmoreTurns': [0]}, ['attack_cutter'])
         for who in ('Cutter1', 'Cutter2', 'Cutter3'):
             p.kill(who, 'player_kills_cutter')
         p.kill('Dunmore', 'player_kills_lead')
@@ -49,7 +49,7 @@ class LivingDeparture(unittest.TestCase):
     def test_one_survivor_has_singular_cue(self):
         p = Person(self)
         p.to_the_ambush()
-        p.press('Dunmore', {'DunmoreHold': [1], 'DunmoreTurns': [0]}, ['attack_cutter'])
+        p.press('Dunmore', {'DunmoreHold': ['fight'], 'DunmoreTurns': [0]}, ['attack_cutter'])
         for who in ('Cutter1', 'Cutter2'):
             p.kill(who, 'player_kills_cutter')
         p.kill('Dunmore', 'player_kills_lead')

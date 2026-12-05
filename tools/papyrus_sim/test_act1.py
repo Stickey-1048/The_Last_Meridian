@@ -28,6 +28,7 @@ from pathlib import Path
 
 from sim import Session, SimError, run_scenario
 from test_sim import NATIVES, PLUGIN, ROOT, SCRIPTS, VANILLA, need_build, summary
+import dunmore_pairing
 
 sys.path.insert(0, str(ROOT / "tools" / "logic_model"))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -222,7 +223,15 @@ class Person:
 
     def __init__(self, test, coin=None, scripts=SCRIPTS):
         self.test = test
-        s = Session(scripts, PLUGIN, VANILLA, NATIVES)
+        # The current scripts read the hold-up menu in the world-slice build's
+        # order, not the base plugin's: the person plays on a copy that holds
+        # the paired menu, and only once every button is shown to say what
+        # these scripts do with it (dunmore_pairing.py; refused otherwise).
+        plugin, _, self.hold = dunmore_pairing.paired_plugin(PLUGIN, scripts)
+        s = Session(scripts, plugin, VANILLA, NATIVES)
+        # Whatever is about to answer the hold-up box is checked as the box
+        # opens, also an answer put straight into s.answers.
+        dunmore_pairing.guard(s, self.hold)
         s.enable_seconds = {}            # nobody waits for the people in these tests
         s.random_int = coin
         s.set_global("TLM_G_DevScenario", PLAY)
@@ -255,6 +264,11 @@ class Person:
         (without their prefix), boxes for any other message by its full id."""
         waiting = {MSG + m: list(b) for m, b in (answers or {}).items()}
         waiting.update({m: list(b) for m, b in (boxes or {}).items()})
+        if MSG + "DunmoreHold" in waiting:
+            # By road ("leave", "risk", ...), never by a bare number, whether
+            # the menu is named short or in full: the number is the proven
+            # pairing's to give. A number on purpose is dunmore_pairing.RawButton.
+            waiting[MSG + "DunmoreHold"] = [dunmore_pairing.button_for(self.hold, a) for a in waiting[MSG + "DunmoreHold"]]
         self.s.answers = waiting
         before = len(self.s.boxes_answered)
         self.s.walk_to(REF + what)
@@ -585,7 +599,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p.press("Revolver", events=["take_revolver"])
         self.assertEqual(p.has([f for f in p.s.by_formkey.values() if getattr(f, "kind", "") == "Ammunition"][0]), 6)
         p.to_the_ambush()
-        said = p.press("Dunmore", {"DunmoreHold": [0], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
+        said = p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
         self.assertEqual(said, ["DunmoreHold", "DunmoreBreaks"])
         self.assertEqual(p.g("TLM_G_CaravanOutcome"), 1)
         # Her thanks: who hit them, then the caps, once.
@@ -607,7 +621,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def test_her_thanks_can_be_turned_down_once(self):
         p = Person(self, coin=1)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [0], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
+        p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
         p.press("Nell", {"NellSaved": [1]}, ["nell_reward"])
         self.assertEqual(p.has(p.caps), 0)
         p.press("Nell", {"NellSavedAfter": [0]})
@@ -615,7 +629,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def test_the_speech_fails_and_it_is_a_fight(self):
         p = Person(self, coin=0)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [0], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
+        p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
         self.assertTrue(p.s.player_in_combat())
         # He does not talk while he fights.
         p.press("Dunmore")
@@ -627,7 +641,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def test_let_them_go_is_a_fight(self):
         p = Person(self)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [1], "DunmoreTurns": [0]}, ["attack_cutter"])
+        p.press("Dunmore", {"DunmoreHold": ["fight"], "DunmoreTurns": [0]}, ["attack_cutter"])
         self.assertIn(37, p.s.quests["TLM_MQ01"].done)
         self.assertTrue(p.s.player_in_combat())
         p.kill("Dunmore", "player_kills_lead")
@@ -648,7 +662,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def deal(self, coin=None):
         p = Person(self, coin=coin)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [2], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
+        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
         self.assertEqual((p.g("TLM_G_CaravanOutcome"), p.g("TLM_G_CaravanMethod")), (3, 1))
         self.assertEqual(p.has(p.caps), 20)
         self.assertEqual(p.s.placed[REF + "Wagon"].inventory, {})
@@ -685,7 +699,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def refuse_share(self):
         p = Person(self)
         p.to_the_ambush()
-        said = p.press("Dunmore", {"DunmoreHold": [2], "DunmoreShare": [1]}, ["dunmore_refuse"])
+        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [1]}, ["dunmore_refuse"])
         self.assertEqual(said, ["DunmoreHold", "DunmoreShare"])
         self.assertEqual(p.has(p.caps), 0)
         self.assertFalse(p.s.player_in_combat())
@@ -709,7 +723,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
 
     def test_refusing_share_does_not_disable_a_later_fight(self):
         p = self.refuse_share()
-        p.press("Dunmore", {"DunmoreHold": [1], "DunmoreTurns": [0]}, ["attack_cutter"])
+        p.press("Dunmore", {"DunmoreHold": ["fight"], "DunmoreTurns": [0]}, ["attack_cutter"])
         self.assertTrue(p.s.player_in_combat())
         self.assertIn(37, p.s.quests["TLM_MQ01"].done)
         p.kill("Dunmore", "player_kills_lead")
@@ -720,7 +734,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def walked_past(self):
         p = Person(self)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [3]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        p.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
         self.assertFalse(p.s.player_in_combat())
         self.assertNotIn(37, p.s.quests["TLM_MQ01"].done)
         self.assertEqual(p.has(p.caps), 0)
@@ -765,7 +779,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def test_the_wagon_saved_and_its_owner_lost(self):
         p = Person(self, coin=1)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [0], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
+        p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
         p.kill("Nell", "nell_dies_other", unprotect=True, by_player=False)
         p.to_town()
         p.hand_over("DebriefLost")
@@ -781,7 +795,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def test_the_one_left_to_speak_is_abel(self):
         p = Person(self, coin=1)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": [0], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
+        p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
         p.kill("Nell", "player_kills_nell")
         p.to_town()
         said = p.hand_over("DebriefWitnessAbel", 2, "debrief_deny")
@@ -938,7 +952,7 @@ class WhatThePlayCatches(unittest.TestCase):
     def test_two_answers_the_wrong_way_round(self):
         scripts = changed_scripts("Act1Walk.psc", "If told == 0\n\t\t\tTLM_MQ01.SetStage(53)", "If told == 0\n\t\t\tTLM_MQ01.SetStage(54)")
         p = self.road(scripts)
-        p.press("Dunmore", {"DunmoreHold": [2], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
+        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
         p.to_town()
         with self.assertRaises(AssertionError):
             p.hand_over("DebriefWitness", 0, "debrief_confess")
@@ -948,14 +962,14 @@ class WhatThePlayCatches(unittest.TestCase):
         p = self.road(scripts, coin=0)
         # The coin fell tails and he breaks all the same: a box the person did not expect.
         with self.assertRaises((AssertionError, SimError)):
-            p.press("Dunmore", {"DunmoreHold": [0], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
+            p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
 
     def test_walking_on_that_settles_something(self):
         marker = '\t; "[Leave] I\'m walking away.": the same non-escalating exit.'
         scripts = changed_scripts("Act1Walk.psc", marker, "\tIf answer == 3\n\t\tTLM_MQ01.SetStage(32)\n\tEndIf\n" + marker)
         p = self.road(scripts)
         with self.assertRaises(AssertionError):
-            p.press("Dunmore", {"DunmoreHold": [3]}, ["dunmore_talk", "walk_away_from_dunmore"])
+            p.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
 
     def test_a_share_paid_whatever_became_of_the_deal(self):
         # The player says "Done.", and before the deal is struck the wagon is
@@ -970,7 +984,7 @@ class WhatThePlayCatches(unittest.TestCase):
                 if message == MSG + "DunmoreDeal":
                     p.s.spawn(p.s.n_quest_setstage(mq, None, 31), "the wagon is saved meanwhile")
             p.s.on_box = meanwhile
-            p.s.answers = {MSG + "DunmoreHold": [2], MSG + "DunmoreShare": [0], MSG + "DunmoreDeal": [0]}
+            p.s.answers = {MSG + "DunmoreHold": [p.hold["share"]], MSG + "DunmoreShare": [0], MSG + "DunmoreDeal": [0]}
             p.s.walk_to(REF + "Dunmore")
             p.s.press_activate(REF + "Dunmore")
             p.pause()
@@ -983,7 +997,7 @@ class WhatThePlayCatches(unittest.TestCase):
     def test_thanks_given_twice(self):
         scripts = changed_scripts("Act1Walk.psc", "\t\t\t\tnellThanked = true\n", "")
         p = self.road(scripts)
-        p.press("Dunmore", {"DunmoreHold": [0], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
+        p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreBreaks": [0]}, ["dunmore_speech_success"])
         p.press("Nell", {"NellSaved": [0]}, ["nell_reward"])
         p.press("Nell", {"NellSaved": [0]})
         self.assertEqual(p.has(p.caps), 60, "the fault was not put in")
