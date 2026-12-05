@@ -438,6 +438,34 @@ class MisshapenData(unittest.TestCase):
         with self.assertRaisesRegex(GraphError, "the source handoff is list"):
             Graph(REAL.bindings, REAL.provenance, REAL.recordings, REAL.sdk, [])
 
+    def test_a_graph_made_directly_from_a_misshapen_pin_table_is_refused_as_a_loaded_one_is(self):
+        def rep(p):
+            return p["fileRepresentations"]
+        cases = {
+            "provenance.json.fileRepresentations is list": lambda p: p.update(fileRepresentations=["x"]),
+            "provenance.json.fileRepresentations is NoneType": lambda p: p.update(fileRepresentations=None),
+            "provenance.json.fileRepresentations is str": lambda p: p.update(fileRepresentations="bindings.json"),
+            "provenance.json.fileRepresentations is missing": lambda p: p.pop("fileRepresentations"),
+            "provenance.json.fileRepresentations does not name exactly the three data files": lambda p: p.update(fileRepresentations={}),
+            "provenance.json.fileRepresentations.bindings.json is list": lambda p: rep(p).update({"bindings.json": ["x"]}),
+            "provenance.json.fileRepresentations.bindings.json is NoneType": lambda p: rep(p).update({"bindings.json": None}),
+            "provenance.json.fileRepresentations.sdk-interfaces.json is str": lambda p: rep(p).update({"sdk-interfaces.json": "x"}),
+            "fileRepresentations.bindings.json.canonicalLFBytes is list": lambda p: rep(p)["bindings.json"].update(canonicalLFBytes=[261718]),
+            "provenance.json.files is list": lambda p: p.update(files=["x"]),
+            "provenance.json.rawExportFiles is str": lambda p: p.update(rawExportFiles="x"),
+            "provenance.json.rawExportFiles is missing": lambda p: p.pop("rawExportFiles"),
+            "only schema 2 is read": lambda p: p.update(schema=1),
+        }
+        for said, change in cases.items():
+            with self.subTest(said=said), self.assertRaisesRegex(GraphError, re.escape(said)):
+                bg.validate(damaged(lambda b, p, r, s, change=change: change(p)))
+        # What says which form each file was read in is held to the same two words.
+        for forms in (["bindings.json"], "canonical LF", {"bindings.json": "as pinned"}, {"notes.json": bg.CANONICAL}, {"bindings.json": None}):
+            with self.subTest(forms=forms), self.assertRaises(GraphError):
+                Graph(REAL.bindings, REAL.provenance, REAL.recordings, REAL.sdk, REAL.handoff, forms)
+        made = Graph(REAL.bindings, REAL.provenance, REAL.recordings, REAL.sdk)            # and a whole one, made directly, is checked
+        self.assertEqual(bg.errors(bg.validate(made)), [])
+
     def test_a_misshapen_link_or_value_is_a_finding_about_that_property(self):
         cases = (
             ("RecordedDunmoreYield", lambda q: q.update(target="000B9D:TLMWorldSlice.esp"), "link-shape"),
@@ -558,7 +586,84 @@ class DamagedOneThingAtATime(unittest.TestCase):
     def test_the_same_script_twice_on_one_quest(self):
         def twice(b, *_):
             b["attachments"].append(copy.deepcopy(att(b, CURRENT)))
-        self.assert_error(twice, "duplicate-attachment", only=False)
+        self.assert_error(twice, ["duplicate-attachment", "provenance"])       # and one more than the pinned counts
+
+    def test_the_same_script_in_other_letter_case_on_one_quest_is_the_same_script_twice(self):
+        # With the provenance's count made to agree, so that nothing else gives it away.
+        def again(as_name, on=CURRENT, at=2, count=128):
+            def do(b, p, *_):
+                extra = copy.deepcopy(att(b, on))
+                extra["script"] = as_name
+                b["attachments"].insert(at, extra)
+                p["attachmentCounts"].insert(at, count)
+            return do
+
+        for name in ("tlm:act1walk", "TLM:ACT1WALK", "Tlm:Act1walk", "TLM:Act1Walk"):
+            with self.subTest(name=name):
+                g = damaged(again(name))
+                finds = bg.errors(bg.validate(g))
+                self.assertEqual([(f.code, f.where) for f in finds], [("duplicate-attachment", "%s on %s" % (name, CURRENT[0]))])
+                self.assertIn("this repeats TLM:Act1Walk", finds[0].text)
+                # Neither is dropped or passed off: the first keeps its written name, the later is kept apart,
+                # and asking for that script on that quest is refused under either spelling.
+                self.assertEqual(sorted(g.attachments), sorted([LEGACY, CURRENT, PROLOGUE]))
+                self.assertEqual([(a.script, first) for a, first in g.duplicate_attachments], [(name, CURRENT)])
+                for asked in ("TLM:Act1Walk", name):
+                    with self.assertRaisesRegex(GraphError, "attached to 0008FD:TLMWorldSlice.esp 2 times"):
+                        g.attachment(CURRENT[0], asked)
+                self.assertEqual(len(g.attachment(*LEGACY).properties), 106)        # the other quest's is untouched
+                self.assertEqual(g.quests_carrying("TLM:Act1Walk"), [LEGACY[0], CURRENT[0]])
+
+        # The later one is checked like any other, not only counted.
+        def again_and_wrong(b, p, *_):
+            again("tlm:act1walk")(b, p)
+            [q for q in b["attachments"][2]["properties"] if q["name"] == "RecordedAdaInquirySeconds"][0]["value"] = "13.84"
+        self.assertEqual(error_codes(damaged(again_and_wrong)), ["duplicate-attachment", "recording-length", "scalar-value"])
+
+        # The lower-case spelling first and the usual one second: the same, and shown as each was written.
+        def lower_first(b, p, *_):
+            again("TLM:Act1Walk")(b, p)
+            b["attachments"][1]["script"] = "tlm:act1walk"
+        g = damaged(lower_first)
+        self.assertEqual([(f.code, f.where) for f in bg.errors(bg.validate(g))], [("duplicate-attachment", "TLM:Act1Walk on %s" % CURRENT[0])])
+        self.assertEqual(sorted(g.attachments), sorted([LEGACY, (CURRENT[0], "tlm:act1walk"), PROLOGUE]))
+
+        # Three times is two repeats.
+        def thrice(b, p, *_):
+            again("tlm:act1walk")(b, p)
+            again("TLM:ACT1WALK")(b, p)
+        self.assertEqual([f.code for f in bg.errors(bg.validate(damaged(thrice)))], ["duplicate-attachment"] * 2)
+
+    def test_what_is_not_the_same_attachment_is_not_called_one(self):
+        def add(as_name, on, at, count, quest=None):
+            def do(b, p, *_):
+                extra = copy.deepcopy(att(b, on))
+                extra["script"] = as_name
+                if quest:
+                    extra["quest"] = link(quest)
+                b["attachments"].insert(at, extra)
+                p["attachmentCounts"].insert(at, count)
+            return do
+        # Another namespace's script of the same last name on the same quest: another script, with no source here.
+        g = damaged(add("Other:Act1Walk", CURRENT, 2, 128))
+        self.assertEqual([(f.code, f.where) for f in bg.errors(bg.validate(g))], [("script-identity", "Other:Act1Walk on %s" % CURRENT[0])])
+        self.assertEqual((g.duplicate_attachments, len(g.attachments)), ([], 4))
+        self.assertEqual(len(g.attachment(*CURRENT).properties), 128)
+        # The same script on two quests is two attachments, as in the export itself, in whatever letter case.
+        self.assertEqual((REAL.duplicate_attachments, REAL.quests_carrying("tlm:ACT1WALK")), ([], [LEGACY[0], CURRENT[0]]))
+        self.assertIs(REAL.attachment(CURRENT[0], "tlm:act1walk"), REAL.attachment(*CURRENT))
+        self.assertEqual(REAL.attachment(CURRENT[0], "tlm:act1walk").key, CURRENT)                 # shown as written
+        def lower_on_the_older(b, *_):
+            att(b, LEGACY)["script"] = "tlm:act1walk"
+        g = damaged(lower_on_the_older)
+        self.assertEqual((error_codes(g), g.duplicate_attachments), ([], []))
+        self.assertEqual(sorted(g.attachments), sorted([(LEGACY[0], "tlm:act1walk"), CURRENT, PROLOGUE]))
+        # A quest's FormKey is exact: letter case there is another key, and not a FormKey at all.
+        with self.assertRaises(GraphError):
+            REAL.attachment(CURRENT[0].lower(), "TLM:Act1Walk")
+        for asked in ((None, "TLM:Act1Walk"), (CURRENT[0], None), (CURRENT[0], ["TLM:Act1Walk"])):
+            with self.subTest(asked=asked), self.assertRaises(GraphError):
+                REAL.attachment(*asked)
 
     def test_the_older_bindings_passed_off_as_the_playable_quests(self):
         # The 106 properties under the playable quest's identity: every alias and quest link still names
