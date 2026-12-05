@@ -1,0 +1,38 @@
+{
+  "scope": "Four exact SDK function declarations as interface metadata only; no vendor source files or implementation exported",
+  "declarations": [
+    {
+      "declaringType": "ObjectReference",
+      "method": "Say",
+      "sourceFile": "ObjectReference.psc",
+      "sourceLine": 787,
+      "sourceFileSHA256": "6AA90E39DCD3D89D371E7EFA6355278DC41E555CA6485671A87D5BAF92C50A22",
+      "declaration": "Function Say(Topic akTopicToSay, Actor akActorToSpeakAs = None, bool abSpeakInPlayersHead = false, ObjectReference akTarget = None) native"
+    },
+    {
+      "declaringType": "Actor",
+      "method": "GetRace",
+      "sourceFile": "Actor.psc",
+      "sourceLine": 269,
+      "sourceFileSHA256": "29427636973362B2830584B4BB2399AE555A0F201D0D28777122F190D5F88F4F",
+      "declaration": "Race Function GetRace() native"
+    },
+    {
+      "declaringType": "Quest",
+      "method": "SetActive",
+      "sourceFile": "Quest.psc",
+      "sourceLine": 156,
+      "sourceFileSHA256": "6414F8468913BD6897995FE9F0D0FF2B3C9DDA13AD05CAA57A05464AF93BA777",
+      "declaration": "Function SetActive(bool abActive = true) native"
+    },
+    {
+      "declaringType": "Quest",
+      "method": "IsActive",
+      "sourceFile": "Quest.psc",
+      "sourceLine": 120,
+      "sourceFileSHA256": "6414F8468913BD6897995FE9F0D0FF2B3C9DDA13AD05CAA57A05464AF93BA777",
+      "declaration": "bool Function IsActive() native"
+    }
+  ],
+  "limits": "Signatures establish argument/return shape only, not native playback, speech timing, quest HUD behavior or simulation equivalence. No game/SDK file changed."
+}

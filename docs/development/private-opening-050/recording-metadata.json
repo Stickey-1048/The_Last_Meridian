@@ -1,0 +1,247 @@
+{
+  "scope": "Read-only exact current WAV header metadata, not audio output/listening/acting/lipsync acceptance",
+  "recordings": [
+    {
+      "path": "Sound/FX/MeridianRecordings/ada_inquiry_history.wav",
+      "sha256": "87D28BD4892289B967F47F65345AE8F481882A7185EA3941FE914300F7CC6A11",
+      "bytes": 664364,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 332160,
+      "durationSeconds": 13.84,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/ada_pikebook.wav",
+      "sha256": "AF275E763125750B0D216DB53F9646C74762E21FC774EA1957DDD036452C5BD8",
+      "bytes": 391724,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 195840,
+      "durationSeconds": 8.16,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/dunmore_hold.wav",
+      "sha256": "CAA26599D1397E31DDAC56BF6EAA21D00DF512F2055AC0A779EC45415D1CD036",
+      "bytes": 288044,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 144000,
+      "durationSeconds": 6.0,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/dunmore_yield.wav",
+      "sha256": "ADAF50851DB33870C5F674F3E58223212367B63144ACFC288F50C1B770EC9799",
+      "bytes": 122924,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 61440,
+      "durationSeconds": 2.56,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_acceptreply.wav",
+      "sha256": "70881967E24D48E129979DD7E42F67A443CE1FEAE6C0D4F7245159D220277E1D",
+      "bytes": 414764,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 207360,
+      "durationSeconds": 8.64,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_case_instruction.wav",
+      "sha256": "012C5C06B9C2F9C8C8EF32CBF0690655C60B379B55B869BBD62BD0C62940391C",
+      "bytes": 257324,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 128640,
+      "durationSeconds": 5.36,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_motive.wav",
+      "sha256": "DE1F1997A4CA512E8CDC179282B9152D10FE00DDABC5B5CCF3453B84AC0A53F8",
+      "bytes": 253484,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 126720,
+      "durationSeconds": 5.28,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_replywork.wav",
+      "sha256": "3135D5854F5006C9A6DD07F19E9E30778D3C2D9250C9F6E9D053364E626C2DF2",
+      "bytes": 322604,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 161280,
+      "durationSeconds": 6.72,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_requestchoice.wav",
+      "sha256": "2A0F62F51A0705683898B9DD06CACDA7254CE802A9523031A2AEF3C2E310DDA9",
+      "bytes": 733486,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 366721,
+      "durationSeconds": 15.280041666666667,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/gantt_who_pritchard.wav",
+      "sha256": "6BB5FD8E7F09EF98FBA37E1501B64E4C9A57DF0C30751C31642A44B057F07829",
+      "bytes": 453164,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 226560,
+      "durationSeconds": 9.44,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/mine_mouth_knocks.wav",
+      "sha256": "5D376CAA0AB3802113BB0220D3B3B575C2A2AD4899C6600E3991A1FCF8CD776F",
+      "bytes": 705644,
+      "channels": 1,
+      "sampleRate": 44100,
+      "sampleWidthBytes": 2,
+      "frames": 352800,
+      "durationSeconds": 8.0,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_dispatch_case.wav",
+      "sha256": "5B6E2C9C38B5CBD7593E12BAAB852A5535B8E92959887614E73F011103FAFD29",
+      "bytes": 533804,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 266880,
+      "durationSeconds": 11.12,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_friend_answer.wav",
+      "sha256": "0ECBA36FABA7611683F0A754F9C59D85240118BDCD9680F2D5BFA63F39858155",
+      "bytes": 526124,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 263040,
+      "durationSeconds": 10.96,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_inquiry_offer.wav",
+      "sha256": "B92094A6B4D00AA4A7658EE89F3A9FA701FF3626E7D35E1C733E743AA6EFAE1C",
+      "bytes": 760364,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 380160,
+      "durationSeconds": 15.84,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_inquiry_offer_dead.wav",
+      "sha256": "9611772057AC2B1771A68751AB94969E9FF68625D3532B8FED93C20FECEF0064",
+      "bytes": 737324,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 368640,
+      "durationSeconds": 15.36,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_mine_report.wav",
+      "sha256": "A32168913536F3DD68148F704DA2B044D6D6390E33B1EDEA59CBF1D09B44B8C2",
+      "bytes": 526124,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 263040,
+      "durationSeconds": 10.96,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_three_roads.wav",
+      "sha256": "12265E49A8FB45E3412A9CF4A477BA4B8A50E25D911D8756194D891A795C4032",
+      "bytes": 487724,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 243840,
+      "durationSeconds": 10.16,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/pritchard_warrant_next.wav",
+      "sha256": "36BFF5D71B4E2330C8FE3859B249535A6F2E425BC0BE13D27511A39478090D1C",
+      "bytes": 445484,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 222720,
+      "durationSeconds": 9.28,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/roark_all_here.wav",
+      "sha256": "D946F363A41936B20F489CD611A8A6DEC17DFB2E31FF2444114472DBD16F6172",
+      "bytes": 119084,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 59520,
+      "durationSeconds": 2.48,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/roark_rescue_only.wav",
+      "sha256": "DD2499C75CDB76EC4A0C47B0558E31B71ABB6515B3DE800FB0AF5BB92A868482",
+      "bytes": 157484,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 78720,
+      "durationSeconds": 3.28,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/sheriff_warning.wav",
+      "sha256": "0AB9A7752DC6160AF468ECEC4D5A8EC57BEC412A8214C11069F88DED8C25F32D",
+      "bytes": 226604,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 113280,
+      "durationSeconds": 4.72,
+      "compression": "NONE"
+    },
+    {
+      "path": "Sound/FX/MeridianRecordings/talbot_gate.wav",
+      "sha256": "5727F24946CCCFA139093FDD75249481C470AF7FB4A71C1FB9E4040A3C78C5AA",
+      "bytes": 249644,
+      "channels": 1,
+      "sampleRate": 24000,
+      "sampleWidthBytes": 2,
+      "frames": 124800,
+      "durationSeconds": 5.2,
+      "compression": "NONE"
+    }
+  ]
+}
