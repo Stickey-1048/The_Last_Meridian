@@ -44,14 +44,21 @@ reached the game.}
 
 bool marshalDeathIssued = false
 VoiceType Property PritchardOriginalVoice Auto Const
+VoiceType Property DunmoreRecordedVoice Auto Const
 ReferenceAlias[] Property HelpCast Auto Const
 ReferenceAlias[] Property HelpAnchors Auto Const
 Message Property SaySheriffWarning Auto Const
 Sound Property RecordedSheriffWarning Auto Const
 Sound Property RecordedDispatchCase Auto Const
+Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
+Sound Property RecordedInquiryOffer Auto Const
+Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
+Sound Property RecordedAdaInquiryHistory Auto Const
+float Property RecordedAdaInquirySeconds Auto Const
 Sound Property RecordedDunmoreHold Auto Const
+Sound Property RecordedDunmoreYield Auto Const
 Sound Property RecordedTalbotGate Auto Const
 ObjectReference Property OpeningOriginalDunmore Auto Const
 ObjectReference Property OpeningOriginalTalbot Auto Const
@@ -596,7 +603,7 @@ Function TalkDunmore(Actor speakerActor = None)
 		; Speaking to him is meeting the ambush, however the player came at it.
 		TLM_MQ01.SetStage(30)
 	EndIf
-	int answer = ShowOpeningRecording(SayDunmoreHold,speakerActor,RecordedDunmoreHold,4.88,WHO_DUNMORE)
+	int answer = ShowOpeningRecording(SayDunmoreHold,speakerActor,RecordedDunmoreHold,6.25,WHO_DUNMORE)
 	If answer == 3
 		; "[Risk combat] Pritchard hangs road-takers. Leave."
 		If Coin()
@@ -690,6 +697,8 @@ Function TalkPritchard(Actor akWho = None)
  If helpReturnDue
   If !ReturnHelpSheriff()
    Debug.Notification("Pritchard couldn't return to Mercy. Speak to him again when the road is clear.")
+  Else
+   Debug.Notification("Pritchard is back at his cabin in Mercy Crossing. Speak to him there.")
   EndIf
   Return
  EndIf
@@ -716,9 +725,9 @@ Function TalkPritchard(Actor akWho = None)
 	If !TLM_MQ01.GetStageDone(50)
 		int second = 0
 		If more
-			second = ShowOpeningRecording(SayPritchardCaseAndMore,akWho,RecordedDispatchCase,9.5)
+			second = ShowPritchardDispatch195(SayPritchardCaseAndMore,akWho)
 		Else
-			second = ShowOpeningRecording(SayPritchardCase,akWho,RecordedDispatchCase,9.5)
+			second = ShowPritchardDispatch195(SayPritchardCase,akWho)
 		EndIf
 		If second == 2
 			Report()
@@ -736,12 +745,10 @@ Function TalkPritchard(Actor akWho = None)
 	If !TLM_MQ01.GetStageDone(50)
 		Return
 	EndIf
- ; Acknowledged delivery is no longer an active target, even if the local offer is deferred.
- TLM_MQ01.SetObjectiveDisplayed(20,false)
 	If !TLM_MQ01.GetStageDone(60)
 		Debrief()
   If !OfferFirstBrakeInquiry(akWho,true)
-   ShowOpeningRecording(HandOffLine(),akWho,RecordedRoadHandOff,12.5)
+   ShowOpeningRecording(HandOffLine(),akWho,RecordedRoadHandOff,10.16)
   EndIf
 		TLM_MQ01.SetStage(60)
 		Return
@@ -1051,7 +1058,7 @@ Function TalkTalbot(Actor speakerActor = None)
 	If TLM_MQ01.GetStageDone(50)
 		ShowLine(SayTalbotAfter)
 	Else
-		ShowOpeningRecording(SayTalbotGate,speakerActor,RecordedTalbotGate,5.12,WHO_TALBOT)
+		ShowOpeningRecording(SayTalbotGate,speakerActor,RecordedTalbotGate,5.20,WHO_TALBOT)
 	EndIf
 EndFunction
 
@@ -1592,11 +1599,16 @@ Function CallSheriffHelp()
   Return
  EndIf
  int acknowledged = ShowLine(SaySheriffWarning)
+ Debug.Trace("TLM_SHERIFF_HELP WARNING_RETURN raw=" + acknowledged + " handle=" + handle + " expectedHelpEpoch=" + capturedEpoch + " currentHelpEpoch=" + HelpRoad().SheriffHelpEpoch)
  If handle >= 0 && HelpRoad().SheriffHelpEpoch == capturedEpoch
   Sound.StopInstance(handle)
  EndIf
  If acknowledged != 0 || !HelpContext(capturedEpoch)
   Debug.Notification("The wagon is still held. Call again when you're ready, or speak to Pritchard to send him home.")
+  Return
+ EndIf
+
+ If !PlayDunmoreYield263(capturedEpoch)
   Return
  EndIf
  HelpFade(true)
@@ -1638,8 +1650,11 @@ Function CallSheriffHelp()
  ; warning acknowledgment and all four verified original departures.
  TLM_MQ01.SetStage(31)
  If Outcome() == OUT_SAVED
-  Debug.Notification("The Cutters have left. Take Gantt's dispatch to Pritchard in Mercy.")
-  ReturnHelpSheriff()
+  If ReturnHelpSheriff()
+   Debug.Notification("The Cutters have left the wagon. Pritchard returns to his cabin in Mercy Crossing. Take Gantt's dispatch there.")
+  Else
+   Debug.Notification("The Cutters have left the wagon. Pritchard has not finished returning. Speak to him again when the road is clear.")
+  EndIf
  EndIf
 EndFunction
 
@@ -1647,6 +1662,7 @@ EndFunction
 int openingVoiceEpoch = 0
 int openingVoiceInstance = -1
 bool openingVoicePending = false
+int openingVoiceInquiryEpoch = -1
 Actor openingVoicePlayer
 Actor openingVoiceSpeaker
 float openingVoiceLeft = 0.0
@@ -1704,7 +1720,28 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
  Return generation == openingVoiceEpoch && playerActor == currentPlayer && speakerActor == currentSpeaker && speakerActor == originalSpeaker
 EndFunction
 
-int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5)
+; Only the two existing local families share this script/player/load-event subscription.
+bool Function InquiryLoadOwned(Actor listener)
+ Return listener && inquiryBusy && inquiryPlayer == listener
+EndFunction
+bool Function OpeningLoadOwned(Actor listener)
+ Return listener && (openingVoicePending || openingVoiceInstance >= 0) && openingVoicePlayer == listener
+EndFunction
+bool Function OpeningInquiryCurrent(Actor speakerActor, Actor listener, int generation)
+ If generation < 0
+  Return true
+ EndIf
+ int role = 0
+ If OpeningOriginalPike && speakerActor == OpeningOriginalPike
+  role = 1
+ EndIf
+ If !inquiryBusy || inquiryEpoch != generation || inquiryRegisterEpoch >= 0 || inquiryPlayer != listener || inquirySpeaker != speakerActor || !InquiryContext(speakerActor,role,generation)
+  Return false
+ EndIf
+ Return inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor
+EndFunction
+
+int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5, int borrowedInquiryGeneration = -1)
  If !lineMessage
   Return -1
  EndIf
@@ -1713,27 +1750,41 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
  int generation = openingVoiceEpoch
  int instance = -1
  bool claimed = false
+ If !OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
+  Return -1
+ EndIf
  If recording && openingVoiceInstance < 0 && !openingVoicePending && OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
   ; Publish the in-flight owner BEFORE registration or Play can yield.
   openingVoicePending = true
   openingVoicePlayer = playerActor
   openingVoiceSpeaker = speakerActor
   openingVoiceWho = voiceWho
+  openingVoiceInquiryEpoch = borrowedInquiryGeneration
   claimed = true
-  bool registered = RegisterForRemoteEvent(playerActor,"OnPlayerLoadGame")
-  Debug.Trace("TLM_OPENVOICE REGISTER result=" + registered)
+  bool registered = false
+  If borrowedInquiryGeneration >= 0
+   ; BeginInquiry already obtained TRUE registration; do not register it twice.
+   registered = true
+   Debug.Trace("TLM_OPENVOICE BORROW inquiryEpoch=" + borrowedInquiryGeneration)
+  Else
+   registered = RegisterForRemoteEvent(playerActor,"OnPlayerLoadGame")
+   Debug.Trace("TLM_OPENVOICE REGISTER result=" + registered)
+  EndIf
   If generation != openingVoiceEpoch
    ; A native TRUE registration can finish after load cleanup. Do not remove a newer same-player owner.
-   If registered && (!openingVoicePending || openingVoicePlayer != playerActor)
+   If registered && borrowedInquiryGeneration < 0 && (!openingVoicePending || openingVoicePlayer != playerActor) && !InquiryLoadOwned(playerActor)
     UnregisterForRemoteEvent(playerActor,"OnPlayerLoadGame")
    EndIf
    Return -1
   EndIf
-  If registered && OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
+  If registered && OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho) && OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
    instance = recording.Play(speakerActor)
-   If instance >= 0 && generation != openingVoiceEpoch
+   If generation != openingVoiceEpoch || !OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
     ; Only THIS call's returned handle is known to belong to this dispatch.
-    Sound.StopInstance(instance)
+    If instance >= 0
+     Sound.StopInstance(instance)
+    EndIf
+    FinishOpeningVoiceRequest(generation)
     Return -1
    EndIf
    If generation == openingVoiceEpoch && instance >= 0
@@ -1744,7 +1795,9 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
    EndIf
   EndIf
  EndIf
- If claimed && generation != openingVoiceEpoch
+ If (claimed && generation != openingVoiceEpoch) || !OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
+  StopOpeningRecording(instance,generation)
+  FinishOpeningVoiceRequest(generation)
   Return -1
  EndIf
  If instance >= 0 && !OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
@@ -1753,8 +1806,21 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
   Return -1
  EndIf
  int answer = lineMessage.Show()
+ If voiceWho == WHO_DUNMORE
+  Debug.Trace("TLM_DUNMORE_RETURN ANSWER raw=" + answer + " localInstance=" + instance + " liveInstanceAtReturn=" + openingVoiceInstance + " epoch=" + generation + " currentEpoch=" + openingVoiceEpoch)
+ EndIf
  StopOpeningRecording(instance,generation)
- If claimed && generation != openingVoiceEpoch
+ If instance >= 0 && voiceWho == WHO_DUNMORE
+  If !SettleDunmoreAnswerContext(speakerActor,playerActor,generation,answer,instance)
+   If DunmoreAnswerOwned(speakerActor,playerActor,generation)
+    FinishOpeningVoiceRequest(generation)
+   EndIf
+   Return -1
+  EndIf
+ EndIf
+ If (claimed && generation != openingVoiceEpoch) || !OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
+  StopOpeningRecording(instance,generation)
+  FinishOpeningVoiceRequest(generation)
   Return -1
  EndIf
  If instance >= 0 && !OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
@@ -1764,21 +1830,87 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
  If claimed
   FinishOpeningVoiceRequest(generation)
   ; Unregister itself yields: the final answer belongs to this generation only.
-  If generation != openingVoiceEpoch
+  If generation != openingVoiceEpoch || !OpeningInquiryCurrent(speakerActor,playerActor,borrowedInquiryGeneration)
    Return -1
   EndIf
  EndIf
  Return answer
 EndFunction
 
+; A captured Dunmore choice may return before native dialogue teardown finishes.
+; Wait at most 20 x .1 seconds for the ORIGINAL strict context, never replay Show.
+bool Function DunmoreAnswerOwned(Actor speakerActor, Actor listener, int generation)
+ Return generation == openingVoiceEpoch && openingVoicePending && openingVoicePlayer == listener && openingVoiceSpeaker == speakerActor && openingVoiceWho == WHO_DUNMORE && openingVoiceInquiryEpoch == -1
+EndFunction
+
+bool Function DunmoreAnswerStable(Actor speakerActor, Actor listener, int generation)
+ If !speakerActor || !listener || !Alias_Dunmore || !OpeningOriginalDunmore || !DunmoreAnswerOwned(speakerActor,listener,generation) || inquiryBusy || inquiryRegisterEpoch >= 0
+  Return false
+ EndIf
+ If listener.GetParentCell() != speakerActor.GetParentCell() || listener.GetDistance(speakerActor) > 320.0 || listener.IsDead() || listener.IsDisabled() || !listener.Is3DLoaded() || listener.IsInCombat() || speakerActor.IsDead() || speakerActor.IsDisabled() || !speakerActor.Is3DLoaded() || speakerActor.IsInCombat()
+  Return false
+ EndIf
+ Actor currentPlayer = Game.GetPlayer()
+ Actor currentSpeaker = Alias_Dunmore.GetActorReference()
+ Return currentPlayer == listener && currentSpeaker == speakerActor && speakerActor == OpeningOriginalDunmore && DunmoreAnswerOwned(speakerActor,listener,generation) && !inquiryBusy && inquiryRegisterEpoch < 0
+EndFunction
+
+Function TraceDunmoreReturnState(string site,Actor speakerActor,Actor listener,int generation,int rawAnswer,int localInstance,int polls)
+ If !speakerActor || !listener
+  Debug.Trace("TLM_DUNMORE_RETURN " + site + " missing refs raw=" + rawAnswer + " polls=" + polls)
+  Return
+ EndIf
+ ; Diagnostic observations are separate sequential reads, not an atomic guard.
+ bool playerScene = listener.IsInScene()
+ bool speakerScene = speakerActor.IsInScene()
+ bool speakerTalking = speakerActor.IsTalking()
+ bool speakerDialogue = speakerActor.IsInDialogueWithPlayer()
+ bool speakerBlocked = speakerActor.IsActivationBlocked()
+ Race speakerRace = speakerActor.GetRace()
+ VoiceType speakerVoice = speakerActor.GetVoiceType()
+ Debug.Trace("TLM_DUNMORE_RETURN " + site + " raw=" + rawAnswer + " polls=" + polls + " playerScene=" + playerScene + " speakerScene=" + speakerScene + " speakerTalking=" + speakerTalking + " speakerDialogue=" + speakerDialogue + " speakerActivationBlocked=" + speakerBlocked + " localInstance=" + localInstance + " liveInstance=" + openingVoiceInstance + " epoch=" + generation + " currentEpoch=" + openingVoiceEpoch + " speakerRace=" + speakerRace + " speakerVoice=" + speakerVoice)
+EndFunction
+
+bool Function SettleDunmoreAnswerContext(Actor speakerActor,Actor listener,int generation,int rawAnswer,int localInstance)
+ If !DunmoreAnswerStable(speakerActor,listener,generation)
+  TraceDunmoreReturnState("UNSAFE_INITIAL",speakerActor,listener,generation,rawAnswer,localInstance,0)
+  Return false
+ EndIf
+ bool ready = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+ int polls = 0
+ If !ready
+  TraceDunmoreReturnState("BUSY_INITIAL",speakerActor,listener,generation,rawAnswer,localInstance,polls)
+ EndIf
+ While !ready && polls < 20
+  If !DunmoreAnswerStable(speakerActor,listener,generation)
+   TraceDunmoreReturnState("UNSAFE_DURING_SETTLE",speakerActor,listener,generation,rawAnswer,localInstance,polls)
+   Return false
+  EndIf
+  Utility.WaitMenuMode(0.1)
+  polls += 1
+  If !DunmoreAnswerStable(speakerActor,listener,generation)
+   TraceDunmoreReturnState("UNSAFE_AFTER_WAIT",speakerActor,listener,generation,rawAnswer,localInstance,polls)
+   Return false
+  EndIf
+  ready = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+ EndWhile
+ If !ready
+  TraceDunmoreReturnState("BUSY_FINAL",speakerActor,listener,generation,rawAnswer,localInstance,polls)
+  Return false
+ EndIf
+ Debug.Trace("TLM_DUNMORE_RETURN SETTLED raw=" + rawAnswer + " polls=" + polls + " localInstance=" + localInstance + " liveInstance=" + openingVoiceInstance)
+ Return DunmoreAnswerStable(speakerActor,listener,generation)
+EndFunction
+
 Function FinishOpeningVoiceRequest(int generation)
  If generation == openingVoiceEpoch && openingVoicePending
   Actor playerActor = openingVoicePlayer
-  If playerActor
+  If playerActor && !InquiryLoadOwned(playerActor)
    UnregisterForRemoteEvent(playerActor,"OnPlayerLoadGame")
   EndIf
   If generation == openingVoiceEpoch
    openingVoicePending = false
+   openingVoiceInquiryEpoch = -1
    openingVoicePlayer = None
    openingVoiceSpeaker = None
   EndIf
@@ -1799,6 +1931,7 @@ Function OpeningVoiceLoaded()
  Actor playerActor = openingVoicePlayer
  openingVoiceInstance = -1
  openingVoicePending = false
+ openingVoiceInquiryEpoch = -1
  openingVoicePlayer = None
  openingVoiceSpeaker = None
  openingVoiceEpoch += 1
@@ -1807,19 +1940,25 @@ Function OpeningVoiceLoaded()
   CancelTimer(9009)
   Sound.StopInstance(instance)
  EndIf
- If playerActor
+ If playerActor && !InquiryLoadOwned(playerActor) && !OpeningLoadOwned(playerActor)
   UnregisterForRemoteEvent(playerActor,"OnPlayerLoadGame")
  EndIf
 EndFunction
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
- If inquiryBusy && akSender == inquiryPlayer
-  FinishInquiry(inquiryEpoch)
-  talking = false
-  ReconcileInquiryObjectives()
- EndIf
- If (openingVoicePending || openingVoiceInstance >= 0) && akSender == openingVoicePlayer
+ bool cancelInquiry = inquiryBusy && akSender == inquiryPlayer
+ int canceledInquiryEpoch = inquiryEpoch
+ bool cancelVoice = (openingVoicePending || openingVoiceInstance >= 0) && akSender == openingVoicePlayer
+ ; Invalidate audio before inquiry cleanup can yield; late Play can only stop its own handle.
+ If cancelVoice
   OpeningVoiceLoaded()
+ EndIf
+ If cancelInquiry
+  FinishInquiry(canceledInquiryEpoch)
+  If !inquiryBusy && inquiryEpoch == canceledInquiryEpoch + 1
+   talking = false
+   ReconcileInquiryObjectives()
+  EndIf
  EndIf
 EndEvent
 
@@ -1895,7 +2034,7 @@ int Function BeginInquiry(Actor speakerActor, int role)
   If !inquiryBusy || inquiryEpoch != generation || inquiryPlayer != listener
    ; A true registration may become active after a cancellation callback already unregistered.
    ; Only clean the captured listener when it is not owned by a newer same-listener request.
-   If registered && (!inquiryBusy || inquiryPlayer != listener)
+   If registered && (!inquiryBusy || inquiryPlayer != listener) && !OpeningLoadOwned(listener)
     UnregisterForRemoteEvent(listener,"OnPlayerLoadGame")
    EndIf
    If inquiryRegisterEpoch == generation
@@ -1921,7 +2060,7 @@ Function FinishInquiry(int generation)
   inquiryEpoch += 1
   int cleanupEpoch = inquiryEpoch
   ; Retain listener ownership through yielding unregister so actual load invalidates delegation.
-  If listener
+  If listener && !OpeningLoadOwned(listener)
    UnregisterForRemoteEvent(listener,"OnPlayerLoadGame")
   EndIf
   If inquiryEpoch == cleanupEpoch && inquiryBusy
@@ -1984,17 +2123,21 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
   If inquiryState < 2
    inquiryState = 1
    Message offer = SayInquiryOffer
+   Sound offerRecording = RecordedInquiryOffer
+   float offerSeconds = 15.84
    If Alias_Marshal
     Actor marshal = Alias_Marshal.GetActorReference()
     If marshal && marshal.IsDead()
      offer = SayInquiryOfferDead
+     offerRecording = RecordedInquiryOfferDead
+     offerSeconds = 15.36
     EndIf
    EndIf
    If !InquiryContext(speakerActor,0,generation)
     FinishInquiry(generation)
     Return true
    EndIf
-   int answer = offer.Show()
+   int answer = ShowOpeningRecording(offer,speakerActor,offerRecording,offerSeconds,WHO_PRITCHARD,generation)
    If InquiryContext(speakerActor,0,generation) && answer == 0
     bool adaAvailable = InquiryActorAvailable(1)
     If !InquiryContext(speakerActor,0,generation)
@@ -2011,6 +2154,14 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
      If journalReady && FirstBrakeInquiry.IsRunning() && InquiryMarkerBindings() && InquiryActorAvailable(1) && InquiryContext(speakerActor,0,generation)
       inquiryState = 2
       ReconcileInquiryObjectives()
+      bool trackAccepted = FirstBrakeInquiry.IsRunning() && InquiryMarkerBindings() && InquiryActorAvailable(1) && InquiryContext(speakerActor,0,generation)
+      If trackAccepted && inquiryBusy && inquiryEpoch == generation && inquiryState == 2
+       FirstBrakeInquiry.SetActive(true)
+       bool journalActive = FirstBrakeInquiry.IsActive()
+       bool adaObjectiveShown = FirstBrakeInquiry.IsObjectiveDisplayed(10)
+       bool stillCurrent = inquiryBusy && inquiryEpoch == generation && inquiryState == 2
+       Debug.Trace("TLM_A1 INQUIRY_ACCEPTED tracked=" + journalActive + " objective10shown=" + adaObjectiveShown + " current=" + stillCurrent + " generation=" + generation)
+      EndIf
      ElseIf InquiryContext(speakerActor,0,generation)
       SayInquiryUnavailable.Show()
      EndIf
@@ -2044,7 +2195,7 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
  If reportOldLedger && current
   Report()
  ElseIf roads && current
-  ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,12.5)
+  ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16)
  EndIf
  Return true
 EndFunction
@@ -2063,7 +2214,12 @@ bool Function OfferAdaBrakeInquiry(Actor speakerActor)
   If choice == 1
    oldBusiness = true
   ElseIf choice == 0
-   int acknowledged = SayInquiryHistory.Show()
+   int acknowledged = -1
+   If RecordedAdaInquiryHistory && RecordedAdaInquirySeconds > 0.0 && RecordedAdaInquirySeconds <= 35.0
+    acknowledged = ShowOpeningRecording(SayInquiryHistory,speakerActor,RecordedAdaInquiryHistory,RecordedAdaInquirySeconds,WHO_PIKE,generation)
+   Else
+    acknowledged = SayInquiryHistory.Show()
+   EndIf
    If acknowledged == 0 && InquiryContext(speakerActor,1,generation)
     inquiryState = 3
     ReconcileInquiryObjectives()
@@ -2073,6 +2229,8 @@ bool Function OfferAdaBrakeInquiry(Actor speakerActor)
     EndIf
    EndIf
   EndIf
+ ElseIf choice == 0
+  Debug.Notification("Conversation interrupted. Ask Ada about the brake shoes again when she is available.")
  EndIf
  Actor listener = inquiryPlayer
  FinishInquiry(generation)
@@ -2089,7 +2247,7 @@ Event OnTimer(int aiTimerID)
  int instance = openingVoiceInstance
  int generation = openingVoiceEpoch
  openingVoiceLeft -= 0.25
- If openingVoiceLeft <= 0.0 || !OpeningVoiceContext(openingVoiceSpeaker,openingVoicePlayer,generation,openingVoiceWho)
+ If openingVoiceLeft <= 0.0 || !OpeningVoiceContext(openingVoiceSpeaker,openingVoicePlayer,generation,openingVoiceWho) || !OpeningInquiryCurrent(openingVoiceSpeaker,openingVoicePlayer,openingVoiceInquiryEpoch)
   StopOpeningRecording(instance,generation)
  Else
   StartTimer(0.25,9009)
@@ -2104,6 +2262,13 @@ Function ConfigureRoadVoiceActivation()
   dunmore = Alias_Dunmore.GetActorReference()
   If dunmore && dunmore == OpeningOriginalDunmore && !dunmore.IsDead()
    dunmore.BlockActivation(true,false)
+   ; Reserve only this original's approved recordings from generic native greetings.
+   ; Optional binding leaves older layouts unchanged; no actor base/template edit.
+   If DunmoreRecordedVoice && Alias_Dunmore.GetActorReference() == dunmore && dunmore == OpeningOriginalDunmore && !dunmore.IsDead()
+    dunmore.SetOverrideVoiceType(DunmoreRecordedVoice)
+    VoiceType actualVoice = dunmore.GetVoiceType()
+    Debug.Trace("TLM_A1: Dunmore recorded voice actual=" + actualVoice + " expected=" + DunmoreRecordedVoice + " match=" + (actualVoice == DunmoreRecordedVoice))
+   EndIf
   EndIf
  EndIf
  If RecordedTalbotGate && Alias_Talbot && OpeningOriginalTalbot
@@ -2112,4 +2277,291 @@ Function ConfigureRoadVoiceActivation()
    talbot.BlockActivation(true,false)
   EndIf
  EndIf
+EndFunction
+
+; 195 ONE native dispatch-recognition pilot; no inquiry-owner changes.
+bool Function NativeDispatchOwned195(int generation, Actor speakerActor, Actor listener)
+ Return generation == openingVoiceEpoch && openingVoicePending && openingVoicePlayer == listener && openingVoiceSpeaker == speakerActor && openingVoiceWho == WHO_PRITCHARD && openingVoiceInquiryEpoch == -1
+EndFunction
+
+bool Function NativeDispatchContext195(int generation, Actor speakerActor, Actor listener)
+ If !speakerActor || !listener || !Alias_Pritchard || !TLM_MQ01 || !PritchardOriginalVoice
+  Return false
+ EndIf
+ If !TLM_MQ01.IsRunning() || !TLM_MQ01.GetStageDone(20) || TLM_MQ01.GetStageDone(50)
+  Return false
+ EndIf
+ If speakerActor.IsDead() || speakerActor.IsDisabled() || !speakerActor.Is3DLoaded() || speakerActor.IsInCombat() || listener.IsDead() || listener.IsDisabled() || !listener.Is3DLoaded() || listener.IsInCombat()
+  Return false
+ EndIf
+ If speakerActor.GetParentCell() != listener.GetParentCell() || listener.GetDistance(speakerActor) > 320.0 || speakerActor.IsInScene() || listener.IsInScene() || Utility.IsInMenuMode() || speakerActor.GetVoiceType() != PritchardOriginalVoice
+  Return false
+ EndIf
+ Actor currentSpeaker = Alias_Pritchard.GetActorReference()
+ Actor currentPlayer = Game.GetPlayer()
+ Return speakerActor == BlackLedgerOriginalSheriff && speakerActor == currentSpeaker && listener == currentPlayer && NativeDispatchOwned195(generation,speakerActor,listener)
+EndFunction
+
+int Function ShowPritchardDispatch195(Message lineMessage, Actor speakerActor)
+ Debug.Trace("TLM_NATIVEVOICE195 REQUEST topic=" + NativePritchardDispatchTopic195 + " caption=" + lineMessage + " speaker=" + speakerActor + "; optionalNone uses unchanged old FX fallback")
+ ; Property ABSENT is the exact old recorded-FX/text path. A Say attempt never replays FX.
+ If !NativePritchardDispatchTopic195
+  Return ShowOpeningRecording(lineMessage,speakerActor,RecordedDispatchCase,11.12)
+ EndIf
+ If !lineMessage
+  Return -1
+ EndIf
+ Actor listener = Game.GetPlayer()
+ int generation = openingVoiceEpoch
+ If openingVoicePending || openingVoiceInstance >= 0 || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  Return -1
+ EndIf
+ openingVoicePending = true
+ openingVoicePlayer = listener
+ openingVoiceSpeaker = speakerActor
+ openingVoiceWho = WHO_PRITCHARD
+ openingVoiceInquiryEpoch = -1
+ bool registered = RegisterForRemoteEvent(listener,"OnPlayerLoadGame")
+ If generation != openingVoiceEpoch
+  If registered && !OpeningLoadOwned(listener) && !InquiryLoadOwned(listener)
+   UnregisterForRemoteEvent(listener,"OnPlayerLoadGame")
+  EndIf
+  Return -1
+ EndIf
+ If !registered || !NativeDispatchContext195(generation,speakerActor,listener) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ Debug.Trace("TLM_NATIVEVOICE195 SAY_ATTEMPT topic=" + NativePritchardDispatchTopic195 + " speaker=" + speakerActor + "; original115 dispatch11.12; no FX replay/native playback unproved")
+ ; Trace/registration facts precede final native context and pure ownership tail.
+ If !NativeDispatchContext195(generation,speakerActor,listener) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ If !NativeDispatchOwned195(generation,speakerActor,listener)
+  Return -1
+ EndIf
+ speakerActor.Say(NativePritchardDispatchTopic195,None,false,listener)
+ bool started = false
+ bool nativeTalking195 = false
+ int startPolls = 0
+ While startPolls < 30 && NativeDispatchOwned195(generation,speakerActor,listener)
+  If !NativeDispatchContext195(generation,speakerActor,listener)
+   FinishOpeningVoiceRequest(generation)
+   Return -1
+  EndIf
+  nativeTalking195 = speakerActor.IsTalking()
+  If !NativeDispatchOwned195(generation,speakerActor,listener)
+   Return -1
+  EndIf
+  If nativeTalking195
+   started = true
+   startPolls = 30
+  Else
+   startPolls += 1
+   Utility.WaitMenuMode(0.1)
+  EndIf
+ EndWhile
+ If !started || !NativeDispatchOwned195(generation,speakerActor,listener)
+  Debug.Trace("TLM_NATIVEVOICE195 NO_OBSERVED_START; no modal choice/FX replay/automatic story")
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ Debug.Trace("TLM_NATIVEVOICE195 TALKING_OBSERVED; not audio/lip proof")
+ bool ended = false
+ int speechPolls = 0
+ While speechPolls < 140 && NativeDispatchOwned195(generation,speakerActor,listener)
+  If !NativeDispatchContext195(generation,speakerActor,listener)
+   FinishOpeningVoiceRequest(generation)
+   Return -1
+  EndIf
+  nativeTalking195 = speakerActor.IsTalking()
+  If !NativeDispatchOwned195(generation,speakerActor,listener)
+   Return -1
+  EndIf
+  If !nativeTalking195
+   ended = true
+   speechPolls = 140
+  Else
+   speechPolls += 1
+   Utility.WaitMenuMode(0.1)
+  EndIf
+ EndWhile
+ If !ended || !NativeDispatchContext195(generation,speakerActor,listener) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  Debug.Trace("TLM_NATIVEVOICE195 CANCEL_OR_DEADLINE; no modal choice/FX replay/automatic story")
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ Debug.Trace("TLM_NATIVEVOICE195 TALK_ENDED_CHOICES_NEXT; unchanged original buttons/caption")
+ If !NativeDispatchContext195(generation,speakerActor,listener) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ If !NativeDispatchOwned195(generation,speakerActor,listener)
+  Return -1
+ EndIf
+ int answer = lineMessage.Show()
+ ; Retain the existing menu-return eligibility policy and load owner through Show.
+ If !NativeDispatchOwned195(generation,speakerActor,listener) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ FinishOpeningVoiceRequest(generation)
+ If generation != openingVoiceEpoch || !OpeningVoiceContext(speakerActor,listener,generation,WHO_PRITCHARD)
+  Return -1
+ EndIf
+ Return answer
+EndFunction
+
+; 263 ONE optional sound-only concession; existing opening voice load owner.
+bool Function DunmoreYieldOwned263(int generation,int capturedEpoch,Actor speakerActor,Actor listener)
+ Return generation == openingVoiceEpoch && openingVoicePending && openingVoicePlayer == listener && openingVoiceSpeaker == speakerActor && openingVoiceWho == WHO_DUNMORE && openingVoiceInquiryEpoch == -1 && helpEpoch == capturedEpoch && helpPlayer == listener
+EndFunction
+
+bool Function DunmoreYieldContext263(int generation,int capturedEpoch,Actor speakerActor,Actor listener)
+ If !DunmoreYieldOwned263(generation,capturedEpoch,speakerActor,listener) || !HelpContext(capturedEpoch) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+  Return false
+ EndIf
+ ; Last cross-script generation observation, then no yielding natives in owner tail.
+ int roadEpoch = HelpRoad().SheriffHelpEpoch
+ Return roadEpoch == capturedEpoch && DunmoreYieldOwned263(generation,capturedEpoch,speakerActor,listener)
+EndFunction
+
+; One bounded readiness wait BEFORE a concession sound is claimed or played.
+bool Function DunmoreYieldPreclaimStable(Actor speakerActor,Actor listener,int generation,int capturedEpoch)
+ If !speakerActor || !listener || !Alias_Dunmore || !OpeningOriginalDunmore || openingVoicePending || openingVoiceInstance >= 0 || inquiryBusy || inquiryRegisterEpoch >= 0 || generation != openingVoiceEpoch || helpEpoch != capturedEpoch || helpPlayer != listener
+  Return false
+ EndIf
+ If !HelpContext(capturedEpoch) || listener.GetParentCell() != speakerActor.GetParentCell() || listener.GetDistance(speakerActor) > 320.0
+  Return false
+ EndIf
+ Actor currentPlayer = Game.GetPlayer()
+ Actor currentSpeaker = Alias_Dunmore.GetActorReference()
+ int roadEpoch = HelpRoad().SheriffHelpEpoch
+ Return currentPlayer == listener && currentSpeaker == speakerActor && speakerActor == OpeningOriginalDunmore && helpActors[1] == speakerActor && roadEpoch == capturedEpoch && helpEpoch == capturedEpoch && helpPlayer == listener && generation == openingVoiceEpoch && !openingVoicePending && openingVoiceInstance < 0 && !inquiryBusy && inquiryRegisterEpoch < 0
+EndFunction
+
+bool Function SettleDunmoreYieldPreclaim(Actor speakerActor,Actor listener,int generation,int capturedEpoch)
+ If !DunmoreYieldPreclaimStable(speakerActor,listener,generation,capturedEpoch)
+  TraceDunmoreReturnState("YIELD_UNSAFE_INITIAL",speakerActor,listener,generation,0,-1,0)
+  Return false
+ EndIf
+ bool ready = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+ int polls = 0
+ If !ready
+  TraceDunmoreReturnState("YIELD_BUSY_INITIAL",speakerActor,listener,generation,0,-1,polls)
+ EndIf
+ While !ready && polls < 20
+  If !DunmoreYieldPreclaimStable(speakerActor,listener,generation,capturedEpoch)
+   TraceDunmoreReturnState("YIELD_UNSAFE_BEFORE_WAIT",speakerActor,listener,generation,0,-1,polls)
+   Return false
+  EndIf
+  Utility.WaitMenuMode(0.1)
+  polls += 1
+  If !DunmoreYieldPreclaimStable(speakerActor,listener,generation,capturedEpoch)
+   TraceDunmoreReturnState("YIELD_UNSAFE_AFTER_WAIT",speakerActor,listener,generation,0,-1,polls)
+   Return false
+  EndIf
+  ready = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+ EndWhile
+ If !ready
+  TraceDunmoreReturnState("YIELD_BUSY_FINAL",speakerActor,listener,generation,0,-1,polls)
+  Return false
+ EndIf
+ Debug.Trace("TLM_DUNMORE_YIELD PRECLAIM_SETTLED polls=" + polls + " epoch=" + generation + " helpEpoch=" + capturedEpoch)
+ Return DunmoreYieldPreclaimStable(speakerActor,listener,generation,capturedEpoch)
+EndFunction
+
+bool Function PlayDunmoreYield263(int capturedEpoch)
+ ; Keep the peaceful departure readable while casting is unapproved.
+ If !RecordedDunmoreYield
+  If !HelpContext(capturedEpoch)
+   Return false
+  EndIf
+  Debug.Notification("Reese Dunmore: \"Not for one wagon. We're gone.\"")
+  Return HelpContext(capturedEpoch)
+ EndIf
+ Actor listener = Game.GetPlayer()
+ Actor speakerActor = helpActors[1]
+ int generation = openingVoiceEpoch
+ If !SettleDunmoreYieldPreclaim(speakerActor,listener,generation,capturedEpoch)
+  Return false
+ EndIf
+ If openingVoicePending || openingVoiceInstance >= 0 || inquiryBusy || !HelpContext(capturedEpoch) || !OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE)
+  Return false
+ EndIf
+ ; Context natives can yield: do not overwrite an intervening voice/inquiry claim.
+ int preclaimRoadEpoch = HelpRoad().SheriffHelpEpoch
+ If generation != openingVoiceEpoch || preclaimRoadEpoch != capturedEpoch || helpEpoch != capturedEpoch || helpPlayer != listener || openingVoicePending || openingVoiceInstance >= 0 || inquiryBusy || inquiryRegisterEpoch >= 0
+  Return false
+ EndIf
+ openingVoicePending = true
+ openingVoicePlayer = listener
+ openingVoiceSpeaker = speakerActor
+ openingVoiceWho = WHO_DUNMORE
+ openingVoiceInquiryEpoch = -1
+ bool registered = RegisterForRemoteEvent(listener,"OnPlayerLoadGame")
+ If generation != openingVoiceEpoch
+  ; A late registration must not unregister a newer same-player voice/inquiry.
+  If registered && !OpeningLoadOwned(listener) && !InquiryLoadOwned(listener)
+   UnregisterForRemoteEvent(listener,"OnPlayerLoadGame")
+  EndIf
+  Return false
+ EndIf
+ If !registered || !DunmoreYieldContext263(generation,capturedEpoch,speakerActor,listener)
+  FinishOpeningVoiceRequest(generation)
+  Return false
+ EndIf
+ If !DunmoreYieldOwned263(generation,capturedEpoch,speakerActor,listener)
+  Return false
+ EndIf
+ int instance = RecordedDunmoreYield.Play(speakerActor)
+ Debug.Trace("TLM_DUNMORE_YIELD PLAY returned=" + instance + " expectedHelpEpoch=" + capturedEpoch + " voiceEpoch=" + generation)
+ If !DunmoreYieldContext263(generation,capturedEpoch,speakerActor,listener)
+  ; Only this Play's returned handle is known, never a newer owner's instance.
+  If instance >= 0
+   Sound.StopInstance(instance)
+  EndIf
+  FinishOpeningVoiceRequest(generation)
+  Return false
+ EndIf
+ If instance < 0
+  FinishOpeningVoiceRequest(generation)
+  Return false
+ EndIf
+ If !DunmoreYieldOwned263(generation,capturedEpoch,speakerActor,listener)
+  Sound.StopInstance(instance)
+  FinishOpeningVoiceRequest(generation)
+  Return false
+ EndIf
+ openingVoiceInstance = instance
+ float started = Utility.GetCurrentRealTime()
+ If !DunmoreYieldContext263(generation,capturedEpoch,speakerActor,listener) || openingVoiceInstance != instance
+  StopOpeningRecording(instance,generation)
+  FinishOpeningVoiceRequest(generation)
+  Return false
+ EndIf
+ Debug.Notification("Reese Dunmore: \"Not for one wagon. We're gone.\"")
+ ; Nonloop WAV2.56s + existing quarter-second ownership cushion.
+ ; No timer9009 started/modified and no modal page, choice, or story grant.
+ float now = Utility.GetCurrentRealTime()
+ int polls = 0
+ While now - started < 2.81 && polls < 30
+  If !DunmoreYieldContext263(generation,capturedEpoch,speakerActor,listener) || openingVoiceInstance != instance
+   StopOpeningRecording(instance,generation)
+   FinishOpeningVoiceRequest(generation)
+   Return false
+  EndIf
+  Utility.WaitMenuMode(0.1)
+  polls += 1
+  now = Utility.GetCurrentRealTime()
+ EndWhile
+ bool elapsed = now - started >= 2.81
+ bool current = DunmoreYieldContext263(generation,capturedEpoch,speakerActor,listener) && openingVoiceInstance == instance
+ StopOpeningRecording(instance,generation)
+ FinishOpeningVoiceRequest(generation)
+ ; Cleanup unregister can yield; re-observe original help generation/context.
+ bool finalContext = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE) && HelpContext(capturedEpoch)
+ int finalRoadEpoch = HelpRoad().SheriffHelpEpoch
+ Return elapsed && current && finalContext && finalRoadEpoch == capturedEpoch && generation == openingVoiceEpoch && helpEpoch == capturedEpoch && helpPlayer == listener && !openingVoicePending && openingVoiceInstance < 0 && !inquiryBusy && inquiryRegisterEpoch < 0
 EndFunction
