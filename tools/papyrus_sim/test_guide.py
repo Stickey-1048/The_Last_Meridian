@@ -103,14 +103,16 @@ class DemoGuide(unittest.TestCase):
         source = (SCRIPTS / 'Act1Guide.psc').read_text()
         self.assertEqual(set(re.findall(r'\.(\w+)\(', source)), {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox'})
         a1 = next(q for q in self.data['Quests'] if q['EditorId'] == 'TLM_A1')
-        guides = a1['Aliases'][-3:]
+        guides = a1['Aliases'][33:36]
         old_prefix = ['Marshal', 'Dispatch', 'Revolver', 'Journal', 'Ledger', 'BrakeShoes', 'DrawBar',
                       'AmbushSight', 'AmbushCenter', 'Wagon', 'Nell', 'Abel', 'Dunmore', 'Cutter1', 'Cutter2', 'Cutter3',
                       'TownGate', 'Talbot', 'Pritchard', 'Pike', 'Vane', 'Keene', 'Haskell', 'NoticeBoard', 'Stove', 'CaravanYard',
                       'DecorWreckOuter', 'DecorWreckRear', 'DecorRoadLeft', 'DecorRoadRight', 'DecorMercyLeft', 'DecorMercyRight', 'DecorMercyCounter']
-        # The baseline has 33 A1 aliases (plus eight separate trial references);
-        # preserve the entire existing A1 prefix in its exact order.
-        self.assertEqual([a['Name'] for a in a1['Aliases'][:-3]], old_prefix)
+        # Preserve the original33 prefix, followed by the exact Guide3+Help6 suffix.
+        self.assertEqual([a['Name'] for a in a1['Aliases'][:33]], old_prefix)
+        self.assertEqual([a['Name'] for a in a1['Aliases'][33:]],
+                         ['GuideWreck', 'GuideRoad', 'GuideMercy', 'HelpApproach',
+                          'HelpWithdrawA', 'HelpWithdrawB', 'HelpWithdrawC', 'HelpWithdrawD', 'HelpHome'])
         self.assertEqual([a['Name'] for a in guides], ['GuideWreck', 'GuideRoad', 'GuideMercy'])
         for alias in guides:
             self.assertEqual(alias['Scripts'][0]['Name'], 'TLM:Act1Guide')
