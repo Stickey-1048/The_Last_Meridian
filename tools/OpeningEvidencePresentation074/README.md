@@ -1,6 +1,6 @@
 # Reproduce the reviewed074 evidence presentation
 
-This preserves the actual developmental pose work as portable source. It reproduces exactly the privately reviewed025â†’069 addon delta installed in074. It does not install anything, build a complete mod, change quest logic or claim a finished opening.
+This preserves the actual developmental pose work as portable source. It reproduces exactly the privately reviewed025→069 addon delta installed in074. It does not install anything, build a complete mod, change quest logic or claim a finished opening.
 
 The three existing owned references are identified by master-normalized FormKey in `poses.json`, not runtime load-order prefixes:
 
