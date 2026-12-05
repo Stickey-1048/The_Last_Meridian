@@ -221,6 +221,9 @@ class Alias:
         self.quest = quest
         self.id = info["Id"]
         self.name = info["Name"]
+        # "reference" or "location", as the builder's reader describes it. One written without a
+        # kind is a reference alias, as every alias was before the stand-in kept the kind.
+        self.kind = info.get("Kind", "reference")
         self.flags = set(info["Flags"])
         self.fill = info.get("Fill")
         self.ref: Optional[ObjectReference] = None
@@ -1190,6 +1193,10 @@ class Session:
             obj = unwrap(value)
             if obj is None:
                 return None
+            if low == "referencealias" and isinstance(obj, Alias) and obj.kind != "reference":
+                # [documented] a cast to a type the object is not gives None. A location alias is an
+                # Alias and not a ReferenceAlias. (The stand-in has no LocationAlias to cast to.)
+                return None
             return obj if isinstance(obj, NATIVE_TYPES[low]) else None
         raise SimError("%s line %d: cast to %s, a type the stand-in does not know" % (frame["inst"].script.name, line, type_name))
 
@@ -1431,6 +1438,17 @@ class Session:
 
     def n_quest_getstagedone(self, quest, context, stage):
         return stage in quest.done
+
+    def n_quest_getalias(self, quest, context, alias_id):
+        # [SDK] Quest.psc:101 Alias Function GetAlias(int aiAliasID) native (tools/papyrus_natives.json).
+        # The alias of THIS quest with that id: the very alias a script's property filled with it
+        # holds, not a copy, and of whatever kind it is (the script casts it). The id is the
+        # alias's id in the record, not its place in the list. [assumed] None, and nothing in the
+        # log, for an id the quest has no alias with; [assumed] the same answer whether or not the
+        # quest is running. Neither has been seen in the game.
+        if isinstance(alias_id, bool) or not isinstance(alias_id, int):
+            raise SimError("GetAlias(%r) on %s: the id is not an int" % (alias_id, quest.editor_id))
+        return quest.aliases.get(alias_id)
 
     def n_quest_isrunning(self, quest, context):
         return quest.running
@@ -2028,6 +2046,16 @@ class Session:
     # [documented] exact SDK signatures; synthetic observations, no native proof.
     def n_objectreference_blockactivation(self, ref, context, blocked=True, hide_text=False):
         ref.activation_blocked = bool(blocked)
+
+    def n_objectreference_isactivationblocked(self, ref, context):
+        # [SDK] ObjectReference.psc:574 bool Function IsActivationBlocked() native
+        # (tools/papyrus_natives.json). [assumed] it answers what the last BlockActivation on this
+        # reference asked for, and false for a reference nothing has blocked; it changes nothing.
+        # The stand-in keeps one flag a reference: whether the activate text is hidden is not
+        # kept and not part of the answer. Not seen in the game: whether the game answers true at
+        # once after BlockActivation(true), what it answers for a reference blocked in the editor
+        # or by another plugin, and for one that is disabled or not loaded.
+        return ref.activation_blocked
 
     def n_objectreference_lock(self, ref, context, locked=True, as_owner=False):
         ref.locked = bool(locked)
