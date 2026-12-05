@@ -27,3 +27,7 @@ The prior audit's nine missing bindings concern the builders/data currently pres
 Use typed properties, normalized FormKeys and distinct attachment identities when constructing a current-source fixture. Preserve explicit failures for unresolved stock inheritance, missing actor metadata or unmodelled functions. A future Say model may record a request; it must not claim audio was heard or fabricate IsTalking transitions. Keep historical fixtures and approved recordings unchanged. Renew stale test anchors against the actual current source, without weakening outcome assertions or silently answering menus.
 
 This data does not reconstruct all owned builder transformations or assert a complete current-world fixture. Cloud checks remain red. Walking, ordinary pickup and voice fidelity remain native gates; no new game test was performed for this metadata handoff.
+
+## Transport hash correction052
+
+Git stores the data as LF text, while the first provenance file pinned the reviewed Windows CRLF exports. Schema2 now makes `files` and `subset.publishedSubsetSHA256` match the actual canonical LF Git blobs. `rawExportFiles` retains the original raw export hashes, and `fileRepresentations` enumerates the two exact approved representations. No data value or underlying data blob changes. Mixed line endings, added whitespace or content changes are not approved conversions. This repairs transport provenance; no plugin, recording, gameplay or historical test hash was repinned.
