@@ -1,0 +1,466 @@
+{
+  "ownedInputPins": {
+    "TheLastMeridian.esp": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+    "TLMWorldSlice.esp": "8C390153C4A3E9E65511B3A46EA9DB490B0A8D162FD82880704AB5F892FF58EE",
+    "TLMCommonwealthOpening141.esp": "D0BD8B867BC675FF4C75AF96879E2E5EEF418CE0A69740C0DFDB87C2A41588DB"
+  },
+  "members": [
+    {
+      "id": "00056E91",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "714EC418B8ED9683226302414EF8B7889C1B7F5459245F318780B5610A49B26F",
+      "base": "00048BB4",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHangingLarge01",
+      "baseModel": "Landscape\\Plants\\VineHangingLarge01.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal, remains enabled; ordinary fallback after group release",
+      "currentMesh": 942779081
+    },
+    {
+      "id": "001C93E5",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "B15D83B97D73693D55425C5621B0633C19DCD01B09C674067CEA7E5D3939273C",
+      "base": "00183EAF",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "PickUpTruck02A_Static",
+      "baseModel": "Vehicles\\Automotive\\PickUpTruck01_Postwar_Static.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal, remains enabled; ordinary fallback after group release",
+      "currentMesh": 942779081
+    },
+    {
+      "id": "001C93E6",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "7714BDA49986D48D229412D01243AFF78ABB47177C305133E0E0A0AF5F33BFD0",
+      "base": "000457C2",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging01",
+      "baseModel": "Landscape\\Plants\\VineHanging01.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": 942779081
+    },
+    {
+      "id": "001C93E8",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "D8BD77298815E82074803E281589CED1D29AB5076DF6D4E0C171C11B5D1310BF",
+      "base": "000457C4",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging03",
+      "baseModel": "Landscape\\Plants\\VineHanging03.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": 2117024637
+    },
+    {
+      "id": "001C93E9",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "7A7AE7FC27FE260F60D3E2702217DA05ACD0EBD20C9C2FC6544A55DD889FF254",
+      "base": "0004D322",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging08",
+      "baseModel": "Landscape\\Plants\\VineHanging08.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal, remains enabled; ordinary fallback after group release",
+      "currentMesh": 2117024637
+    },
+    {
+      "id": "001C93EA",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "4C28ABEC602FAF8015736C23FD4CD22AF9893A4775CBAB86C8F646CA5EFC6B3A",
+      "base": "0004D322",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging08",
+      "baseModel": "Landscape\\Plants\\VineHanging08.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal, remains enabled; ordinary fallback after group release",
+      "currentMesh": 2117024637
+    },
+    {
+      "id": "001C93EE",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "E65545E7DBAB11C6B3FB62946B74AA66B58F646C402D5AFDE222340D1C50E612",
+      "base": "0004D320",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging07",
+      "baseModel": "Landscape\\Plants\\VineHanging07.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal, remains enabled; ordinary fallback after group release",
+      "currentMesh": 2117024637
+    },
+    {
+      "id": "001C93F5",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "5FFBCAC951A95707FD9743853420C05EA1694E0B40551738986E1639E3168137",
+      "base": "00048BB1",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging04",
+      "baseModel": "Landscape\\Plants\\VineHanging04.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": 942779081
+    },
+    {
+      "id": "001C93F6",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "8BC99A5D8CEE341F1D162C441808DE76E86667911FB66A441162822951E8DF21",
+      "base": "00048BB1",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging04",
+      "baseModel": "Landscape\\Plants\\VineHanging04.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": 942779081
+    },
+    {
+      "id": "001C93F8",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "CFB065DAE6126C3F4B8508C57F014A883D36C90092507E434AF3DABA3080267C",
+      "base": "00048BB1",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging04",
+      "baseModel": "Landscape\\Plants\\VineHanging04.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": null
+    },
+    {
+      "id": "001C93FC",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "9AC68A693D66B47C2B2145229D1186BB17B2B86D5B1AB2B465756FC002809950",
+      "base": "00020E3E",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineGround03NF",
+      "baseModel": "Landscape\\Plants\\VineGround03.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": null
+    },
+    {
+      "id": "001C93FE",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "AA95972B4D757C59CC3B3ACAD6EDA88999F43480116515A1BB9F47731F07A7C7",
+      "base": "0004C901",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineGround01",
+      "baseModel": "Landscape\\Plants\\VineGround01.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "Record literal; remains enabled and combined in original883756055",
+      "currentMesh": 883756055
+    }
+  ],
+  "nativeMasterBytesNotExported": true
+}
