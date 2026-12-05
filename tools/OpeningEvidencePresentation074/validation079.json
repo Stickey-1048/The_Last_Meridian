@@ -1,0 +1,25 @@
+{
+  "scope": "Finite private-fixture checks; no installation, game launch or public binary export",
+  "base069SHA256": "620DFC1DFBA321AEE99FA6C60FAD5188B39B677027B2F7D2A0AD3F78C3EB3A63",
+  "target079SHA256": "E3EF2CC595A0D84357B59436A48CFF9769E1B98B7C9C2CAFB485BB751FC3FD84",
+  "bytes": 675893,
+  "reproduced079ByteForByte": true,
+  "fullInverseRestores069ByteForByte": true,
+  "allOtherBytesLiteral": true,
+  "original074ReproductionUnchanged": true,
+  "sourceFixturesUnchanged": true,
+  "cliExitCodes": {
+    "reproduce": 0,
+    "wrongSameSizeInput": 2,
+    "existingOutput": 2
+  },
+  "wrongInputCreatedNoOutput": true,
+  "existingOutputBytesUnchanged": true,
+  "sourceFilesSHA256": {
+    "apply_scene079.py": "071CF5369DCE3A3CFC6B1AF87C18FE141647A808BBEB047B329CE7052945CB9D",
+    "scene079.json": "EF6099E3A9E5CEC8BDFB95D5BBC102F4D973A18C249F6208CAC07FCBD85A962A",
+    "apply_pose.py": "EDE04DFCE156E98A758FAF3F1BABA5FB5A0F131BDF3B9543B5B8154C6090E555",
+    "poses.json": "17FFC2FAF45605AC0BE9C88016301FEA72F5466D170C2D50D4A6F38FF8492377"
+  },
+  "nativeAcceptance": "Not established by these source checks"
+}
