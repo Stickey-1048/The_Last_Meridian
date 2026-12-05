@@ -68,7 +68,8 @@ class EntrySupplement105(unittest.TestCase):
             session.send_event(alias.scripts[0],"OnPlayerLoadGame",[])
         for read in [lambda: session.n_alias_getreference(alias,None),
                      lambda: session.n_alias_getactorreference(alias,None),
-                     lambda: session.cast(alias,"Actor",{"inst":alias.scripts[0]},1)]:
+                     lambda: session.cast(alias,"Actor",{"inst":alias.scripts[0]},1),
+                     lambda: session.cast(alias.scripts[0],"Actor",{"inst":alias.scripts[0]},1)]:
             with self.assertRaises(of.sim.SimError):
                 read()
         self.assertEqual((quest.running,quest.done,quest.displayed,session.messages_shown),(False,[],{},[]))

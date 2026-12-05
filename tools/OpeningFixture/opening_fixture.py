@@ -517,9 +517,10 @@ class Fixture:
         cast, business = s.cast, s._has_business
 
         def guarded_cast(value, type_name, frame, line):
-            if isinstance(sim.unwrap(value), Unresolved):
+            actual = sim.unwrap(value)
+            if isinstance(actual, Unresolved):
                 raise sim.SimError("%s line %d: cast of %r to %s; what it is cannot be said" % (frame["inst"].script.name, line, value, type_name))
-            if isinstance(value, UnresolvedAlias) and value.quest is s.quests.get("TLM_WS_Entry"):
+            if isinstance(actual, UnresolvedAlias) and actual.quest is s.quests.get("TLM_WS_Entry"):
                 raise sim.SimError("105 entry alias cast refused: its stock-player selector is unresolved, not a player/reference value")
             return cast(value, type_name, frame, line)
 
