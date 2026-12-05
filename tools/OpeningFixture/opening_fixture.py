@@ -46,6 +46,7 @@ sys.path.insert(0, str(ROOT / "tools" / "BindingGraph"))
 sys.path.insert(0, str(ROOT / "tools" / "papyrus_sim"))
 import binding_graph as bg                                      # noqa: E402
 import sim                                                      # noqa: E402
+import entry_supplement105 as entry105                            # noqa: E402
 
 RUNTIME = ROOT / "docs" / "development" / "private-opening-059"
 NATIVES = ROOT / "tools" / "papyrus_natives.json"
@@ -164,8 +165,15 @@ def _key(link, where):
 class Fixture:
     """The two packets joined. Raises FixtureError where they do not agree."""
 
-    def __init__(self, graph: bg.Graph, runtime: dict):
+    def __init__(self, graph: bg.Graph, runtime: dict, entry_supplement=None):
         self.graph = graph
+        expected = dict(EXPECTED)
+        if entry_supplement is not None:
+            try:
+                runtime = entry105.merge(runtime, graph, entry_supplement)
+            except (ValueError, KeyError, TypeError) as bad:
+                raise FixtureError("105 entry supplement refused: %s" % bad) from bad
+            expected.update(quests=6, aliases=111)
         r = self.runtime = bg._need(runtime, dict, "runtime.json")
         index = graph.index
 
@@ -216,8 +224,8 @@ class Fixture:
                 raise FixtureError("%s: %s is given two record kinds" % (where, key))
         counts = {"aliases": len(self.aliases), "quests": len(self.quests), "messages": len(self.messages), "globals": len(self.globals),
                   "placedActors": len(self.placed_actors), "npcBases": len(self.npc_bases), "stockKinds": len(r["stockLinkRecordKinds"])}
-        if counts != EXPECTED:
-            raise FixtureError("the packet holds %r; the reviewed packet holds %r" % (counts, EXPECTED))
+        if counts != expected:
+            raise FixtureError("the packet holds %r; the reviewed packet holds %r" % (counts, expected))
         if bg._field(r, "loadOrder", list, "runtime.json") != graph.load_order or r.get("plugins") != graph.bindings.get("plugins"):
             raise FixtureError("the runtime packet and the bindings are not of the same three plugins")
         for key, row in self.placed_actors.items():
@@ -511,6 +519,8 @@ class Fixture:
         def guarded_cast(value, type_name, frame, line):
             if isinstance(sim.unwrap(value), Unresolved):
                 raise sim.SimError("%s line %d: cast of %r to %s; what it is cannot be said" % (frame["inst"].script.name, line, value, type_name))
+            if isinstance(value, UnresolvedAlias) and value.quest is s.quests.get("TLM_WS_Entry"):
+                raise sim.SimError("105 entry alias cast refused: its stock-player selector is unresolved, not a player/reference value")
             return cast(value, type_name, frame, line)
 
         def guarded_business(actor):
@@ -521,8 +531,8 @@ class Fixture:
         return s
 
 
-def load() -> Fixture:
-    return Fixture(bg.load(), load_runtime())
+def load(entry_supplement=False) -> Fixture:
+    return Fixture(bg.load(), load_runtime(), entry105.load() if entry_supplement else None)
 
 
 def attempt_prologue(fixture: Fixture) -> dict:
@@ -548,8 +558,12 @@ def attempt_prologue(fixture: Fixture) -> dict:
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--with-entry105", action="store_true", help="Admit only pinned historical070 entry91C subset; execution stays blocked")
+    args = parser.parse_args()
     try:
-        f = load()
+        f = load(entry_supplement=args.with_entry105)
     except bg.GraphError as refused:
         sys.exit("REFUSED: %s" % refused)
     d, v, unsupported, deferred = f.describe()

@@ -38,3 +38,6 @@ docs/development/private-opening-050/sdk-interfaces.json text eol=lf
 
 # Reviewed runtime metadata has canonical byte-level pins.
 docs/development/private-opening-059/*.json text eol=lf
+
+#105 supplemental metadata has an independent canonical byte-level pin.
+tools/OpeningFixture/entry91c105.json text eol=lf

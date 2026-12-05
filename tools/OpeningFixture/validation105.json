@@ -1,0 +1,41 @@
+{
+  "scope": "Explicit one-record historical070 supplement; modeled reads only; no native/game/route acceptance",
+  "baseCommit": "d80b48524361527ff7666169fd4ce54036e5e3b4",
+  "canonicalSupplementSHA256": "62C3427C113B854347B2B803BFF0F0592123BBE29BD4661FB91521DDD6C8DAFE",
+  "canonicalSupplementBytes": 6876,
+  "source070SHA256": "7B2D04864C86097B5EC28D6D9B4DA546B97ABF7AFE2AAB464B28B96BE95556F4",
+  "exactQuestAndAliasSubsetVerified": true,
+  "rawRecordMatches050": "17388383A93959A07774529AE432F246788567D071120230FBB55EFBF2447D19",
+  "questCount": 6,
+  "aliasCount": 111,
+  "oldPacketPinsUnchanged": true,
+  "defaultNoSupplementAttempt": {
+    "started by stored flags": [],
+    "call": "TLM_OpeningPrologue.QueuePrologue()",
+    "stopped at": "TLM:OpeningPrologue line 104: Unresolved<owned Quest TLM_WS_Entry 00091C:TLMWorldSlice.esp>.IsRunning is not modelled by the stand-in",
+    "running after": [],
+    "boxes answered": [],
+    "messages shown": [],
+    "trace": []
+  },
+  "supplementedAttempt": {
+    "started by stored flags": [],
+    "call": "TLM_OpeningPrologue.QueuePrologue()",
+    "stopped at": "n_quest_start on TLM_OpeningPrologue is refused, and nothing of the quest is changed: TLM:OpeningPrologueInteract on alias 0 is not there to hear its events: the alias is not defined in the packet; TLM:OpeningPrologueInteract on alias 1 is not there to hear its events: the alias is not defined in the packet; TLM:OpeningPrologueInteract on alias 2 is not there to hear its events: the alias is not defined in the packet. Not run without them",
+    "running after": [],
+    "boxes answered": [],
+    "messages shown": [],
+    "trace": []
+  },
+  "focusedTests": {
+    "command": "python -m unittest discover -s tools/OpeningFixture -p test*.py",
+    "tests": 34,
+    "exitCode": 0
+  },
+  "noForcedAnswersStagesOrNativeReturns": true,
+  "sourceFilesSHA256": {
+    "entry_supplement105.py": "D0770449489497521F8CB03BA6DBE3BC56DEA3CBA9C1200E5688EED8356A902B",
+    "opening_fixture.py": "7AA9813213D59EF69715AE898AACD59F9DC470F0082E79666BC29070D1C066CC",
+    "test_entry105.py": "96F404E4054B57C991BDEA0B7A8F66C6C5FB697B74198302713DF630DFCE4158"
+  }
+}

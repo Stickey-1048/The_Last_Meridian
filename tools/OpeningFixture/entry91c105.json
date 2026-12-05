@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "source070SHA256": "7B2D04864C86097B5EC28D6D9B4DA546B97ABF7AFE2AAB464B28B96BE95556F4",
+  "historicalPlugins": [
+    {
+      "file": "TheLastMeridian.esp",
+      "sha256": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+      "bytes": 520117,
+      "masters": [
+        "Fallout4.esm"
+      ],
+      "recordCount": 1926,
+      "readOnly": true
+    },
+    {
+      "file": "TLMWorldSlice.esp",
+      "sha256": "8C390153C4A3E9E65511B3A46EA9DB490B0A8D162FD82880704AB5F892FF58EE",
+      "bytes": 483059,
+      "masters": [
+        "Fallout4.esm",
+        "TheLastMeridian.esp"
+      ],
+      "recordCount": 931,
+      "readOnly": true
+    },
+    {
+      "file": "TLMCommonwealthOpening141.esp",
+      "sha256": "6C116B379E09E1DEAA2947D882770D3A7605F601277D749761E9313914D51912",
+      "bytes": 675893,
+      "masters": [
+        "Fallout4.esm",
+        "TheLastMeridian.esp",
+        "TLMWorldSlice.esp"
+      ],
+      "recordCount": 103,
+      "readOnly": true
+    }
+  ],
+  "questContent": {
+    "winningPlugin": "TLMCommonwealthOpening141.esp",
+    "storedFlagsRaw": 1280,
+    "record": {
+      "formKey": "00091C:TLMWorldSlice.esp",
+      "editorId": "TLM_WS_Entry",
+      "type": "QuestBinaryOverlay",
+      "UnusedConditions": [],
+      "Name": "Exterior story entry - explicit development only",
+      "Data": {
+        "type": "QuestDataBinaryOverlay",
+        "Flags": "RunOnce, WarnOnAliasFillFailure",
+        "Priority": 30,
+        "Unused": 0,
+        "DelayTime": 0,
+        "Type": "None"
+      },
+      "Stages": [],
+      "Objectives": [],
+      "MajorRecordFlagsRaw": 0,
+      "EditorID": "TLM_WS_Entry"
+    },
+    "vmadFragmentAndAliasMetadata": {
+      "Fragments": [],
+      "Aliases": [
+        {
+          "type": "QuestFragmentAlias",
+          "Property": {
+            "type": "ScriptObjectProperty",
+            "Object": {
+              "formKey": "00091C:TLMWorldSlice.esp",
+              "ownedEditorId": "TLM_WS_Entry",
+              "stockIdentifierOnly": false
+            },
+            "Alias": 0,
+            "Unused": 0,
+            "Name": "",
+            "Flags": "Edited"
+          },
+          "Version": 6,
+          "ObjectFormat": 2,
+          "Scripts": [
+            {
+              "type": "ScriptEntry",
+              "Name": "TLM:WorldEntryPlayer",
+              "Flags": "Local",
+              "Properties": []
+            }
+          ]
+        }
+      ],
+      "Versioning": "0",
+      "ExtraBindDataVersion": 3,
+      "Script": {
+        "type": "ScriptEntry",
+        "Name": "",
+        "Flags": "Local",
+        "Properties": []
+      },
+      "Version": 6,
+      "ObjectFormat": 2
+    },
+    "runtimeQuestState": "UNKNOWN",
+    "provenance": {
+      "winningPlugin": "TLMCommonwealthOpening141.esp",
+      "rawRecordSHA256": "17388383A93959A07774529AE432F246788567D071120230FBB55EFBF2447D19",
+      "decompressedPayloadSHA256": "B00BA0A5E0AE9C977026F55F048E2E22B29CCC61D96CAEF282CD47563D721843",
+      "recordType": "QUST",
+      "editorId": "TLM_WS_Entry",
+      "rawFormIdHex": "0200091C",
+      "flagsHex": "00000000",
+      "parentGroups": [
+        {
+          "kind": 0,
+          "rawLabelHex": "54535551"
+        }
+      ],
+      "VMADSHA256": "03058D6F48CA1F065C7A5E7E708A648051ED395B9A0B94D6E05437EBB1C53227"
+    },
+    "storedStageCount": 0,
+    "storedObjectiveCount": 0,
+    "storedQuestFlags": "RunOnce, WarnOnAliasFillFailure"
+  },
+  "aliasTable": {
+    "quest": {
+      "formKey": "00091C:TLMWorldSlice.esp",
+      "ownedEditorId": "TLM_WS_Entry",
+      "stockIdentifierOnly": false
+    },
+    "winningPlugin": "TLMCommonwealthOpening141.esp",
+    "aliasCount": 1,
+    "aliases": [
+      {
+        "id": 0,
+        "name": "FreshEntryPlayer",
+        "flagsRaw": 0,
+        "kind": "reference",
+        "storedFillRule": "forced-reference",
+        "storedFill": {
+          "formKey": "000014:Fallout4.esm",
+          "ownedEditorId": null,
+          "stockIdentifierOnly": true
+        },
+        "storedFields": {
+          "type": "QuestReferenceAliasBinaryOverlay",
+          "ID": 0,
+          "Name": "FreshEntryPlayer",
+          "Flags": null,
+          "AliasIDToForceIntoWhenFilled": null,
+          "ForcedReference": {
+            "formKey": "000014:Fallout4.esm",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": true
+          },
+          "UniqueActor": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "Location": null,
+          "External": null,
+          "CreateReferenceToObject": null,
+          "FindMatchingRefNearAlias": null,
+          "FindMatchingRefFromEvent": null,
+          "ClosestToAlias": null,
+          "Conditions": [],
+          "Keywords": null,
+          "Items": null,
+          "SpectatorOverridePackageList": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "ObserveDeadBodyOverridePackageList": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "GuardWarnOverridePackageList": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "CombatOverridePackageList": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "LinkedAliases": null,
+          "DisplayName": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "ForcedVoice": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "DeathItem": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          },
+          "Spells": [],
+          "Factions": [],
+          "PackageData": [],
+          "VoiceTypes": {
+            "formKey": "Null",
+            "ownedEditorId": null,
+            "stockIdentifierOnly": false
+          }
+        },
+        "runtimeAliasFill": "UNKNOWN",
+        "flags": null
+      }
+    ],
+    "provenance": {
+      "winningPlugin": "TLMCommonwealthOpening141.esp",
+      "rawRecordSHA256": "17388383A93959A07774529AE432F246788567D071120230FBB55EFBF2447D19",
+      "decompressedPayloadSHA256": "B00BA0A5E0AE9C977026F55F048E2E22B29CCC61D96CAEF282CD47563D721843",
+      "recordType": "QUST",
+      "editorId": "TLM_WS_Entry",
+      "rawFormIdHex": "0200091C",
+      "flagsHex": "00000000",
+      "parentGroups": [
+        {
+          "kind": 0,
+          "rawLabelHex": "54535551"
+        }
+      ],
+      "VMADSHA256": "03058D6F48CA1F065C7A5E7E708A648051ED395B9A0B94D6E05437EBB1C53227"
+    }
+  }
+}
