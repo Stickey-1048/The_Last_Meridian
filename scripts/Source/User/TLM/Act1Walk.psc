@@ -2201,12 +2201,26 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
   EndIf
  EndIf
  Actor listener = inquiryPlayer
+ int roadsVoiceEpoch221 = openingVoiceEpoch
+ If roads
+  ; Keep this inquiry's existing load owner through the optional-sound handoff too.
+  If InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+   int roadsContinue221 = ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16,WHO_PRITCHARD,generation)
+   roads = roadsContinue221 == 0 && InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+  Else
+   roads = false
+  EndIf
+ EndIf
+ ; A load can finish the old inquiry too: prove this owner before normal cleanup claims it.
+ If roads && (!inquiryBusy || inquiryEpoch != generation || inquiryRegisterEpoch >= 0 || inquiryPlayer != listener || inquirySpeaker != speakerActor || openingVoiceEpoch != roadsVoiceEpoch221 || openingVoicePending || openingVoiceInstance >= 0)
+  roads = false
+ EndIf
  FinishInquiry(generation)
  bool current = inquiryEpoch == generation + 1 && InquiryParticipants(speakerActor,0,listener) && inquiryEpoch == generation + 1
  If reportOldLedger && current
   Report()
- ElseIf roads && current
-  ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16)
+ ElseIf roads && current && FinishedInquiryRoadsContext221(speakerActor,listener,generation + 1,roadsVoiceEpoch221)
+  OfferBriefing(speakerActor)
  EndIf
  Return true
 EndFunction
@@ -2602,4 +2616,23 @@ Function ResolveMissingPikeVoice185(Actor pike)
  pike.SetOverrideVoiceType(resolvedPikeVoice185)
  VoiceType actualPikeVoice185 = pike.GetVoiceType()
  Debug.Trace("TLM_A1: Pike private voice fallback actual=" + actualPikeVoice185 + " resolved=" + resolvedPikeVoice185 + " match=" + (actualPikeVoice185 == resolvedPikeVoice185))
+EndFunction
+
+; Only the completed inquiry's explicit roads choice borrows its already-registered load owner.
+bool Function InquiryRoadHandoffOwned221(Actor speakerActor,Actor listener,int generation,int voiceGeneration)
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !OpeningInquiryCurrent(speakerActor,listener,generation)
+  Return false
+ EndIf
+ Return inquiryState == 4 && inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
+EndFunction
+
+; Revalidate after the handoff and yielding inquiry cleanup, before handing to the existing hub.
+bool Function FinishedInquiryRoadsContext221(Actor speakerActor,Actor listener,int finishedEpoch,int voiceGeneration)
+ If inquiryBusy || inquiryRegisterEpoch >= 0 || inquiryEpoch != finishedEpoch || openingVoicePending || openingVoiceInstance >= 0 || openingVoiceEpoch != voiceGeneration || inquiryState != 4
+  Return false
+ EndIf
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !InquiryParticipants(speakerActor,0,listener)
+  Return false
+ EndIf
+ Return !inquiryBusy && inquiryRegisterEpoch < 0 && inquiryEpoch == finishedEpoch && !openingVoicePending && openingVoiceInstance < 0 && openingVoiceEpoch == voiceGeneration && inquiryState == 4
 EndFunction
