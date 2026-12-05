@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "status": "Owned metadata handoff; no implementation, installation or native acceptance",
   "sourceSnapshotCommit": "0086b6bbedd24c064fd206f72d8c3d497432080c",
   "auditCommit": "4cc666e0a630b651498abdfd9abde0f02e78d06f",
@@ -41,19 +41,21 @@
   "originalExportSHA256": "46837344E3C0B05BB087BB40D21BE947ED3B6E8E630961F00AFB90EFBD611731",
   "subset": {
     "sourceSHA256": "46837344E3C0B05BB087BB40D21BE947ED3B6E8E630961F00AFB90EFBD611731",
-    "publishedSubsetSHA256": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+    "publishedSubsetSHA256": "4C050105406B5FAB0435FEBBB0EA9BDB956C24307E79E206BAF5B1C534D2F3A6",
     "originalBytes": 1065461,
-    "subsetBytes": 269944,
+    "subsetBytes": 261718,
     "originalIndex": 2895,
     "referencedIndex": 146,
     "attachmentsUnchanged": true,
     "descriptorsUnchanged": true,
-    "allReferencedOwnedIDsIncluded": true
+    "allReferencedOwnedIDsIncluded": true,
+    "rawExportSubsetSHA256": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+    "rawExportSubsetBytes": 269944
   },
   "files": {
-    "bindings.json": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
-    "recording-metadata.json": "0CB7F9686AA82B632859D8F92B40C90CD0C25C354BE8D7F261B59362CD1AD869",
-    "sdk-interfaces.json": "8D1F16081D260E3818C2554E4FAB2A4439A4133FC308168E2B63BD07677B9024"
+    "bindings.json": "4C050105406B5FAB0435FEBBB0EA9BDB956C24307E79E206BAF5B1C534D2F3A6",
+    "recording-metadata.json": "0CADB0A11055EA5458CABB56A7586F4604314AB5629710D1BB8672CA51746ABB",
+    "sdk-interfaces.json": "BE3337278767F09042C9150AC5F67EFBF04A035D588FFF2D23630887F60AF461"
   },
   "attachmentCounts": [
     106,
@@ -67,5 +69,34 @@
     "Stock references are identifiers only; inherited template/live actor state is not resolved.",
     "SDK declarations and WAV headers establish interface/file metadata, not behavior or audible quality.",
     "No compiled plugin/script, audio, stock master, vendor SDK, save, credential or private log included."
-  ]
+  ],
+  "rawExportFiles": {
+    "bindings.json": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+    "recording-metadata.json": "0CB7F9686AA82B632859D8F92B40C90CD0C25C354BE8D7F261B59362CD1AD869",
+    "sdk-interfaces.json": "8D1F16081D260E3818C2554E4FAB2A4439A4133FC308168E2B63BD07677B9024"
+  },
+  "fileRepresentations": {
+    "bindings.json": {
+      "canonicalLFSHA256": "4C050105406B5FAB0435FEBBB0EA9BDB956C24307E79E206BAF5B1C534D2F3A6",
+      "exportedCRLFSHA256": "D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB",
+      "conversion": "Only exact LF repository bytes or the verified original CRLF export bytes; no other transformation",
+      "canonicalLFBytes": 261718,
+      "exportedCRLFBytes": 269944
+    },
+    "recording-metadata.json": {
+      "canonicalLFSHA256": "0CADB0A11055EA5458CABB56A7586F4604314AB5629710D1BB8672CA51746ABB",
+      "exportedCRLFSHA256": "0CB7F9686AA82B632859D8F92B40C90CD0C25C354BE8D7F261B59362CD1AD869",
+      "conversion": "Only exact LF repository bytes or the verified original CRLF export bytes; no other transformation",
+      "canonicalLFBytes": 7807,
+      "exportedCRLFBytes": 8054
+    },
+    "sdk-interfaces.json": {
+      "canonicalLFSHA256": "BE3337278767F09042C9150AC5F67EFBF04A035D588FFF2D23630887F60AF461",
+      "exportedCRLFSHA256": "8D1F16081D260E3818C2554E4FAB2A4439A4133FC308168E2B63BD07677B9024",
+      "conversion": "Only exact LF repository bytes or the verified original CRLF export bytes; no other transformation",
+      "canonicalLFBytes": 1585,
+      "exportedCRLFBytes": 1623
+    }
+  },
+  "transportNote": "files and subset.publishedSubsetSHA256 pin the canonical LF Git blobs. rawExportFiles retains the exact originally reviewed CRLF export hashes; both approved representations are enumerated explicitly."
 }
