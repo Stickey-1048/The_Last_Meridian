@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "scope": "Reviewed read-only owned-plugin metadata and bounded historical native evidence; not a fixture or game test",
+  "parentCommit": "02f01a2adfa48167615acb2879238c8ccf5cffb3",
+  "files": {
+    "runtime.json": {
+      "sha256": "7000352E33B2B3E83D530DDCD9BB1BD7D954678FF37BC2B23EF2FB07FCCDE2D2",
+      "bytes": 590371,
+      "rawExportSHA256": "773D0773D2A8CA7ACA955319C81150E9682A44E45158D49919000BA9940B5E83",
+      "rawExportBytes": 608577,
+      "conversion": "CRLF to LF only; JSON values unchanged"
+    },
+    "native-evidence.json": {
+      "sha256": "DCAEAEBC7B0B004B9D60ED6E9B5217E98F452F37B533E19C1C111185579FC923",
+      "bytes": 16008,
+      "rawExportSHA256": "9DB2D9AEEA43306E5D900257BFB3864CE1676D3A97D6939A1FB59AFD1C539AB7",
+      "rawExportBytes": 16331,
+      "conversion": "CRLF to LF only; JSON values unchanged"
+    }
+  },
+  "reviews": {
+    "runtime054": "Independent raw-record checks of 110 aliases, five quest records, 69 messages, 11 globals, 11 placed actors, seven owned NPC bases, INFO parent and 11 stock header-kind uses; all product pins exact",
+    "native055": "17 evidence rows checked against pinned primary artifacts; threshold source separately pinned; missing race value remains not_observed"
+  },
+  "limits": [
+    "Stored alias selectors are not live filled aliases",
+    "Stored quest data is not an execution model",
+    "Stock headers supply type only; no stock record payload or asset distributed",
+    "Historical Ada capture does not establish fresh playback, acting, accent, lip sync or strict intelligibility",
+    "Staged native opening pass is not verified physical walking",
+    "Primary native artifacts remain local; selected TLM evidence, hashes and line anchors are supplied, not raw logs"
+  ]
+}
