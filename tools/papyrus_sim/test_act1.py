@@ -36,7 +36,9 @@ import tlm_model as model                                         # noqa: E402
 from gen_matrix_cases import ANSWER_CODE, ANSWER_LYING, VARIANT_CODE   # noqa: E402
 
 # What scenario 12 scores on the plugin as built against the stand-in master.
-CHECKS = 42
+# The physical-comparison expansion added the papers-alone refusal check.
+CHECKS = 43
+PAPERS_CHECK = "act1: papers alone do not finish the wreck comparison"
 PLAY = 900                       # the scenario number that sets the section up for a person
 REF = "TLM_REF_A1_"
 MSG = "TLM_MSG_A1_"
@@ -102,6 +104,7 @@ class TheAuditAsBuilt(unittest.TestCase):
         s = run_scenario(12, SCRIPTS, PLUGIN, VANILLA, NATIVES)
         got = summary(s)
         self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"], got["result_line"]), (CHECKS, 0, True, True), failures(s))
+        self.assertEqual(s.user_logs["TLM"].count("PASS  not: " + PAPERS_CHECK), 1)
 
     def test_it_opens_no_box(self):
         # A box that opened would have stopped the session with an error (and
@@ -140,6 +143,20 @@ class WhatTheAuditCatches(unittest.TestCase):
         self.assertTrue(failed, "nothing failed")
         for word in words:
             self.assertTrue(any(word in f for f in failed), "%r is in none of: %s" % (word, failed))
+
+    def test_removing_the_papers_only_check_breaks_the_score_contract(self):
+        # Removing a check must not silently redefine the expected score.
+        old = '\takTest.CheckFalse("' + PAPERS_CHECK + '", TLM_SQ01.GetStageDone(20))\n'
+        scripts = changed_scripts("Act1Walk.psc", old,
+                                  '\takTest.Note("removed check mutant")\n')
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(scripts=scripts)
+        got = summary(s)
+        self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"]),
+                         (42, 0, True))
+        self.assertFalse(any(PAPERS_CHECK in line for line in s.user_logs["TLM"]))
+        with self.assertRaises(AssertionError):
+            self.assertEqual((got["passed"], got["failed"]), (CHECKS, 0))
 
     def test_a_marshal_who_is_alive(self):
         def alive(data):
