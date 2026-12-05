@@ -2,7 +2,7 @@
 
 This independent source step adds exactly three owned REFR placements887–889: two spilled parcel props and one salvage cask, referring to existing stock STAT bases. It adds no inventory, activation, quest behavior, new model or texture. All existing nonheader records and their group paths remain literal, including body, clues, dispatch, crate, arrival, scripts, voices, terrain and precombines. No plugin binary or stock asset is supplied.
 
-Root's094 image was under independent review when this source was prepared; durable installation was not yet established. Support/feet are partly occluded. No collision/contact, physical walking, ordinary targeting or finished-opening acceptance is claimed. The separately frozen095 installation receipt, if subsequently completed, is the authority for installed state; this reproduction tool performs no installation.
+Independent review of Root's094 native image accepted this as a narrow development improvement: the textured parcel stack and separate cask are visible, with the existing body and evidence unobscured by the new cargo. Root subsequently installed the exact093 output as development095, retaining088 rollback. Some feet and the cask base are partly occluded, so full contact, collision/Havok, physical walking, ordinary targeting and finished-opening acceptance remain unverified. The separately frozen095 installation receipt is the authority for installed state; this reproduction tool performs no installation.
 
 ## Exact reproduction, explicit new output
 
