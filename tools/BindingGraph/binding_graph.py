@@ -78,27 +78,115 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest().upper()
 
 
-def pinned_form(path: Path, pinned: str):
-    """How a file is the file a hash pins: 'as pinned' if its bytes are; 'LF
-    copy of the pinned CRLF file' if it has no carriage return at all and its
-    bytes with every line end made CRLF are. Nothing else is the pinned file:
-    None. (The export was hashed with CRLF line ends and git stores it with LF;
-    the source handoff 046 records the same conversion for its scripts.)"""
-    raw = Path(path).read_bytes()
-    if hashlib.sha256(raw).hexdigest().upper() == pinned:
-        return "as pinned"
-    if b"\r" not in raw and hashlib.sha256(raw.replace(b"\n", b"\r\n")).hexdigest().upper() == pinned:
-        return "LF copy of the pinned CRLF file"
+DATA_FILES = ("bindings.json", "recording-metadata.json", "sdk-interfaces.json")
+PROVENANCE_SCHEMA = 2
+REPRESENTATION_FIELDS = {"canonicalLFSHA256", "exportedCRLFSHA256", "conversion", "canonicalLFBytes", "exportedCRLFBytes"}
+CANONICAL, EXPORTED = "canonical LF", "exported CRLF"
+
+
+def _describe(value):
+    return "missing" if value is _MISSING else "%s (%.40r)" % (type(value).__name__, value)
+
+
+_MISSING = object()
+
+
+def _need(value, kind, path):
+    """value is of the kind (a bool is never a number), or the export is not readable: GraphError naming where."""
+    if not isinstance(value, kind) or (isinstance(value, bool) and kind is not bool):
+        names = "/".join(k.__name__ for k in kind) if isinstance(kind, tuple) else kind.__name__
+        raise GraphError("%s is %s, where a %s is needed" % (path, _describe(value), names))
+    return value
+
+
+def _field(obj, name, kind, path):
+    return _need(obj.get(name, _MISSING), kind, "%s.%s" % (path, name))
+
+
+def file_pins(provenance) -> dict:
+    """{file: {form: (SHA-256, bytes)}} from a schema-2 provenance: for each of
+    the three data files the two approved forms, exactly as enumerated. The
+    table must agree with `files` (the LF bytes git holds) and `rawExportFiles`
+    (the CRLF bytes first exported). Anything else is refused; schema 1, which
+    pinned only the CRLF bytes, is not read here."""
+    _need(provenance, dict, "provenance.json")
+    schema = provenance.get("schema", _MISSING)
+    if type(schema) is not int or schema != PROVENANCE_SCHEMA:
+        raise GraphError("provenance.json is schema %s; only schema %d is read (schema 1 pinned the CRLF export bytes alone and is not supported)"
+                         % (_describe(schema), PROVENANCE_SCHEMA))
+    tables = {}
+    for name in ("files", "rawExportFiles", "fileRepresentations"):
+        tables[name] = _field(provenance, name, dict, "provenance.json")
+        if sorted(tables[name]) != sorted(DATA_FILES):
+            raise GraphError("provenance.json.%s does not name exactly the three data files: %s" % (name, sorted(tables[name])))
+    pins = {}
+    for name in DATA_FILES:
+        where = "provenance.json.fileRepresentations.%s" % name
+        rep = _need(tables["fileRepresentations"][name], dict, where)
+        if set(rep) != REPRESENTATION_FIELDS:
+            raise GraphError("%s has the fields %s, not exactly %s" % (where, sorted(rep), sorted(REPRESENTATION_FIELDS)))
+        _field(rep, "conversion", str, where)
+        forms = {}
+        for form, hash_field, size_field, table in ((CANONICAL, "canonicalLFSHA256", "canonicalLFBytes", "files"),
+                                                    (EXPORTED, "exportedCRLFSHA256", "exportedCRLFBytes", "rawExportFiles")):
+            digest, size = _field(rep, hash_field, str, where), _field(rep, size_field, int, where)
+            if not SHA.match(digest) or size <= 0:
+                raise GraphError("%s.%s/%s is not a SHA-256 and a byte count" % (where, hash_field, size_field))
+            if tables[table][name] != digest:
+                raise GraphError("%s.%s is not the hash provenance.json.%s gives for the file" % (where, hash_field, table))
+            forms[form] = (digest, size)
+        if forms[CANONICAL] == forms[EXPORTED] or forms[CANONICAL][1] >= forms[EXPORTED][1]:
+            raise GraphError("%s: the two forms are not an LF file and its longer CRLF form" % where)
+        pins[name] = forms
+    return pins
+
+
+def pinned_form(raw: bytes, forms: dict):
+    """Which approved form these bytes are: CANONICAL, EXPORTED or None. Hash
+    and length must both be exactly one form's; nothing is converted to find a
+    match. The other form is then made from these bytes (line ends only) and
+    must be the other pin, which shows the two pins are one content."""
+    mine = (hashlib.sha256(raw).hexdigest().upper(), len(raw))
+    for form, other, made in ((CANONICAL, EXPORTED, raw.replace(b"\n", b"\r\n")), (EXPORTED, CANONICAL, raw.replace(b"\r\n", b"\n"))):
+        if mine == forms[form]:
+            if (hashlib.sha256(made).hexdigest().upper(), len(made)) != forms[other]:
+                raise GraphError("the file is the pinned %s bytes, but its %s form is not the other pin: the two pins are not one content" % (form, other))
+            return form
     return None
 
 
 # ------------------------------------------------------------- the scripts
 
+def script_source(script: str, scripts: Path = SCRIPTS):
+    """(path, what it extends in lower case or None) of the one source whose
+    Scriptname header is this script's whole name, namespace and all, letter
+    case aside. A file of the same last name that declares another script is
+    not it: GraphError. Papyrus keeps Ns:Name in Ns/Name.psc; the folder read
+    here is one namespace's, so the header is what settles identity."""
+    if not isinstance(script, str) or not re.fullmatch(r"[A-Za-z_]\w*(:[A-Za-z_]\w*)*", script):
+        raise GraphError("%r is not a script name" % (script,))
+    last = script.split(":")[-1].lower()
+    named = sorted(f for f in Path(scripts).glob("*.psc") if f.stem.lower() == last)
+    if not named:
+        raise GraphError("no source for %s: no %s.psc among the scripts" % (script, script.split(":")[-1]))
+    if len(named) > 1:
+        raise GraphError("%d sources could be %s: %s" % (len(named), script, [f.name for f in named]))
+    header = None
+    for line in named[0].read_text().splitlines():
+        code = line.split(";")[0].strip()
+        if code:
+            header = re.match(r"^Scriptname\s+([\w:]+)(?:\s+extends\s+([\w:]+))?", code, re.I)
+            break
+    if not header:
+        raise GraphError("%s does not begin with a Scriptname header" % named[0].name)
+    if header.group(1).lower() != script.lower():
+        raise GraphError("no source for %s: %s declares %s, which is another script" % (script, named[0].name, header.group(1)))
+    return named[0], (header.group(2).lower() if header.group(2) else None)
+
+
 def declared_properties(script: str, scripts: Path = SCRIPTS) -> dict:
-    """{name: (type in lower case, is array)} as the script's source declares."""
-    path = Path(scripts) / (script.split(":")[-1] + ".psc")
-    if not path.exists():
-        raise GraphError("no source for %s at %s" % (script, path.name))
+    """{name: (type in lower case, is array)} as the source of exactly this script declares."""
+    path, _ = script_source(script, scripts)
     found = {}
     for line in path.read_text().splitlines():
         m = re.match(r"^\s*([A-Za-z_][\w:]*)(\[\])?\s+Property\s+(\w+)\b", line.split(";")[0])
@@ -111,19 +199,19 @@ def declared_properties(script: str, scripts: Path = SCRIPTS) -> dict:
 
 def native_base(type_name: str, scripts: Path = SCRIPTS):
     """The engine type a declared type ends in: itself, or what a script of
-    this project extends. None if a script's source is not there to read."""
+    this project extends, followed by whole script name. None if the source of
+    exactly that script is not there to read."""
     seen = set()
     while ":" in type_name:
         if type_name in seen:
             return None
         seen.add(type_name)
-        path = Path(scripts) / (type_name.split(":")[-1] + ".psc")
-        if not path.exists():
+        try:
+            _, type_name = script_source(type_name, scripts)
+        except GraphError:
+            return None                     # no source of that identity: unknown, reported by the caller
+        if type_name is None:
             return None
-        m = re.search(r"^\s*Scriptname\s+\S+\s+extends\s+([\w:]+)", path.read_text(), re.I | re.M)
-        if not m:
-            return None
-        type_name = m.group(1).lower()
     return type_name
 
 
@@ -131,7 +219,7 @@ def recording_budgets(script: str, scripts: Path = SCRIPTS) -> dict:
     """{sound property: [seconds, ...]} where the script itself gives a
     recording a number of seconds in a Show…Recording call. A budget is how
     long the script allows, not how long the clip is."""
-    text = (Path(scripts) / (script.split(":")[-1] + ".psc")).read_text()
+    text = script_source(script, scripts)[0].read_text()
     budgets = {}
     for line in text.splitlines():
         code = line.split(";")[0]
@@ -144,6 +232,67 @@ def recording_budgets(script: str, scripts: Path = SCRIPTS) -> dict:
                 if float(args[i + 1]) not in budgets.setdefault(a, []):
                     budgets[a].append(float(args[i + 1]))
     return budgets
+
+
+# --------------------------------------------------------------- the shape
+
+def check_shape(bindings, provenance, recordings, sdk, handoff=None):
+    """The nesting every later check relies on, looked at once and by name.
+    Raises GraphError saying which place holds what; it never mends, skips or
+    guesses. Values inside a well-shaped place are for the validator."""
+    b = _need(bindings, dict, "bindings.json")
+    _need(provenance, dict, "provenance.json")
+    for name in ("subset", "files"):
+        if name in provenance:
+            _field(provenance, name, dict, "provenance.json")
+    for i, x in enumerate(_field(b, "loadOrder", list, "bindings.json")):
+        _need(x, str, "bindings.json.loadOrder[%d]" % i)
+    for i, x in enumerate(_field(b, "plugins", list, "bindings.json")):
+        where = "bindings.json.plugins[%d]" % i
+        _field(_need(x, dict, where), "file", str, where)
+        for j, m in enumerate(_field(x, "masters", list, where)):
+            _need(m, str, "%s.masters[%d]" % (where, j))
+    if "exportProvenance" in b:
+        _field(b, "exportProvenance", dict, "bindings.json")
+    for i, row in enumerate(_field(b, "ownedWinningIndex", list, "bindings.json")):
+        where = "bindings.json.ownedWinningIndex[%d]" % i
+        _need(row, dict, where)
+        for name in ("formKey", "type", "winningPlugin", "rawRecordSHA256"):
+            _field(row, name, str, where)
+        _field(row, "editorId", (str, type(None)), where)
+    for i, d in enumerate(_field(b, "descriptors", list, "bindings.json")):
+        where = "bindings.json.descriptors[%d]" % i
+        record = _field(_need(d, dict, where), "record", dict, where)
+        _field(record, "formKey", str, where + ".record")
+        _field(d, "provenance", dict, where)
+        if "SoundFiles" in record:
+            for j, f in enumerate(_field(record, "SoundFiles", list, where + ".record")):
+                _need(f, str, "%s.record.SoundFiles[%d]" % (where, j))
+    for i, a in enumerate(_field(b, "attachments", list, "bindings.json")):
+        where = "bindings.json.attachments[%d]" % i
+        quest = _field(_need(a, dict, where), "quest", dict, where)
+        _field(quest, "formKey", str, where + ".quest")
+        if not _field(a, "script", str, where):
+            raise GraphError("%s.script is empty" % where)
+        _field(a, "winningPlugin", str, where)
+        _field(a, "provenance", dict, where)
+        for j, prop in enumerate(_field(a, "properties", list, where)):
+            at = "%s.properties[%d]" % (where, j)
+            _field(_need(prop, dict, at), "name", str, at)
+            _field(prop, "type", str, at)
+    r = _need(recordings, dict, "recording-metadata.json")
+    for i, row in enumerate(_field(r, "recordings", list, "recording-metadata.json")):
+        where = "recording-metadata.json.recordings[%d]" % i
+        _field(_need(row, dict, where), "path", str, where)
+        if not math.isfinite(_field(row, "durationSeconds", (int, float), where)):
+            raise GraphError("%s.durationSeconds is not a finite number" % where)
+    s = _need(sdk, dict, "sdk-interfaces.json")
+    for i, d in enumerate(_field(s, "declarations", list, "sdk-interfaces.json")):
+        _need(d, dict, "sdk-interfaces.json.declarations[%d]" % i)
+    if handoff is not None:
+        _need(handoff, dict, "the source handoff")
+        if "matchingPrivateProductFileHashes" in handoff:
+            _field(handoff, "matchingPrivateProductFileHashes", dict, "the source handoff")
 
 
 # --------------------------------------------------------------- the graph
@@ -170,8 +319,9 @@ class Graph:
     export's, and what the export does not hold is not here."""
 
     def __init__(self, bindings, provenance, recordings, sdk, handoff=None, file_forms=None):
+        check_shape(bindings, provenance, recordings, sdk, handoff)
         self.bindings, self.provenance, self.recordings, self.sdk, self.handoff = bindings, provenance, recordings, sdk, handoff
-        self.file_forms = dict(file_forms or {})       # {file name: how it is the pinned file}
+        self.file_forms = dict(file_forms or {})       # {file name: which approved form its bytes are}
         self.load_order = list(bindings.get("loadOrder", []))
         self.index = {}
         self.index_duplicates = []
@@ -189,12 +339,7 @@ class Graph:
         self.attachments = {}
         self.attachment_duplicates = []
         for raw in bindings.get("attachments", []):
-            try:
-                a = Attachment(raw)
-            except (KeyError, TypeError) as missing:
-                raise GraphError("an attachment has no quest FormKey, script or properties: %r" % (missing,))
-            if not isinstance(a.quest, str) or not a.script:
-                raise GraphError("an attachment has no quest FormKey or no script name")
+            a = Attachment(raw)                   # its shape was checked above
             if a.key in self.attachments:
                 self.attachment_duplicates.append(a.key)
             self.attachments[a.key] = a
@@ -216,7 +361,7 @@ class Graph:
         d = self.descriptors.get(sound_form_key)
         if not d:
             return None, None
-        files = d["record"].get("SoundFiles") or []
+        files = d["record"].get("SoundFiles", [])
         if len(files) != 1:
             return d["record"], None
         want = re.sub(r"^data/", "", files[0].replace("\\", "/"), flags=re.I).lower()
@@ -225,31 +370,36 @@ class Graph:
 
 
 def load(directory: Path = EXPORT, handoff: Path = SOURCE_HANDOFF) -> Graph:
-    """Reads the four files. The three data files must be, byte for byte, the
-    files the provenance names; a graph is not built from anything else."""
+    """Reads the four files. Each data file's bytes must be exactly one of the
+    two forms the provenance enumerates for it; a graph is not built from
+    anything else, and nothing is converted, trimmed or repinned to get one."""
     directory = Path(directory)
-    names = ("provenance.json", "bindings.json", "recording-metadata.json", "sdk-interfaces.json")
-    for name in names:
+    for name in ("provenance.json",) + DATA_FILES:
         if not (directory / name).is_file():
             raise GraphError("%s is missing from %s" % (name, directory.name))
     try:
-        provenance = json.loads((directory / "provenance.json").read_text())
+        provenance = json.loads((directory / "provenance.json").read_bytes().decode("utf-8"))
     except ValueError as bad:
         raise GraphError("provenance.json cannot be read: %s" % bad)
-    files = provenance.get("files")
-    if not isinstance(files, dict) or sorted(files) != sorted(names[1:]):
-        raise GraphError("provenance.json does not name exactly the three data files")
+    pins = file_pins(provenance)
     read, forms = {}, {}
-    for name in names[1:]:
-        forms[name] = pinned_form(directory / name, files[name])
+    for name in DATA_FILES:
+        raw = (directory / name).read_bytes()
+        forms[name] = pinned_form(raw, pins[name])
         if forms[name] is None:
-            raise GraphError("%s is not the file the provenance names: %s, not %s, also with CRLF line ends restored"
-                             % (name, sha256_file(directory / name)[:16], str(files[name])[:16]))
+            raise GraphError("%s is neither approved form of the file: %d bytes, SHA-256 %s; the provenance approves %s"
+                             % (name, len(raw), hashlib.sha256(raw).hexdigest().upper()[:16],
+                                " and ".join("%s %d bytes %s" % (f, pins[name][f][1], pins[name][f][0][:16]) for f in (CANONICAL, EXPORTED))))
         try:
-            read[name] = json.loads((directory / name).read_text())
+            read[name] = json.loads(raw.decode("utf-8"))
         except ValueError as bad:
             raise GraphError("%s cannot be read: %s" % (name, bad))
-    known = json.loads(Path(handoff).read_text()) if handoff and Path(handoff).is_file() else None
+    known = None
+    if handoff and Path(handoff).is_file():
+        try:
+            known = json.loads(Path(handoff).read_bytes().decode("utf-8"))
+        except ValueError as bad:
+            raise GraphError("the source handoff %s cannot be read: %s" % (Path(handoff).name, bad))
     return Graph(read["bindings.json"], provenance, read["recording-metadata.json"], read["sdk-interfaces.json"], known, forms)
 
 
@@ -261,7 +411,7 @@ def _target(graph, finds, where, target, alias):
         finds.append(Finding("error", code, where, text))
 
     if not isinstance(target, dict) or "formKey" not in target:
-        error("link-shape", "the link is not a target with a FormKey")
+        error("link-shape", "the link is %s, not a target with a FormKey" % _describe(target if target is not None else _MISSING))
         return "bad", None
     if isinstance(alias, bool) or not isinstance(alias, int) or alias < -1:
         error("alias-number", "the alias number is %r; it is -1 for none or a number from 0" % (alias,))
@@ -275,7 +425,11 @@ def _target(graph, finds, where, target, alias):
         error("form-key", "%r is not a normalised FormKey (six capital hex digits, a colon, the plugin)" % (key,))
         return "bad", None
     plugin = key.split(":", 1)[1]
-    if target.get("stockIdentifierOnly"):
+    stock = target.get("stockIdentifierOnly", _MISSING)
+    if not isinstance(stock, bool):
+        error("stock-flag", "stockIdentifierOnly is %s; it is exactly true or false" % _describe(stock))
+        return "bad", None
+    if stock:
         if plugin in graph.load_order:
             error("stock-flag", "%s is marked as a record of the game's but %s is one of the owned plugins" % (key, plugin))
             return "bad", None
@@ -340,8 +494,17 @@ def check_attachment(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) -> li
     def error(code, text, where=here):
         finds.append(Finding("error", code, where, text))
 
+    # Whose script this is: the source of exactly this name, or nothing is held against it.
+    try:
+        declared = declared_properties(a.script, scripts)
+    except GraphError as no_source:
+        error("script-identity", str(no_source))
+        declared = None
     # Whose quest this is.
-    prov = a.raw.get("provenance") or {}
+    prov = a.raw["provenance"]
+    if a.raw["quest"].get("stockIdentifierOnly", _MISSING) is not False:
+        error("stock-flag", "the quest's stockIdentifierOnly is %s; a quest a script of ours is attached to is exactly false"
+              % _describe(a.raw["quest"].get("stockIdentifierOnly", _MISSING)))
     row = graph.index.get(a.quest)
     if not FORM_KEY.match(a.quest):
         error("form-key", "the quest's FormKey %r is not normalised" % a.quest)
@@ -376,12 +539,13 @@ def check_attachment(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) -> li
     # The properties as bound.
     if a.raw.get("propertyCount") != len(a.properties):
         error("property-count", "says %r properties and holds %d" % (a.raw.get("propertyCount"), len(a.properties)))
-    names = [p.get("name") for p in a.properties]
-    for name in sorted({n for n in names if names.count(n) > 1}, key=str):
+    names = [p["name"] for p in a.properties]
+    for name in sorted({n for n in names if names.count(n) > 1}):
         error("duplicate-property", "%s is bound %d times" % (name, names.count(name)))
-    declared = declared_properties(a.script, scripts)
+    if declared is None:
+        return finds
     for p in a.properties:
-        name, kind = p.get("name"), p.get("type")
+        name, kind = p["name"], p["type"]
         where = "%s.%s" % (here, name)
         if name not in declared:
             finds.append(Finding("error", "undeclared-property", where, "bound, and the script's source declares no such property"))
@@ -401,7 +565,7 @@ def check_attachment(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) -> li
                 for i, e in enumerate(p["value"]):
                     _check_object(graph, finds, "%s[%d]" % (where, i), d_type, e.get("target") if isinstance(e, dict) else None,
                                   e.get("alias") if isinstance(e, dict) else None, scripts)
-        elif kind in SCALARS or (isinstance(kind, str) and kind.endswith("[]") and kind[:-2] in SCALARS):
+        elif kind in SCALARS or (kind.endswith("[]") and kind[:-2] in SCALARS):
             is_list = kind.endswith("[]")
             base = kind[:-2] if is_list else kind
             if (d_type, d_array) != (base, is_list):
@@ -442,8 +606,8 @@ def check_export(graph: Graph) -> list:
 
     b, p = graph.bindings, graph.provenance
     for name, form in sorted(graph.file_forms.items()):
-        if form != "as pinned":
-            finds.append(Finding("note", "line-ends", name, "this copy is an %s: its own bytes do not have the pinned hash" % form))
+        if form != CANONICAL:
+            finds.append(Finding("note", "line-ends", name, "this copy is the %s form the provenance approves, not the %s bytes the repository holds" % (form, CANONICAL)))
     for key in graph.attachment_duplicates:
         error("duplicate-attachment", "%s on %s" % (key[1], key[0]), "the same script is attached twice to the same quest")
     for key in graph.index_duplicates:
@@ -467,10 +631,16 @@ def check_export(graph: Graph) -> list:
     if len(b.get("descriptors", [])) != p.get("descriptorCount"):
         error("provenance", "descriptorCount", "%d descriptors and the provenance says %r" % (len(b.get("descriptors", [])), p.get("descriptorCount")))
     subset, exported = p.get("subset") or {}, b.get("exportProvenance") or {}
+    if not isinstance(p.get("fileRepresentations") or {}, dict):
+        error("provenance", "fileRepresentations", "not a table of the files' forms")
     if not (p.get("originalExportSHA256") == subset.get("sourceSHA256") == exported.get("fullLocalExportSHA256")):
         error("provenance", "originalExport", "the hash of the full export is given three ways and they are not one")
     if subset.get("publishedSubsetSHA256") != (p.get("files") or {}).get("bindings.json"):
         error("provenance", "subset", "the subset's hash is not the hash of bindings.json")
+    rep = (p.get("fileRepresentations") or {}).get("bindings.json")
+    if isinstance(rep, dict) and (subset.get("subsetBytes"), subset.get("rawExportSubsetSHA256"), subset.get("rawExportSubsetBytes")) != (
+            rep.get("canonicalLFBytes"), rep.get("exportedCRLFSHA256"), rep.get("exportedCRLFBytes")):
+        error("provenance", "subset", "the subset's byte counts or raw-export hash are not those of the two forms of bindings.json")
     if not (subset.get("referencedIndex") == exported.get("includedOwnedIndexCount") == len(b.get("ownedWinningIndex", []))):
         error("provenance", "ownedIndex", "the owned index holds %d rows and the provenance says otherwise" % len(b.get("ownedWinningIndex", [])))
     for key, row in graph.index.items():
@@ -492,9 +662,9 @@ def check_export(graph: Graph) -> list:
     # The recordings.
     rows = graph.recordings.get("recordings", [])
     paths = [r.get("path") for r in rows]
-    for path in sorted({x for x in paths if paths.count(x) > 1}, key=str):
+    for path in sorted({x for x in paths if paths.count(x) > 1}):
         error("recording", path, "listed %d times" % paths.count(path))
-    known = (graph.handoff or {}).get("matchingPrivateProductFileHashes") or {}
+    known = (graph.handoff or {}).get("matchingPrivateProductFileHashes", {})
     wavs = {k: v for k, v in known.items() if k.lower().endswith(".wav")}
     for r in rows:
         where = r.get("path")
@@ -507,7 +677,7 @@ def check_export(graph: Graph) -> list:
             error("recording", where, "no frames, rate or length to check")
         if graph.handoff is not None and wavs.get(where) != r.get("sha256"):
             error("recording", where, "its hash is not the one the source handoff lists for the product")
-    if graph.handoff is not None and sorted(wavs) != sorted(x for x in paths if isinstance(x, str)):
+    if graph.handoff is not None and sorted(wavs) != sorted(paths):
         error("recording", "recordings", "the recordings listed are not the %d the source handoff lists" % len(wavs))
     # The interfaces.
     for d in graph.sdk.get("declarations", []):
@@ -526,14 +696,26 @@ def check_recorded_sounds(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) 
     file to the recording's header: is it there, and does the clip fit the
     seconds the script allows it. Says nothing about what is heard."""
     finds = []
-    declared = declared_properties(a.script, scripts)
-    budgets = recording_budgets(a.script, scripts)
+    try:
+        declared = declared_properties(a.script, scripts)
+        budgets = recording_budgets(a.script, scripts)
+    except GraphError:
+        return finds                        # no source of this identity: check_attachment says so
+
+    def linked(p):
+        """The FormKey a well-shaped object property points to, or None; a misshapen link is check_attachment's to report."""
+        target = p.get("target")
+        key = target.get("formKey") if isinstance(target, dict) else None
+        return key if isinstance(key, str) else None
+
     for p in a.properties:
-        name = p.get("name")
-        if declared.get(name, ("", False))[0] != "sound" or p.get("type") != "object":
+        name = p["name"]
+        if declared.get(name, ("", False))[0] != "sound" or p["type"] != "object":
             continue
         where = "%s on %s.%s" % (a.script, a.quest, name)
-        key = (p.get("target") or {}).get("formKey")
+        key = linked(p)
+        if key is None:
+            continue
         record, row = graph.recording_for(key)
         if record is None:
             finds.append(Finding("unknown", "sound-descriptor", where, "%s is not among the described records: its file is not in the export" % key))
@@ -549,9 +731,9 @@ def check_recorded_sounds(graph: Graph, a: Attachment, scripts: Path = SCRIPTS) 
     # A length the attachment itself carries must be the clip's.
     bound = a.by_name()
     pair = (bound.get("RecordedAdaInquiryHistory"), bound.get("RecordedAdaInquirySeconds"))
-    if pair[0] and pair[1] and pair[0].get("type") == "object":
+    if pair[0] and pair[1] and pair[0]["type"] == "object" and linked(pair[0]) is not None:
         where = "%s on %s.RecordedAdaInquirySeconds" % (a.script, a.quest)
-        _, row = graph.recording_for((pair[0].get("target") or {}).get("formKey"))
+        _, row = graph.recording_for(linked(pair[0]))
         value = pair[1].get("value")
         if row is None:
             finds.append(Finding("unknown", "sound-descriptor", where, "no recording to hold the %r seconds against" % (value,)))
@@ -586,8 +768,12 @@ def report(graph: Graph, scripts: Path = SCRIPTS) -> str:
     out.append("")
     for key in sorted(graph.attachments):
         a = graph.attachments[key]
-        c = completeness(graph, a, scripts)
         out.append("%s on %s (%s), winning plugin %s" % (a.script, a.quest, a.quest_editor_id, a.winning_plugin))
+        try:
+            c = completeness(graph, a, scripts)
+        except GraphError as no_source:
+            out.append("  not held against any source: %s" % no_source)
+            continue
         out.append("  bound %d of the %d properties the source declares now: %s"
                    % (c["bound"], c["declared"], "COMPLETE" if c["complete"] else "INCOMPLETE for the current source, %d unbound" % len(c["unbound"])))
         for name in sorted(c["unbound"]):

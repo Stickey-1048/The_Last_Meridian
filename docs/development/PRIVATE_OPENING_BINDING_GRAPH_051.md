@@ -1,6 +1,8 @@
 # Binding graph of the private opening: reader and validator (task 051)
 
-Base: `cf69a7c5599f4e25a9d007207149b71b6e7e7000` (`feat/private-opening-binding-metadata-050`, draft PR 55).
+Base: `feat/private-opening-binding-metadata-050` (draft PR 55), first at
+`cf69a7c5599f4e25a9d007207149b71b6e7e7000`, then with `57cd49bab1197a80530f290b33d8b05e6445e446`
+merged in for corrective 053.
 
 **What this is.** `tools/BindingGraph/binding_graph.py` reads the export published in
 `docs/development/private-opening-050/` and checks it against itself and against the
@@ -18,8 +20,8 @@ Run it: `python3 tools/BindingGraph/binding_graph.py` (prints the report; exit 1
 ## What it checks
 
 - **Files.** `bindings.json`, `recording-metadata.json` and `sdk-interfaces.json` against the
-  SHA-256 pins in `provenance.json`; anything else is refused before a graph is made (see the
-  finding on line ends below).
+  two forms `provenance.json` (schema 2) enumerates for each; anything else is refused before
+  a graph is made.
 - **Attachments.** Keyed by `(quest FormKey, script)`. There is no lookup by script name:
   `Graph.attachment(quest, script)` takes both, and `quests_carrying("TLM:Act1Walk")` answers
   with both quests. Quest identity is checked against the owned index, the winning plugin, the
@@ -76,16 +78,20 @@ The nine new bindings, as the export holds them:
 Notes (not errors): Dunmore's hold-up clip is 6.0 s where the script allows 6.25; Gantt's
 "who is Pritchard" clip is 9.44 s where the script allows 9.69.
 
-### Finding: the published data files are not byte-for-byte the pinned files
+### The pinned files (schema 2, after corrective 053)
 
-`provenance.json` pins the three data files by SHA-256. The files as git checks them out do
-**not** have those hashes: they are LF copies, and the pins are of the CRLF originals
-(`bindings.json` is 261,718 bytes here; `subsetBytes` says 269,944). Restoring CRLF gives all
-three pinned hashes exactly, so the content is the pinned content. The reader accepts exactly
-two forms, the pinned bytes or an LF-only file whose CRLF form has the pinned hash, and says
-which as a `line-ends` note; any other difference is refused. No pin was changed. Whoever owns
-the export may want a `.gitattributes` entry (`-text`) or LF pins so that a plain
-`sha256sum` agrees; that is not done here.
+The first run found that the three data files as git holds them (LF) did not have the pins,
+which were of the CRLF export. The export's owner has since corrected the provenance
+(`57cd49b`, merged into this branch): schema 2 pins the LF bytes in `files`, keeps the CRLF
+hashes in `rawExportFiles` and enumerates both forms, hash and byte count, in
+`fileRepresentations`. The reader now takes exactly that: a file's bytes must have the hash
+*and* the length of one enumerated form. It converts nothing to find a match. Having matched
+one form it makes the other (line ends only) and requires the other pin, which shows the two
+pins are one content. Mixed line ends, a trailing byte, a byte-order mark, the same data
+written out differently, any change of content, a table that disagrees with `files` or
+`rawExportFiles`, an extra or missing field, and any schema but 2 are refused. Schema 1 is
+not read; that is said in the refusal, not guessed around. The repository's copies are all
+the canonical LF form; a copy in the CRLF form loads with a note saying so.
 
 ### Unknown, reported and not filled in
 
@@ -97,29 +103,43 @@ the export may want a `.gitattributes` entry (`-text`) or LF pins so that a plai
 | `actor-state` | 2 placed actors | enabled or not, alive or not, where, in which alias, at any moment |
 | `native-behaviour` | 4 (`ObjectReference.Say`, `Actor.GetRace`, `Quest.SetActive`, `Quest.IsActive`) | what the game does when they are called; a declaration is a signature |
 
+## Corrective 053
+
+Three gaps found in review, each closed with counterexamples:
+
+1. **A script is its whole name.** The source of `Ns:Name` is the one file whose `Scriptname`
+   header says exactly that, letter case aside. `Other:Act1Walk`, `Act1Walk` or
+   `TLM:Act1Walk2` bindings are no longer held against `TLM:Act1Walk`'s declarations: they get
+   a `script-identity` error and no completeness figure. The same lookup serves declared
+   types (another namespace's `Act1Walk` is *unknown* inheritance, not Quest) and the
+   recording budgets.
+2. **Misshapen nesting is named, not crashed on.** The nesting every check relies on is looked
+   at once, by name, before a graph is made; a row with no `formKey`, a descriptor that is
+   null or text, properties that are not a list and the like raise `GraphError` saying which
+   place holds what. A misshapen link or value inside a well-shaped property is a finding
+   about that property. No broad `except` was added.
+3. **`stockIdentifierOnly` is exactly `true` or exactly `false`.** The text `"false"`, a
+   number, null or nothing is an error (`stock-flag`), and such a link is counted neither as
+   the game's nor as owned. The quest a script is attached to must be exactly `false`.
+
 ## Tests
 
-`python3 tools/BindingGraph/test_binding_graph.py`: 38 tests. Run once in full: 34 passed,
-4 failures in two test methods. All four were the tests' own expectation being too narrow:
-taking a property out, or giving one twice, also disagrees with the count the provenance pins,
-and the validator rightly reports that as well. The two expectations were corrected to name both
-codes, and those two methods alone were run again: both pass. The full module was not run a
-second time. The validator was not changed for it.
+`python3 tools/BindingGraph/test_binding_graph.py`: 53 tests. After the corrective the whole
+module was run once: 53 passed, 0 failed, 0 skipped. (Before it: 38 tests; see the first
+commit's message and the pull request for that run.)
+
+Tests that need to get past the pins to a later check write **test-only** pins for a changed
+temporary copy (`test_only_pins`, which refuses any folder outside the temporary directory);
+every test of the pins class also checks that the repository's `provenance.json` is unchanged
+afterwards. No pin of the product, the game or a recorded run is changed anywhere.
 
 What the tests cover: the export as published (the table above, the nine bindings, 13.84, the
-two budgets, the unknown counts, lookup by quest and script only); the pinned files (CRLF form
-is "as pinned"; one digit, one trailing space, mixed line ends, a missing file, a missing pin
-and broken JSON are all refused); and the export damaged one thing at a time — bindings under
-the other quest's key, name, raw ID or winning plugin; the same script twice on one quest; the
-older 106 passed off as the playable quest's (shown 22 short); a property missing, twice,
-miscounted, misspelt; a number that is a string, boolean, null, NaN, infinite or a list; a
-length that is not the clip's; a value bound as another type; six records of the wrong kind;
-an alias on a sound, none on an alias, an alias of a message, alias numbers that are not;
-links that are unindexed, to an unknown plugin, misnamed or malformed; owned and stock marks
-crossed; plugin hash, counts, export hash, load order, record hash, VMAD hash and index rows
-that do not hold together; recordings whose frames, hash, budget, file or row are wrong;
-interfaces that are not native declarations — and a changed script source (retyped, removed or
-added property; a type whose source is absent is *unknown*; a shorter budget is an error).
+two budgets, the unknown counts, lookup by quest and script only); the pinned files (both
+approved forms; fifteen ways the table of forms can fail to hold together; nine kinds of bytes
+that are neither form; six schemas that are not 2); forty-seven misshapen places, each named;
+the mark of the game's records; script identity; and the export damaged one thing at a time —
+quest identity, properties missing, twice, miscounted or misspelt, values of the wrong type or
+kind, aliases, links, provenance, recordings and interfaces — and a changed script source.
 
 Not run: the full suite, `tools/run_checks.sh`, any replay. The module is outside
 `tools/papyrus_sim/`, so `tools/run_composed_tests.py` and its pinned list are untouched; it is

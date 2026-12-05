@@ -7,7 +7,9 @@ export holds them; none is made up. NOT A GAME TEST: nothing here plays a
 recording, makes an actor or says a line is heard.
 """
 import copy
+import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -181,55 +183,345 @@ class TheExportAsPublished(unittest.TestCase):
         self.assertIn("errors: 0", text)
 
 
+def temp_copy():
+    folder = Path(tempfile.mkdtemp(prefix="tlm-binding-graph-")) / "export"
+    shutil.copytree(bg.EXPORT, folder)
+    return folder
+
+
+def edit_json(folder, name, change):
+    data = json.loads((folder / name).read_text())
+    change(data)
+    (folder / name).write_text(json.dumps(data, indent=2) + "\n")
+
+
+def test_only_pins(folder):
+    """Coherent pins for a CHANGED TEMPORARY COPY, so that a test can get past
+    the pins to the check it is about. Only ever under the temporary folder:
+    the repository's provenance, and every pin of the product, stay as they are."""
+    assert str(folder).startswith(tempfile.gettempdir()) and folder != bg.EXPORT, folder
+    p = json.loads((folder / "provenance.json").read_text())
+    for name in bg.DATA_FILES:
+        lf = (folder / name).read_bytes().replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        (folder / name).write_bytes(lf)
+        sha = [hashlib.sha256(x).hexdigest().upper() for x in (lf, crlf)]
+        p["files"][name], p["rawExportFiles"][name] = sha
+        p["fileRepresentations"][name].update(canonicalLFSHA256=sha[0], exportedCRLFSHA256=sha[1], canonicalLFBytes=len(lf), exportedCRLFBytes=len(crlf))
+        if name == "bindings.json":
+            p["subset"].update(publishedSubsetSHA256=sha[0], rawExportSubsetSHA256=sha[1], subsetBytes=len(lf), rawExportSubsetBytes=len(crlf))
+    (folder / "provenance.json").write_text(json.dumps(p, indent=2) + "\n")
+
+
 class TheFilesAndTheirPins(unittest.TestCase):
-    def copy(self):
-        folder = Path(tempfile.mkdtemp(prefix="tlm-binding-graph-")) / "export"
-        shutil.copytree(bg.EXPORT, folder)
-        return folder
+    PRODUCTION = hashlib.sha256((bg.EXPORT / "provenance.json").read_bytes()).hexdigest()
 
-    def test_each_file_is_the_pinned_file_or_its_lf_copy_and_says_which(self):
-        self.assertEqual(sorted(REAL.file_forms), ["bindings.json", "recording-metadata.json", "sdk-interfaces.json"])
-        for name, form in REAL.file_forms.items():
-            self.assertIn(form, ("as pinned", "LF copy of the pinned CRLF file"), name)
-        notes = [f.where for f in bg.validate(REAL) if f.code == "line-ends"]
-        self.assertEqual(sorted(notes), sorted(n for n, f in REAL.file_forms.items() if f != "as pinned"))
+    def tearDown(self):
+        self.assertEqual(hashlib.sha256((bg.EXPORT / "provenance.json").read_bytes()).hexdigest(), self.PRODUCTION)
 
-    def test_the_crlf_file_is_the_pinned_one(self):
-        folder = self.copy()
-        for name in REAL.file_forms:
-            raw = (folder / name).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-            (folder / name).write_bytes(raw)
-        self.assertEqual(set(bg.load(folder).file_forms.values()), {"as pinned"})
+    def test_the_repository_holds_the_canonical_form_of_each_file(self):
+        self.assertEqual(REAL.file_forms, {name: bg.CANONICAL for name in bg.DATA_FILES})
+        self.assertEqual([f for f in bg.validate(REAL) if f.code == "line-ends"], [])
+        self.assertEqual(bg.file_pins(REAL.provenance)["bindings.json"],
+                         {bg.CANONICAL: ("4C050105406B5FAB0435FEBBB0EA9BDB956C24307E79E206BAF5B1C534D2F3A6", 261718),
+                          bg.EXPORTED: ("D4506F5498D0515236607E7C519BE0770E97CF44C9CA244ECF72B576704C06FB", 269944)})
+        self.assertEqual((REAL.provenance["schema"], REAL.provenance["subset"]["subsetBytes"], REAL.provenance["subset"]["rawExportSubsetBytes"]),
+                         (2, 261718, 269944))
 
-    def test_a_changed_missing_or_unnamed_file_is_refused(self):
-        def one_digit(folder):
-            raw = (folder / "bindings.json").read_bytes()
-            (folder / "bindings.json").write_bytes(raw.replace(b"13.84", b"13.85", 1))
+    def test_the_exported_crlf_form_is_the_other_approved_one_and_is_said(self):
+        folder = temp_copy()
+        for name in bg.DATA_FILES:
+            (folder / name).write_bytes((folder / name).read_bytes().replace(b"\n", b"\r\n"))
+        g = bg.load(folder)
+        self.assertEqual(g.file_forms, {name: bg.EXPORTED for name in bg.DATA_FILES})
+        finds = bg.validate(g)
+        self.assertEqual(bg.errors(finds), [])
+        self.assertEqual(sorted(f.where for f in finds if f.code == "line-ends"), sorted(bg.DATA_FILES))
+        self.assertEqual(sum(len(a.properties) for a in g.attachments.values()), 267)
+        # One file in each form is still each file in an approved form.
+        (folder / "bindings.json").write_bytes((folder / "bindings.json").read_bytes().replace(b"\r\n", b"\n"))
+        self.assertEqual(bg.load(folder).file_forms["bindings.json"], bg.CANONICAL)
 
-        def one_space(folder):
-            (folder / "sdk-interfaces.json").write_bytes((folder / "sdk-interfaces.json").read_bytes() + b" ")
+    def test_bytes_that_are_neither_approved_form_are_refused(self):
+        def change(name, how):
+            def do(folder):
+                (folder / name).write_bytes(how((folder / name).read_bytes()))
+            return do
+        crlf = lambda raw: raw.replace(b"\n", b"\r\n")                                     # noqa: E731
+        cases = {
+            "one digit": change("bindings.json", lambda raw: raw.replace(b"13.84", b"13.85", 1)),
+            "a trailing space": change("sdk-interfaces.json", lambda raw: raw + b" "),
+            "a trailing line": change("bindings.json", lambda raw: raw + b"\n"),
+            "no last line end": change("bindings.json", lambda raw: raw.rstrip(b"\n")),
+            "one CRLF in the LF file": change("recording-metadata.json", lambda raw: raw.replace(b"\n", b"\r\n", 1)),
+            "one LF in the CRLF file": change("recording-metadata.json", lambda raw: crlf(raw).replace(b"\r\n", b"\n", 1)),
+            "CR line ends": change("sdk-interfaces.json", lambda raw: raw.replace(b"\n", b"\r")),
+            "a byte-order mark": change("bindings.json", lambda raw: b"\xef\xbb\xbf" + raw),
+            "the same data written out close": lambda folder: (folder / "sdk-interfaces.json").write_text(
+                json.dumps(json.loads((folder / "sdk-interfaces.json").read_text()))),
+        }
+        for what, do in cases.items():
+            with self.subTest(what=what):
+                folder = temp_copy()
+                do(folder)
+                with self.assertRaisesRegex(GraphError, "neither approved form"):
+                    bg.load(folder)
 
-        def mixed_line_ends(folder):
-            raw = (folder / "recording-metadata.json").read_bytes()
-            (folder / "recording-metadata.json").write_bytes(raw.replace(b"\n", b"\r\n", 1))
-
-        def missing(folder):
-            (folder / "recording-metadata.json").unlink()
-
-        def repinned_to_nothing(folder):
-            p = json.loads((folder / "provenance.json").read_text())
-            del p["files"]["bindings.json"]
-            (folder / "provenance.json").write_text(json.dumps(p))
-
-        def not_json(folder):
-            (folder / "provenance.json").write_text("{")
-
-        for change in (one_digit, one_space, mixed_line_ends, missing, repinned_to_nothing, not_json):
-            with self.subTest(change=change.__name__):
-                folder = self.copy()
-                change(folder)
+    def test_a_missing_or_unreadable_file_is_refused(self):
+        for what, do in (("missing data", lambda f: (f / "recording-metadata.json").unlink()),
+                         ("missing provenance", lambda f: (f / "provenance.json").unlink()),
+                         ("provenance not JSON", lambda f: (f / "provenance.json").write_text("{")),
+                         ("provenance a list", lambda f: (f / "provenance.json").write_text("[]"))):
+            with self.subTest(what=what):
+                folder = temp_copy()
+                do(folder)
                 with self.assertRaises(GraphError):
                     bg.load(folder)
+
+    def test_only_schema_two_is_read(self):
+        def gone(p):
+            del p["schema"]
+        for what, do in (("1", lambda p: p.update(schema=1)), ("3", lambda p: p.update(schema=3)), ("the text 2", lambda p: p.update(schema="2")),
+                         ("2.0", lambda p: p.update(schema=2.0)), ("true", lambda p: p.update(schema=True)), ("none", gone)):
+            with self.subTest(schema=what):
+                folder = temp_copy()
+                edit_json(folder, "provenance.json", do)
+                with self.assertRaisesRegex(GraphError, "only schema 2 is read"):
+                    bg.load(folder)
+
+        def as_schema_one_was(p):                  # CRLF pins alone in `files`, no table of forms
+            p["schema"], p["files"] = 1, p.pop("rawExportFiles")
+            del p["fileRepresentations"]
+        folder = temp_copy()
+        edit_json(folder, "provenance.json", as_schema_one_was)
+        with self.assertRaisesRegex(GraphError, "schema 1 pinned the CRLF export bytes alone and is not supported"):
+            bg.load(folder)
+
+    def test_a_table_of_forms_that_does_not_hold_together_is_refused(self):
+        name = "bindings.json"
+
+        def rep(p):
+            return p["fileRepresentations"][name]
+
+        def swapped(p):
+            rep(p)["canonicalLFSHA256"], rep(p)["exportedCRLFSHA256"] = rep(p)["exportedCRLFSHA256"], rep(p)["canonicalLFSHA256"]
+
+        def another_content_for_the_export(p):     # coherent with itself, and not the same content as the LF file
+            rep(p)["exportedCRLFSHA256"] = p["rawExportFiles"][name] = "A" * 64
+
+        cases = {
+            "a file not pinned": (lambda p: p["files"].pop("sdk-interfaces.json"), "does not name exactly the three data files"),
+            "a fourth file pinned": (lambda p: p["rawExportFiles"].update({"extra.json": "A" * 64}), "does not name exactly the three data files"),
+            "no table of forms": (lambda p: p.pop("fileRepresentations"), "fileRepresentations is missing"),
+            "a table that is a list": (lambda p: p.update(fileRepresentations=[]), "fileRepresentations is list"),
+            "a form more": (lambda p: rep(p).update(strippedSHA256="A" * 64), "not exactly"),
+            "a field less": (lambda p: rep(p).pop("conversion"), "not exactly"),
+            "a count that is text": (lambda p: rep(p).update(canonicalLFBytes="261718"), "canonicalLFBytes is str"),
+            "a count that is true": (lambda p: rep(p).update(exportedCRLFBytes=True), "exportedCRLFBytes is bool"),
+            "a hash in small letters": (lambda p: rep(p).update(canonicalLFSHA256=rep(p)["canonicalLFSHA256"].lower()), "not a SHA-256 and a byte count"),
+            "the two forms swapped": (swapped, "is not the hash provenance.json.files gives"),
+            "files says another hash": (lambda p: p["files"].update({name: "B" * 64}), "is not the hash provenance.json.files gives"),
+            "rawExportFiles says another hash": (lambda p: p["rawExportFiles"].update({name: "B" * 64}), "is not the hash provenance.json.rawExportFiles gives"),
+            "one byte off": (lambda p: rep(p).update(canonicalLFBytes=261717), "neither approved form"),
+            "a CRLF form no longer than the LF": (lambda p: rep(p).update(exportedCRLFBytes=261718), "not an LF file and its longer CRLF form"),
+            "two pins of two contents": (another_content_for_the_export, "the two pins are not one content"),
+        }
+        for what, (do, said) in cases.items():
+            with self.subTest(what=what):
+                folder = temp_copy()
+                edit_json(folder, "provenance.json", do)
+                with self.assertRaisesRegex(GraphError, re.escape(said)):
+                    bg.load(folder)
+
+    def test_a_changed_copy_is_refused_until_a_test_pins_it_and_then_its_content_is_checked(self):
+        def a_longer_account(b):
+            prop(b, CURRENT, "RecordedAdaInquirySeconds")["value"] = 13.85
+
+        def text_for_a_mark(b):
+            prop(b, LEGACY, "PritchardOriginalVoice")["target"]["stockIdentifierOnly"] = "false"
+
+        for change, code in ((a_longer_account, "recording-length"), (text_for_a_mark, "stock-flag")):
+            with self.subTest(change=change.__name__):
+                folder = temp_copy()
+                edit_json(folder, "bindings.json", change)
+                with self.assertRaisesRegex(GraphError, "neither approved form"):
+                    bg.load(folder)
+                test_only_pins(folder)
+                self.assertEqual(error_codes(bg.load(folder)), [code])
+
+        def a_row_with_no_key(b):
+            del b["ownedWinningIndex"][3]["formKey"]
+
+        def no_record(b):
+            b["descriptors"][5] = None
+
+        for change, said in ((a_row_with_no_key, "bindings.json.ownedWinningIndex[3].formKey is missing"),
+                             (no_record, "bindings.json.descriptors[5] is NoneType")):
+            with self.subTest(change=change.__name__):
+                folder = temp_copy()
+                edit_json(folder, "bindings.json", change)
+                test_only_pins(folder)
+                with self.assertRaisesRegex(GraphError, re.escape(said)):
+                    bg.load(folder)
+
+
+class MisshapenData(unittest.TestCase):
+    """Nesting that is not what the export's is. Each is a GraphError that says
+    where, or a finding; none is a KeyError, TypeError or AttributeError."""
+
+    def test_a_place_that_holds_the_wrong_thing_is_named(self):
+        def sound(b):
+            return [d for d in b["descriptors"] if "SoundFiles" in d["record"]][0]["record"]
+
+        def rec(r):
+            return r["recordings"][2]
+
+        cases = {
+            "ownedWinningIndex[3].formKey is missing": lambda b, p, r, s: b["ownedWinningIndex"][3].pop("formKey"),
+            "ownedWinningIndex[3] is NoneType": lambda b, p, r, s: b["ownedWinningIndex"].__setitem__(3, None),
+            "bindings.json.ownedWinningIndex is dict": lambda b, p, r, s: b.update(ownedWinningIndex={}),
+            "ownedWinningIndex[0].type is int": lambda b, p, r, s: b["ownedWinningIndex"][0].update(type=7),
+            "ownedWinningIndex[0].editorId is int": lambda b, p, r, s: b["ownedWinningIndex"][0].update(editorId=7),
+            "ownedWinningIndex[0].winningPlugin is list": lambda b, p, r, s: b["ownedWinningIndex"][0].update(winningPlugin=["TLMWorldSlice.esp"]),
+            "descriptors[5] is NoneType": lambda b, p, r, s: b["descriptors"].__setitem__(5, None),
+            "descriptors[5] is str": lambda b, p, r, s: b["descriptors"].__setitem__(5, "000886:TLMCommonwealthOpening141.esp"),
+            "descriptors[5].record is list": lambda b, p, r, s: b["descriptors"][5].update(record=[]),
+            "descriptors[5].record.formKey is missing": lambda b, p, r, s: b["descriptors"][5]["record"].pop("formKey"),
+            "descriptors[5].provenance is list": lambda b, p, r, s: b["descriptors"][5].update(provenance=["x"]),
+            "bindings.json.descriptors is missing": lambda b, p, r, s: b.pop("descriptors"),
+            ".record.SoundFiles is str": lambda b, p, r, s: sound(b).update(SoundFiles="data\\Sound\\a.wav"),
+            ".record.SoundFiles[0] is NoneType": lambda b, p, r, s: sound(b).update(SoundFiles=[None]),
+            "attachments[1].properties is dict": lambda b, p, r, s: att(b, CURRENT).update(properties={}),
+            "attachments[1].properties is NoneType": lambda b, p, r, s: att(b, CURRENT).update(properties=None),
+            "attachments[1].properties is str": lambda b, p, r, s: att(b, CURRENT).update(properties="RecordedDunmoreYield"),
+            "attachments[1].properties[4] is str": lambda b, p, r, s: att(b, CURRENT)["properties"].__setitem__(4, "RecordedDunmoreYield"),
+            "].name is list": lambda b, p, r, s: prop(b, CURRENT, "RecordedDunmoreYield").update(name=["RecordedDunmoreYield"]),
+            "].name is missing": lambda b, p, r, s: prop(b, CURRENT, "RecordedDunmoreYield").pop("name"),
+            "].type is NoneType": lambda b, p, r, s: prop(b, CURRENT, "RecordedDunmoreYield").update(type=None),
+            "].type is list": lambda b, p, r, s: prop(b, CURRENT, "RecordedDunmoreYield").update(type=["object"]),
+            "bindings.json.attachments is NoneType": lambda b, p, r, s: b.update(attachments=None),
+            "attachments[2] is list": lambda b, p, r, s: b["attachments"].__setitem__(2, []),
+            "attachments[1].quest is str": lambda b, p, r, s: att(b, CURRENT).update(quest=CURRENT[0]),
+            "attachments[1].quest.formKey is int": lambda b, p, r, s: att(b, CURRENT)["quest"].update(formKey=2301),
+            "attachments[1].script is empty": lambda b, p, r, s: att(b, CURRENT).update(script=""),
+            "attachments[1].script is NoneType": lambda b, p, r, s: att(b, CURRENT).update(script=None),
+            "attachments[1].winningPlugin is list": lambda b, p, r, s: att(b, CURRENT).update(winningPlugin=[]),
+            "attachments[1].provenance is NoneType": lambda b, p, r, s: att(b, CURRENT).update(provenance=None),
+            "plugins[1] is str": lambda b, p, r, s: b["plugins"].__setitem__(1, "TLMWorldSlice.esp"),
+            "plugins[1].masters is str": lambda b, p, r, s: b["plugins"][1].update(masters="Fallout4.esm"),
+            "plugins[1].file is missing": lambda b, p, r, s: b["plugins"][1].pop("file"),
+            "bindings.json.loadOrder is str": lambda b, p, r, s: b.update(loadOrder="TheLastMeridian.esp"),
+            "bindings.json.loadOrder[1] is NoneType": lambda b, p, r, s: b["loadOrder"].__setitem__(1, None),
+            "bindings.json.loadOrder is missing": lambda b, p, r, s: b.clear(),
+            "bindings.json.exportProvenance is list": lambda b, p, r, s: b.update(exportProvenance=[]),
+            "provenance.json.subset is list": lambda b, p, r, s: p.update(subset=[]),
+            "recording-metadata.json.recordings is NoneType": lambda b, p, r, s: r.update(recordings=None),
+            "recordings[2] is list": lambda b, p, r, s: r["recordings"].__setitem__(2, []),
+            "recordings[2].path is NoneType": lambda b, p, r, s: rec(r).update(path=None),
+            "recordings[2].durationSeconds is str": lambda b, p, r, s: rec(r).update(durationSeconds="6.0"),
+            "recordings[2].durationSeconds is bool": lambda b, p, r, s: rec(r).update(durationSeconds=True),
+            "recordings[2].durationSeconds is missing": lambda b, p, r, s: rec(r).pop("durationSeconds"),
+            "recordings[2].durationSeconds is not a finite number": lambda b, p, r, s: rec(r).update(durationSeconds=float("nan")),
+            "sdk-interfaces.json.declarations is dict": lambda b, p, r, s: s.update(declarations={}),
+            "declarations[0] is str": lambda b, p, r, s: s["declarations"].__setitem__(0, "Function Say() native"),
+        }
+        for said, change in cases.items():
+            with self.subTest(said=said), self.assertRaisesRegex(GraphError, re.escape(said)):
+                damaged(change)
+
+    def test_a_file_that_is_not_an_object_at_all(self):
+        for i, said in enumerate(("bindings.json is list", "provenance.json is NoneType", "recording-metadata.json is str", "sdk-interfaces.json is int")):
+            parts = [REAL.bindings, REAL.provenance, REAL.recordings, REAL.sdk]
+            parts[i] = ([], None, "recordings", 4)[i]
+            with self.subTest(said=said), self.assertRaisesRegex(GraphError, re.escape(said)):
+                Graph(*parts)
+        with self.assertRaisesRegex(GraphError, "the source handoff is list"):
+            Graph(REAL.bindings, REAL.provenance, REAL.recordings, REAL.sdk, [])
+
+    def test_a_misshapen_link_or_value_is_a_finding_about_that_property(self):
+        cases = (
+            ("RecordedDunmoreYield", lambda q: q.update(target="000B9D:TLMWorldSlice.esp"), "link-shape"),
+            ("RecordedDunmoreYield", lambda q: q.update(target=None), "link-shape"),
+            ("RecordedDunmoreYield", lambda q: q.pop("target"), "link-shape"),
+            ("RecordedDunmoreYield", lambda q: q.update(target=["000B9D:TLMWorldSlice.esp"]), "link-shape"),
+            ("RecordedDunmoreYield", lambda q: q["target"].pop("formKey"), "link-shape"),
+            ("RecordedDunmoreYield", lambda q: q["target"].update(formKey=["000B9D:TLMWorldSlice.esp"]), "form-key"),
+            ("RecordedDunmoreYield", lambda q: q["target"].update(formKey=None), "form-key"),
+            ("RecordedDunmoreYield", lambda q: q.pop("alias"), "alias-number"),
+            ("RecordedAdaInquiryHistory", lambda q: q.update(target=5), "link-shape"),
+            # Not a number, and so not the clip's length either: both are said.
+            ("RecordedAdaInquirySeconds", lambda q: q.pop("value"), "recording-length scalar-value"),
+            ("RecordedAdaInquirySeconds", lambda q: q.update(value={"seconds": 13.84}), "recording-length scalar-value"),
+            ("HelpCast", lambda q: q["value"].__setitem__(1, None), "link-shape"),
+            ("HelpCast", lambda q: q["value"].__setitem__(1, "alias 18"), "link-shape"),
+            ("HelpCast", lambda q: q.update(value="none"), "property-type"),
+            ("HelpCast", lambda q: q.pop("value"), "property-type"),
+        )
+        for i, (name, change, code) in enumerate(cases):
+            def do(b, *_, name=name, change=change):
+                change(prop(b, CURRENT, name))
+            with self.subTest(case=i, name=name):
+                g = damaged(do)
+                finds = bg.errors(bg.validate(g))
+                self.assertEqual(sorted({f.code for f in finds}), code.split())
+                self.assertTrue(all(f.where.split(".")[-1].split("[")[0] == name for f in finds), finds)
+
+    def test_a_recording_with_no_frames_or_rate_is_a_finding(self):
+        for field, value in (("frames", None), ("sampleRate", 0), ("sampleRate", "48000"), ("frames", [1])):
+            def do(b, p, r, s, field=field, value=value):
+                r["recordings"][2][field] = value
+            with self.subTest(field=field, value=value):
+                self.assertEqual(error_codes(damaged(do)), ["recording"])
+
+
+class TheMarkOfTheGamesOwnRecords(unittest.TestCase):
+    """stockIdentifierOnly is exactly true or exactly false. Text, a number, null
+    or nothing is neither, whatever it would count as in an `if`."""
+    _ABSENT = object()
+    NOT_A_MARK = ("false", "true", "False", "", 0, 1, None, [], _ABSENT)
+
+    def mark(self, key, name, value):
+        def do(b, *_):
+            target = prop(b, key, name)["target"]
+            if value is self._ABSENT:
+                del target["stockIdentifierOnly"]
+            else:
+                target["stockIdentifierOnly"] = value
+        return damaged(do)
+
+    def test_a_record_of_the_games_marked_with_anything_else_is_not_taken_for_one(self):
+        self.assertEqual(REAL.attachment(*LEGACY).by_name()["PritchardOriginalVoice"]["target"]["stockIdentifierOnly"], True)
+        for value in self.NOT_A_MARK:
+            with self.subTest(value=value):
+                g = self.mark(LEGACY, "PritchardOriginalVoice", value)
+                finds = bg.validate(g)
+                self.assertEqual([(f.code, f.where) for f in bg.errors(finds)],
+                                 [("stock-flag", "TLM:Act1Walk on 000847:TheLastMeridian.esp.PritchardOriginalVoice")])
+                self.assertEqual(len([f for f in finds if f.code == "stock-type"]), 10)      # one fewer taken as the game's
+        # Exactly false on a record of the game's is a link to a plugin that is not ours.
+        self.assertEqual(error_codes(self.mark(LEGACY, "PritchardOriginalVoice", False)), ["unresolved-link"])
+
+    def test_an_owned_record_marked_with_anything_else_is_not_taken_for_owned(self):
+        for value in self.NOT_A_MARK:
+            with self.subTest(value=value):
+                g = self.mark(CURRENT, "DunmoreRecordedVoice", value)
+                self.assertEqual(error_codes(g), ["stock-flag"])
+                self.assertEqual(len([f for f in bg.validate(g) if f.code == "stock-type"]), 11)
+        self.assertEqual(error_codes(self.mark(CURRENT, "DunmoreRecordedVoice", True)), ["stock-flag"])
+
+    def test_one_of_a_list_and_the_quest_itself(self):
+        def one_of_a_list(b, *_):
+            prop(b, CURRENT, "HelpCast")["value"][0]["target"]["stockIdentifierOnly"] = "false"
+        self.assertEqual(error_codes(damaged(one_of_a_list)), ["stock-flag"])
+        for value in ("false", True, 0, None):
+            def quest(b, *_, value=value):
+                att(b, CURRENT)["quest"]["stockIdentifierOnly"] = value
+            with self.subTest(value=value):
+                self.assertEqual(error_codes(damaged(quest)), ["stock-flag"])
+
+        def unmarked(b, *_):
+            del att(b, PROLOGUE)["quest"]["stockIdentifierOnly"]
+        self.assertEqual(error_codes(damaged(unmarked)), ["stock-flag"])
 
 
 class DamagedOneThingAtATime(unittest.TestCase):
@@ -456,6 +748,14 @@ class DamagedOneThingAtATime(unittest.TestCase):
             b["exportProvenance"]["fullLocalExportSHA256"] = "F" * 64
         self.assert_error(another_export, "provenance")
 
+        def subset_of_another_size(b, p, *_):
+            p["subset"]["subsetBytes"] = 269944
+        self.assert_error(subset_of_another_size, "provenance")
+
+        def raw_subset_of_another_hash(b, p, *_):
+            p["subset"]["rawExportSubsetSHA256"] = p["files"]["bindings.json"]
+        self.assert_error(raw_subset_of_another_hash, "provenance")
+
         def load_order_turned(b, *_):
             b["loadOrder"] = ["TLMWorldSlice.esp", "TheLastMeridian.esp", "TLMCommonwealthOpening141.esp"]
         self.assert_error(load_order_turned, "provenance", only=False)
@@ -548,6 +848,66 @@ class TheSourceItIsHeldAgainst(unittest.TestCase):
         added = self.scripts_with("Sound Property RecordedDunmoreYield Auto Const\n", "Sound Property RecordedDunmoreYield Auto Const\nSound Property RecordedDunmoreLaugh Auto Const\n")
         c = bg.completeness(REAL, a, added)
         self.assertEqual((c["complete"], c["unbound"]), (False, {"RecordedDunmoreLaugh": "None"}))
+
+    def test_a_script_is_its_whole_name_and_not_its_last_part(self):
+        self.assertEqual(len(bg.declared_properties("TLM:Act1Walk")), 128)
+        self.assertEqual(bg.declared_properties("tlm:ACT1WALK"), bg.declared_properties("TLM:Act1Walk"))    # letter case aside
+        self.assertEqual(bg.script_source("TLM:OpeningPrologue")[1], "quest")
+        for name in ("Other:Act1Walk", "Act1Walk", "TLM:Other:Act1Walk", "Other:TLM:Act1Walk", "TLMX:Act1Walk", "TLM:Act1Walk2", "TLM:", ":Act1Walk",
+                     "TLM:Act1Walk ", "TLM/Act1Walk", "../TLM/Act1Walk", ""):
+            for read in (bg.declared_properties, bg.recording_budgets, bg.script_source):
+                with self.subTest(name=name, read=read.__name__), self.assertRaises(GraphError):
+                    read(name)
+        self.assertEqual(bg.recording_budgets("tlm:act1walk")["RecordedDunmoreHold"], [6.25])
+        self.assertEqual((bg.native_base("tlm:act1walk"), bg.native_base("other:act1walk"), bg.native_base("act1walk")), ("quest", None, "act1walk"))
+
+    def test_bindings_of_a_script_of_another_name_are_not_held_against_this_ones_source(self):
+        for name in ("Other:Act1Walk", "Act1Walk", "TLM:Act1Walk2"):
+            def renamed(b, *_, name=name):
+                att(b, CURRENT)["script"] = name
+            with self.subTest(name=name):
+                g = damaged(renamed)
+                finds = bg.errors(bg.validate(g))
+                self.assertEqual([(f.code, f.where) for f in finds], [("script-identity", "%s on %s" % (name, CURRENT[0]))])
+                with self.assertRaises(GraphError):
+                    bg.completeness(g, g.attachment(CURRENT[0], name))
+                self.assertIn("%s on %s (TLM_WS_A1), winning plugin TLMCommonwealthOpening141.esp\n  not held against any source: no source for %s"
+                              % (name, CURRENT[0], name), bg.report(g))
+                self.assertEqual(g.quests_carrying("TLM:Act1Walk"), [LEGACY[0]])
+
+        def other_case(b, *_):
+            att(b, CURRENT)["script"] = "tlm:act1walk"
+        g = damaged(other_case)
+        self.assertEqual(error_codes(g), [])
+        self.assertEqual(bg.completeness(g, g.attachment(CURRENT[0], "tlm:act1walk"))["bound"], 128)
+
+    def test_a_source_file_that_declares_another_script_is_not_this_scripts(self):
+        a = REAL.attachment(*CURRENT)
+        other = self.scripts_with("Scriptname TLM:Act1Walk extends Quest", "Scriptname Other:Act1Walk extends Quest")
+        self.assertEqual([f.code for f in bg.errors(bg.check_attachment(REAL, a, other))], ["script-identity"])
+        self.assertEqual(bg.check_recorded_sounds(REAL, a, other), [])
+        self.assertEqual(len(bg.declared_properties("Other:Act1Walk", other)), 128)
+        for read in (bg.declared_properties, bg.recording_budgets, bg.completeness):
+            with self.subTest(read=read.__name__), self.assertRaisesRegex(GraphError, "Act1Walk.psc declares Other:Act1Walk, which is another script"):
+                read(*((REAL, a, other) if read is bg.completeness else ("TLM:Act1Walk", other)))
+        headless = self.scripts_with("Scriptname TLM:Act1Walk extends Quest", "; Scriptname TLM:Act1Walk extends Quest")
+        with self.assertRaisesRegex(GraphError, "does not begin with a Scriptname header"):
+            bg.declared_properties("TLM:Act1Walk", headless)
+
+    def test_a_declared_type_is_followed_by_its_whole_name(self):
+        a = REAL.attachment(*CURRENT)
+        # Another namespace's Act1Walk is not ours: what it extends is unknown, not Quest.
+        foreign = self.scripts_with("Quest Property FirstBrakeInquiry Auto Const", "Other:Act1Walk Property FirstBrakeInquiry Auto Const")
+        finds = bg.check_attachment(REAL, a, foreign)
+        self.assertEqual(bg.errors(finds), [])
+        self.assertEqual([f.where.split(".")[-1] for f in finds if f.code == "inheritance"], ["FirstBrakeInquiry"])
+        # Ours, in other letter case, is ours: it extends Quest and the binding is a quest.
+        ours = self.scripts_with("Quest Property FirstBrakeInquiry Auto Const", "tlm:ACT1WALK Property FirstBrakeInquiry Auto Const")
+        finds = bg.check_attachment(REAL, a, ours)
+        self.assertEqual((bg.errors(finds), [f for f in finds if f.code == "inheritance"]), ([], []))
+        # And held to it: a message bound where a script that extends Quest is declared is the wrong kind.
+        g = damaged(lambda b, *_: prop(b, CURRENT, "FirstBrakeInquiry").update(target=link("000849:TheLastMeridian.esp")))
+        self.assertEqual(sorted({f.code for f in bg.errors(bg.check_attachment(g, g.attachment(*CURRENT), ours))}), ["record-kind"])
 
     def test_a_type_whose_source_is_not_there_is_unknown(self):
         other = self.scripts_with("Quest Property FirstBrakeInquiry Auto Const", "TLM:NotHere Property FirstBrakeInquiry Auto Const")
