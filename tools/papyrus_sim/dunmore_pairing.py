@@ -70,6 +70,54 @@ class PairingError(Exception):
     """The menu and the script do not go together, or cannot be shown to."""
 
 
+class Button(int):
+    """A button of the hold-up menu as the proven pairing gives it for a road.
+    It is the button's place and can be used as one; it also says which road
+    it was proven for, which a bare number does not."""
+
+    def __new__(cls, place, road):
+        button = super().__new__(cls, place)
+        button.road = road
+        return button
+
+    def __repr__(self):
+        return "Button(%d, %r)" % (int(self), self.road)
+
+
+class RawButton(int):
+    """A button of the hold-up menu pressed by its number ON PURPOSE: for a
+    test of an older order or of a fault, which must say so by writing this.
+    It claims nothing about what the script does with that number. The tests
+    of the current chapter do not use it (test_dunmore_pairing checks that)."""
+
+    def __repr__(self):
+        return "RawButton(%d)" % int(self)
+
+
+def button_for(hold: dict, answer):
+    """The button for an answer to the hold-up menu: a road's name, a button
+    this pairing proved, or a RawButton. Anything else is refused, a bare
+    number above all."""
+    if isinstance(answer, RawButton):
+        return answer
+    if isinstance(answer, Button):
+        if answer.road in hold and hold[answer.road] is answer:
+            return answer
+        raise PairingError("%r was not proven for the menu and scripts this person plays" % (answer,))
+    if isinstance(answer, str) and answer in hold:
+        return hold[answer]
+    raise PairingError("the hold-up menu is answered by road %r (or, on purpose, by RawButton), not by %r"
+                       % (sorted(hold), answer))
+
+
+def check_waiting(waiting, hold: dict):
+    """What is about to answer the hold-up box, however it was put there."""
+    if waiting:
+        button_for(hold, waiting[0])
+        if isinstance(waiting[0], str):
+            raise PairingError("the hold-up answer %r was put in by name without the person's press()" % waiting[0])
+
+
 # ------------------------------------------------- the builder's own words
 
 _STRING = r'"((?:[^"\\]|\\.)*)"'
@@ -210,7 +258,7 @@ def contract(description: dict, scripts: Path) -> dict:
         if LABEL_ACTION[label] != does[index]:
             raise PairingError("the menu and the script are not a pair: button %d reads %r and TalkDunmore takes answer %d as '%s'"
                                % (index, label, index, does[index]))
-    return {does[i]: i for i in range(5)}
+    return {does[i]: Button(i, does[i]) for i in range(5)}
 
 
 _made = {}
@@ -234,3 +282,19 @@ def paired_plugin(base_plugin: Path, scripts: Path):
         _made[key] = (folder / base_plugin.name, folder / "TheLastMeridian.vanilla.json", data)
     plugin, vanilla, data = _made[key]
     return plugin, vanilla, contract(copy.deepcopy(data), scripts)
+
+
+def guard(session, hold: dict):
+    """Has the session ask, each time the hold-up box opens, whether what is
+    about to answer it is a proven button or a RawButton: whether it came
+    through the person's press(), by the message's full name, or was put
+    straight into the session's answers. sim.py is not changed: the session
+    looks its natives up by name, on itself."""
+    show = session.n_message_show
+
+    def guarded_show(message, context, *floats):
+        if message.editor_id == MESSAGE:
+            check_waiting(session.answers.get(MESSAGE), hold)
+        return show(message, context, *floats)
+
+    session.n_message_show = guarded_show

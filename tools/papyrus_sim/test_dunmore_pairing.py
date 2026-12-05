@@ -274,6 +274,92 @@ class ThePairing(unittest.TestCase):
                     found.append("%s:%d" % (source.name, number))
         self.assertEqual(found, [])
 
+    def test_raw_buttons_are_written_only_where_a_fault_or_an_older_order_is_the_point(self):
+        allowed = {"dunmore_pairing.py", "test_dunmore_pairing.py", "test_act1.py"}
+        found = sorted(f.name for f in Path(__file__).parent.glob("*.py") if "RawButton" in f.read_text())
+        self.assertEqual([f for f in found if f not in allowed], [])
+        self.assertNotIn("RawButton(", (Path(__file__).parent / "test_act1.py").read_text())
+
+    def at_the_wagon(self):
+        p = Person(self, coin=NO_COIN)
+        p.to_the_ambush()
+        return p
+
+    def refused_with_no_box(self, p, act):
+        before = (len(p.s.messages_shown), len(p.s.boxes_answered), sorted(p.s.quests["TLM_MQ01"].done))
+        with self.assertRaises(PairingError):
+            act()
+        self.assertEqual((len(p.s.messages_shown), len(p.s.boxes_answered), sorted(p.s.quests["TLM_MQ01"].done)), before)
+
+    def test_the_menus_full_name_does_not_get_a_number_past_the_person(self):
+        # press() takes other messages by their full name; the hold-up menu named that way is the same menu.
+        for answer in (3, 1, True, "Leave"):
+            with self.subTest(answer=answer):
+                p = self.at_the_wagon()
+                self.refused_with_no_box(p, lambda: p.press("Dunmore", boxes={HOLD: [answer]}))
+        p = self.at_the_wagon()
+        said = p.press("Dunmore", boxes={HOLD: ["leave"]}, events=["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertEqual((said, p.s.boxes_answered[-1]), (["DunmoreHold"], (HOLD, ROADS["leave"])))
+        # A number in the short name and a road in the full one: the full one is what is pressed, and it is checked.
+        p = self.at_the_wagon()
+        self.refused_with_no_box(p, lambda: p.press("Dunmore", {"DunmoreHold": ["leave"]}, boxes={HOLD: [3]}))
+
+    def test_a_number_put_straight_into_the_sessions_answers_is_refused_as_the_box_opens(self):
+        def assign(p):
+            p.s.answers = {HOLD: [3]}
+
+        def item(p):
+            p.s.answers = {}
+            p.s.answers[HOLD] = [3]
+
+        def update(p):
+            p.s.answers = {}
+            p.s.answers.update({HOLD: [3]})
+
+        def append(p):
+            p.s.answers = {HOLD: []}
+            p.s.answers[HOLD].append(3)
+
+        def by_name(p):
+            p.s.answers = {HOLD: ["leave"]}
+
+        def another_pairings_button(p):
+            p.s.answers = {HOLD: [pairing.Button(3, "leave")]}
+
+        for put in (assign, item, update, append, by_name, another_pairings_button):
+            with self.subTest(put=put.__name__):
+                p = self.at_the_wagon()
+                put(p)
+                p.s.walk_to(REF + "Dunmore")
+
+                def open_the_box():
+                    p.s.press_activate(REF + "Dunmore")
+                    p.pause()
+                self.refused_with_no_box(p, open_the_box)
+
+    def test_a_proven_button_put_straight_in_is_pressed(self):
+        p = self.at_the_wagon()
+        p.s.answers = {HOLD: [p.hold["leave"]]}
+        p.s.walk_to(REF + "Dunmore")
+        p.s.press_activate(REF + "Dunmore")
+        p.pause()
+        self.assertEqual(p.s.boxes_answered[-1], (HOLD, ROADS["leave"]))
+        self.assertFalse(p.s.player_in_combat())
+
+    def test_a_raw_button_is_the_one_way_to_press_by_number_and_claims_nothing(self):
+        # The explicit entry for a fault or an older order. It presses the place it names; what the
+        # script does with that place is the script's, and is not the label an older order had there.
+        raw = pairing.RawButton(3)
+        self.assertEqual((int(raw), repr(raw), hasattr(raw, "road")), (3, "RawButton(3)", False))
+        p = Person(self, coin=0)
+        p.to_the_ambush()
+        said = p.press("Dunmore", {"DunmoreHold": [raw], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
+        self.assertEqual(said, ["DunmoreHold", "DunmoreTurns"])     # place 3 is the risk of combat, not the old "[Leave]"
+        self.assertTrue(p.s.player_in_combat())
+        # A bare number is not one, and neither is a number that only equals one.
+        p = self.at_the_wagon()
+        self.refused_with_no_box(p, lambda: p.press("Dunmore", {"DunmoreHold": [int(raw)]}))
+
     def test_the_person_plays_on_the_paired_menu_and_answers_by_road_only(self):
         p = Person(self)
         self.assertEqual([b["Text"] for b in p.s.forms[HOLD].buttons], LABELS)
@@ -379,10 +465,21 @@ class TheFiveRoads(unittest.TestCase):
         self.assertFalse(p.s.player_in_combat())
         self.assertEqual(p.has(p.caps), 0)
 
-    def test_call_for_help_brings_the_sheriffs_warning(self):
-        # The logic model has no event for this road, so the person's step is taken by hand and the
-        # model is not asked. The warning is a page of one button, read here before it is answered.
-        p = self.at_the_wagon()
+    # ---- the call for help
+    # Its approved outcome, as the reviewers of this change gave it (review 044: proven in the game
+    # in the native run 029; NOT seen from here): the main quest's stage 31 and the caravan saved (1).
+    # The script says the same of itself (Act1Walk.psc, the end of CallSheriffHelp). The logic model
+    # has no event for this road, so the person's step is taken by hand and the model is not asked.
+    HELP_DONE = "The Cutters have left. Take Gantt's dispatch to Pritchard in Mercy."
+    HELP_NOT_DONE = ("Pritchard cannot reach the wagon from here.", "The road isn't clear enough to call Pritchard.",
+                     "Pritchard couldn't complete his approach.", "The wagon is still held.",
+                     "The Cutters haven't all left the wagon.")
+
+    def call_for_help(self, scripts=SCRIPTS):
+        """Presses "[Call for help]" and answers the sheriff's warning, a page of one button that is
+        read here before it is answered. What then is so, for the contract to be held against."""
+        p = Person(self, coin=NO_COIN, scripts=scripts)
+        p.to_the_ambush()
         warning = p.s.forms[MSG + "SheriffWarning"]
         self.assertEqual([b["Text"] for b in warning.buttons], ["Continue"])
         p.s.answers = {HOLD: [p.hold["help"]], MSG + "SheriffWarning": [0]}
@@ -390,16 +487,53 @@ class TheFiveRoads(unittest.TestCase):
         p.s.walk_to(REF + "Dunmore")
         p.s.press_activate(REF + "Dunmore")
         p.pause()
-        self.assertEqual(self.pressed(p, "help"), "[Call for help] Sheriff! Over here!")
-        self.assertEqual(p.s.boxes_answered[before:], [(HOLD, 0), (MSG + "SheriffWarning", 0)])
-        self.assertEqual(p.s.answers, {HOLD: [], MSG + "SheriffWarning": []})
-        self.assertFalse(p.s.player_in_combat())
-        self.assertNotIn(37, p.s.quests["TLM_MQ01"].done)
-        self.assertNotIn("DunmoreTurns", p.shown())
+        done = p.s.quests["TLM_MQ01"].done
+        return {"pressed": p.s.forms[HOLD].buttons[p.s.boxes_answered[before][1]]["Text"],
+                "boxes": p.s.boxes_answered[before:], "unanswered": {m: b for m, b in p.s.answers.items() if b},
+                "stage 31": 31 in done, "stage 37": 37 in done, "outcome": p.g("TLM_G_CaravanOutcome"),
+                "combat": p.s.player_in_combat(), "turns": "DunmoreTurns" in p.shown(),
+                "told done": self.HELP_DONE in p.s.notifications,
+                "told not done": [n for n in p.s.notifications if n.startswith(self.HELP_NOT_DONE)],
+                "fades": [c["out"] for c in p.s.fade_calls], "held": p.s.fade_left_held(),
+                "dunmore dead": p.s.placed[REF + "Dunmore"].dead}
+
+    def assert_help_contract(self, got):
+        self.assertEqual(got["pressed"], "[Call for help] Sheriff! Over here!")
+        self.assertEqual(got["boxes"], [(HOLD, 0), (MSG + "SheriffWarning", 0)])
+        self.assertEqual(got["unanswered"], {})
+        # The approved outcome: stage 31 and the caravan saved, with no fight.
+        self.assertTrue(got["stage 31"], "the main quest's stage 31 is not set")
+        self.assertEqual(got["outcome"], 1, "the caravan is not saved")
+        self.assertFalse(got["stage 37"], "the fight stage is set")
+        self.assertFalse(got["combat"])
+        self.assertFalse(got["turns"])
+        self.assertFalse(got["dunmore dead"])
+        self.assertTrue(got["told done"])
+        self.assertEqual(got["told not done"], [])
         # Every fade asked for was asked back (the calls only; nothing is drawn).
-        asked = [c["out"] for c in p.s.fade_calls]
-        self.assertTrue(asked and asked == [True, False] * (len(asked) // 2))
-        self.assertFalse(p.s.fade_left_held())
+        self.assertTrue(got["fades"] and got["fades"] == [True, False] * (len(got["fades"]) // 2))
+        self.assertFalse(got["held"])
+
+    def test_call_for_help_saves_the_caravan_at_stage_31(self):
+        self.assert_help_contract(self.call_for_help())
+
+    def test_a_broken_help_road_is_caught(self):
+        # In each of these TalkDunmore is as it was, so the pairing is proven and the person plays;
+        # it is the outcome that is wrong, and the contract above that says so.
+        saved = (' TLM_MQ01.SetStage(31)\n If Outcome() == OUT_SAVED\n  Debug.Notification("The Cutters have left.',
+                 ' If Outcome() == OUT_SAVED\n  Debug.Notification("The Cutters have left.')
+        fight = (saved[0], saved[0].replace("SetStage(31)", "SetStage(37)"))
+        unwarned = (" int acknowledged = ShowLine(SaySheriffWarning)\n", " int acknowledged = 0\n")
+        for name, change, wrong in (
+                ("the outcome is never recorded", saved, {"stage 31": False, "outcome": 0, "told done": False}),
+                ("the help ends in the fight", fight, {"stage 31": False, "stage 37": True, "combat": True, "turns": False}),
+                ("the sheriff's warning is never shown", unwarned, {"boxes": [(HOLD, 0)], "unanswered": {MSG + "SheriffWarning": [0]}})):
+            with self.subTest(broken=name):
+                got = self.call_for_help(scripts_with(change))
+                for what, value in wrong.items():
+                    self.assertEqual(got[what], value, what)
+                with self.assertRaises(AssertionError):
+                    self.assert_help_contract(got)
 
     def test_no_road_shares_a_button(self):
         self.assertEqual(sorted(ROADS.values()), [0, 1, 2, 3, 4])

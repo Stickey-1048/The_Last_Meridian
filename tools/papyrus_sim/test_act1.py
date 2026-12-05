@@ -229,6 +229,9 @@ class Person:
         # these scripts do with it (dunmore_pairing.py; refused otherwise).
         plugin, _, self.hold = dunmore_pairing.paired_plugin(PLUGIN, scripts)
         s = Session(scripts, plugin, VANILLA, NATIVES)
+        # Whatever is about to answer the hold-up box is checked as the box
+        # opens, also an answer put straight into s.answers.
+        dunmore_pairing.guard(s, self.hold)
         s.enable_seconds = {}            # nobody waits for the people in these tests
         s.random_int = coin
         s.set_global("TLM_G_DevScenario", PLAY)
@@ -260,15 +263,12 @@ class Person:
         boxes that open: answers are for the first section's own lines
         (without their prefix), boxes for any other message by its full id."""
         waiting = {MSG + m: list(b) for m, b in (answers or {}).items()}
-        if MSG + "DunmoreHold" in waiting:
-            # By road ("leave", "risk", ...), never by number: the number is
-            # the proven pairing's to give.
-            for road in waiting[MSG + "DunmoreHold"]:
-                if road not in self.hold:
-                    raise dunmore_pairing.PairingError("the hold-up menu is answered by road %r, not by %r"
-                                                       % (sorted(self.hold), road))
-            waiting[MSG + "DunmoreHold"] = [self.hold[road] for road in waiting[MSG + "DunmoreHold"]]
         waiting.update({m: list(b) for m, b in (boxes or {}).items()})
+        if MSG + "DunmoreHold" in waiting:
+            # By road ("leave", "risk", ...), never by a bare number, whether
+            # the menu is named short or in full: the number is the proven
+            # pairing's to give. A number on purpose is dunmore_pairing.RawButton.
+            waiting[MSG + "DunmoreHold"] = [dunmore_pairing.button_for(self.hold, a) for a in waiting[MSG + "DunmoreHold"]]
         self.s.answers = waiting
         before = len(self.s.boxes_answered)
         self.s.walk_to(REF + what)
