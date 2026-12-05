@@ -1,6 +1,61 @@
 {
  "_note": "Signatures of the Fallout 4 Papyrus natives this project calls, as documented on the Creation Kit wiki (fetched 2026-11-11). Used by tools/check_consistency.py. Documentation-level check only: nothing here has been compiled.",
  "natives": {
+  "GetRace": [
+   {
+    "global": false,
+    "kind": "function",
+    "max_args": 0,
+    "min_args": 0,
+    "owner": "Actor",
+    "params": [],
+    "returns": "Race",
+    "source": "Local official Creation Kit Base/Actor.psc line269; SHA256 29427636973362B2830584B4BB2399AE555A0F201D0D28777122F190D5F88F4F"
+   }
+  ],
+  "SetActive": [
+   {
+    "global": false,
+    "kind": "function",
+    "max_args": 1,
+    "min_args": 0,
+    "owner": "Quest",
+    "params": [
+     "bool abActive = true"
+    ],
+    "returns": "",
+    "source": "Local official Creation Kit Base/Quest.psc line156; SHA256 6414F8468913BD6897995FE9F0D0FF2B3C9DDA13AD05CAA57A05464AF93BA777"
+   }
+  ],
+  "IsActive": [
+   {
+    "global": false,
+    "kind": "function",
+    "max_args": 0,
+    "min_args": 0,
+    "owner": "Quest",
+    "params": [],
+    "returns": "bool",
+    "source": "Local official Creation Kit Base/Quest.psc line120; SHA256 6414F8468913BD6897995FE9F0D0FF2B3C9DDA13AD05CAA57A05464AF93BA777"
+   }
+  ],
+  "Say": [
+   {
+    "global": false,
+    "kind": "function",
+    "max_args": 4,
+    "min_args": 1,
+    "owner": "ObjectReference",
+    "params": [
+     "Topic akTopicToSay",
+     "Actor akActorToSpeakAs = None",
+     "bool abSpeakInPlayersHead = false",
+     "ObjectReference akTarget = None"
+    ],
+    "returns": "",
+    "source": "Local official Creation Kit Base/ObjectReference.psc line787; SHA256 6AA90E39DCD3D89D371E7EFA6355278DC41E555CA6485671A87D5BAF92C50A22"
+   }
+  ],
   "IsInMenuMode": [
    {
     "global": true,
