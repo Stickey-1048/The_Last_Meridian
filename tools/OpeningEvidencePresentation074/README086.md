@@ -2,7 +2,7 @@
 
 This separate source step changes only XYZ on existing REFRs `000901:TLMWorldSlice.esp` (journal) and `000902:TLMWorldSlice.esp` (maintenance ledger). They move from the crate's cropped front edge toward sideboard gaps. All angles, scales, models, labels, callbacks, quests, aliases, sounds, body, crate and primary dispatch stay unchanged. No new references or stock assets are supplied.
 
-Root's subsequent087 native view and independent review accepted an improvement: **one paper fully visible, the other partial**. It does not establish both-paper discovery, independent targeting, readable content or a texture/Havok repair. Preserve this limited appearance result separately from the earlier079 layout and080 flat-part result.
+Root's subsequent087 native view and independent review accepted an improvement: **one paper clearly visible beside the case, the other only partial**. It does not establish an unobscured whole-paper view, both-paper discovery, independent targeting, readable content or a texture/Havok repair. Preserve this limited appearance result separately from the earlier079 layout and080 flat-part result.
 
 ## Reproduce without installation
 
