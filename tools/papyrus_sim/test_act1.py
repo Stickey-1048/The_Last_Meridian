@@ -1105,12 +1105,16 @@ class TheLinesAndTheScript(unittest.TestCase):
             self.assertIn(name, body, "%s is never shown" % name)
 
     def test_every_road_played_here_shows_every_line(self):
-        # Kept by hand: the lines no test above brings up. None.
+        # Ordinary lines stay here; only the staged warning has a dedicated owner.
         tests = Path(__file__).read_text()
         for m in self.data["Messages"]:
             if m["EditorId"].startswith(MSG):
                 name = m["EditorId"][len(MSG):]
-                self.assertIn('"%s"' % name, tests, "no test here brings up the line %s" % name)
+                if name == "SheriffWarning":
+                    owner = Path(__file__).with_name("test_dunmore_pairing.py").read_text()
+                    self.assertIn('"%s"' % name, owner, "no dedicated test brings up the line %s" % name)
+                else:
+                    self.assertIn('"%s"' % name, tests, "no test here brings up the line %s" % name)
 
     def test_the_two_scripts_agree_on_who_is_who(self):
         import re
@@ -1128,10 +1132,13 @@ class TheLinesAndTheScript(unittest.TestCase):
                 for word in ("Deep", "Meridian", "MERIDIAN", "Rider", "Charter", "Open Ledger", "vault", "Vault", "%"):
                     self.assertNotIn(word, m["Text"], m["EditorId"])
 
-    def test_the_boxes_have_no_more_than_four_buttons(self):
+    def test_box_limits_allow_only_the_reviewed_five_choice_dunmore_menu(self):
         for m in self.data["Messages"]:
             if m["EditorId"].startswith(MSG) and m["Box"]:
-                self.assertTrue(1 <= len(m["Buttons"]) <= 4, m["EditorId"])
+                if m["EditorId"] == MSG + "DunmoreHold":
+                    self.assertEqual(len(m["Buttons"]), 5, m["EditorId"])
+                else:
+                    self.assertTrue(1 <= len(m["Buttons"]) <= 4, m["EditorId"])
                 self.assertTrue(all(not b["Conditions"] for b in m["Buttons"]), m["EditorId"])
 
     def test_dunmore_buttons_disclose_combat_and_leave_routes(self):
