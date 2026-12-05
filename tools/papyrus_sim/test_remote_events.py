@@ -321,27 +321,65 @@ class TheStandIn(unittest.TestCase):
         p.step(0.1)
         self.assertEqual((p.v("activated"), p.v("lastActivator"), p.v("heard")), (1, p.s.player, 0))
 
-    def test_a_handler_qualified_with_a_type_that_does_not_declare_the_event_is_refused(self):
+    def test_a_handler_qualified_with_a_type_that_inherits_the_event_is_refused(self):
+        """The one refusal: the table records OnActivate on ObjectReference, and Actor extends it."""
         activate = "(%s akSender, ObjectReference akActionRef)"
-        for name, lines, said in (
-                ("Actor.OnActivate", ("Event Actor.OnActivate" + activate % "Actor", "EndEvent"),
-                 "Actor.OnActivate: the event OnActivate is declared on objectreference"),
-                ("Actor.OnActivate beside the right one",
-                 ("Event ObjectReference.OnActivate" + activate % "ObjectReference", "EndEvent",
-                  "Event Actor.OnActivate" + activate % "Actor", "EndEvent"),
-                 "Actor.OnActivate: the event OnActivate is declared on objectreference"),
-                ("Quest.OnActivate", ("Event Quest.OnActivate" + activate % "Quest", "EndEvent"),
-                 "Quest.OnActivate: the event OnActivate is declared on objectreference"),
-                ("ObjectReference.OnPlayerLoadGame", ("Event ObjectReference.OnPlayerLoadGame(ObjectReference akSender)", "EndEvent"),
-                 "ObjectReference.OnPlayerLoadGame: the event OnPlayerLoadGame is declared on actor"),
-                ("ReferenceAlias.OnDeath", ("Event ReferenceAlias.OnDeath(ReferenceAlias akSender, Actor akKiller)", "EndEvent"),
-                 "ReferenceAlias.OnDeath: the event OnDeath is declared on actor"),
-                ("ScriptObject.OnPlayerLoadGame", ("Event ScriptObject.OnPlayerLoadGame(ScriptObject akSender)", "EndEvent"),
-                 "is declared on actor")):
+        for name, lines in (
+                ("alone", ("Event Actor.OnActivate" + activate % "Actor", "EndEvent")),
+                ("beside the right one", ("Event ObjectReference.OnActivate" + activate % "ObjectReference", "EndEvent",
+                                          "Event Actor.OnActivate" + activate % "Actor", "EndEvent"))):
             with self.subTest(name):
                 with self.assertRaises(sim.SimError) as refused:
                     loaded(*lines)
-                self.assertIn(said, str(refused.exception))
+                self.assertIn("Actor.OnActivate: Actor inherits the event OnActivate from objectreference, which declares it",
+                              str(refused.exception))
+
+    def test_a_valid_alias_qualifier_the_table_does_not_record_is_not_refused(self):
+        """Reported in review from the SDK (not read here): ReferenceAlias.psc declares OnDeath and
+        OnActivate of its own, and ScriptObject.psc's own example is "Event ReferenceAlias.OnDeath(
+        ReferenceAlias akSender, Actor akKiller)". The table records OnDeath on Actor and OnActivate on
+        ObjectReference only. That is no proof against these handlers, and they are loaded."""
+        s = loaded("Event ReferenceAlias.OnDeath(ReferenceAlias akSender, Actor akKiller)", "EndEvent",
+                   "Event ReferenceAlias.OnActivate(ReferenceAlias akSender, ObjectReference akActionRef)", "EndEvent",
+                   "Event Actor.OnDeath(Actor akSender, Actor akKiller)", "EndEvent",
+                   "Event ObjectReference.OnActivate(ObjectReference akSender, ObjectReference akActionRef)", "EndEvent")
+        self.assertEqual(sorted(s.quests[QUEST].scripts[0].script.functions),
+                         ["actor.ondeath", "objectreference.onactivate", "referencealias.onactivate", "referencealias.ondeath"])
+
+    def test_a_qualifier_the_table_cannot_judge_is_loaded_and_not_judged(self):
+        """Not recorded, and not below a recorded declarer: the table says nothing either way."""
+        for lines in (("Event Quest.OnActivate(Quest akSender, ObjectReference akActionRef)", "EndEvent"),
+                      ("Event ObjectReference.OnPlayerLoadGame(ObjectReference akSender)", "EndEvent"),
+                      ("Event ScriptObject.OnPlayerLoadGame(ScriptObject akSender)", "EndEvent"),
+                      ("Event Actor.OnTimer(Actor akSender, int aiTimerID)", "EndEvent"),
+                      ("Event ObjectReference.OnItemAdded(ObjectReference akSender, Form a, int b, ObjectReference c, ObjectReference d)", "EndEvent")):
+            with self.subTest(lines[0]):
+                self.assertEqual(loaded(*lines).remote_events, [])
+
+    def test_an_aliass_remote_event_is_not_modelled_and_is_not_called_invalid(self):
+        s = loaded("Function Listen(ReferenceAlias who)", ' RegisterForRemoteEvent(who,"OnDeath")', "EndFunction",
+                   "Event ReferenceAlias.OnDeath(ReferenceAlias akSender, Actor akKiller)", "EndEvent")
+        inst = s.quests[QUEST].scripts[0]
+        alias = sim.Alias(s.quests[QUEST], {"Id": 7, "Name": "Somebody", "Flags": [], "Fill": None})
+        s.spawn(s.call(inst, inst.script.functions["listen"], [alias]), "Listen")
+        with self.assertRaises(sim.SimError) as stopped:
+            s.run(s.now + 0.1)
+        self.assertIn("the stand-in sends remote events of references only", str(stopped.exception))
+        for word in ("refuse", "invalid", "declares it"):
+            self.assertNotIn(word, str(stopped.exception))
+        self.assertEqual(s.remote_events, [])
+
+    def test_a_registration_only_an_unjudged_handler_could_hear_is_not_modelled(self):
+        """Never kept and silently left unanswered."""
+        s = loaded("Function Listen(Actor who)", ' RegisterForRemoteEvent(who,"OnDeath")', "EndFunction",
+                   "Event ReferenceAlias.OnDeath(ReferenceAlias akSender, Actor akKiller)", "EndEvent")
+        inst = s.quests[QUEST].scripts[0]
+        s.spawn(s.call(inst, inst.script.functions["listen"], [s.player]), "Listen")
+        with self.assertRaises(sim.SimError) as stopped:
+            s.run(s.now + 0.1)
+        self.assertIn("is qualified with ReferenceAlias; the stand-in calls only one qualified with actor", str(stopped.exception))
+        self.assertIn("this does not say the game refuses that handler", str(stopped.exception))
+        self.assertEqual(s.remote_events, [])
 
     def test_the_handlers_the_declarations_allow_are_loaded(self):
         s = loaded("Event Actor.OnPlayerLoadGame(Actor akSender)", "EndEvent",
@@ -372,7 +410,8 @@ class TheStandIn(unittest.TestCase):
         thing = sim.ObjectReference(sim.Form("Something", "MiscItem", has_model=True))
         with self.assertRaises(sim.SimError) as refused:
             p.call("ListenForLoadOn", thing)                      # OnPlayerLoadGame is Actor's; this is no actor
-        self.assertIn("the event is declared on actor, which this object is not", str(refused.exception))
+        self.assertIn("the table records the event on actor only, and this object is none of those", str(refused.exception))
+        self.assertIn("this does not say the game refuses it", str(refused.exception))
         self.assertEqual(p.s.remote_events, [])
         p.call("ListenForActivation", thing)                      # OnActivate is ObjectReference's
         self.assertEqual(len(p.s.remote_events), 1)
@@ -444,15 +483,19 @@ class TheStandIn(unittest.TestCase):
         p.load()
         self.assertEqual((p.v("heard"), p.v("remote", p.on_alias)), (1, 0))
 
-    def test_an_event_sent_before_the_stop_is_not_heard_after_it(self):
+    def test_an_event_on_its_way_when_the_quest_stops_still_arrives(self):
+        """[assumed, and a choice, in sim.py] who hears an event is settled when it is sent. The
+        game may drop it instead; neither has been seen. What is certain here is the rest: the
+        registration is gone, and an event sent after the stop is not heard."""
         p = Probe()
         p.call("Listen", p.s.player)
-        p.s.actor_event(p.s.player, "OnPlayerLoadGame", [], 1.0)
+        p.s.actor_event(p.s.player, "OnPlayerLoadGame", [], 1.0)      # on its way: due in one second
+        p.call("Halt")                                                # the stop comes first, a tenth of a second in
+        self.assertEqual((p.v("heard"), p.s.remote_events, p.quest.running), (0, [], False))
         p.step(2.0)
-        self.assertEqual(p.v("heard"), 1)
-        p.call("Halt")
+        self.assertEqual(p.v("heard"), 1)                             # the one sent before the stop
         p.load()
-        self.assertEqual((p.v("heard"), p.s.remote_events), (1, []))
+        self.assertEqual((p.v("heard"), p.s.remote_events), (1, []))  # one sent after it: nobody is registered
 
     def test_a_script_of_a_stopped_quest_cannot_register(self):
         p = Probe()
