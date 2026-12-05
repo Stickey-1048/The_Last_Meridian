@@ -252,6 +252,7 @@ class TheParser(unittest.TestCase):
                     if fn.source_type is not None:
                         found.setdefault(name, []).append(fn.name)
         self.assertEqual(found, {"tlm:act1walk": ["Actor.OnPlayerLoadGame"], "tlm:openingprologue": ["Actor.OnPlayerLoadGame"],
+                                 "tlm:nightmailwalk": ["Actor.OnPlayerLoadGame"],
                                  "tlmqa:openingaudit": ["Actor.OnPlayerLoadGame", "ObjectReference.OnItemAdded", "ObjectReference.OnItemRemoved"]})
 
 

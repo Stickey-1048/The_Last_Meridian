@@ -36,5 +36,16 @@
     "An earlier265 trial stalled on loading; unchangedQA260 comparison passed, without proving root cause.",
     "Return loading took roughly two minutes.",
     "Repository CI remains failing; native route result does not supersede CI."
-  ]
+  ],
+  "subsequentRetention269": {
+    "testedAddonAndRuntimeRetainedExact": true,
+    "productFiles": 75,
+    "changedOrAddedProductFiles": 5,
+    "otherProductFilesUnchanged": 70,
+    "privateProfileFilesUnchanged": 6,
+    "selectedRegularFilesProtected": 555,
+    "changedRegularFiles": 0,
+    "temporaryQAAndStartupOff": true,
+    "fullOpeningAccepted": false
+  }
 }

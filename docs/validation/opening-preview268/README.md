@@ -2,7 +2,7 @@
 
 The player can follow Pritchard's rail directions, explicitly travel to the outdoor Iron Junction preview, acknowledge Gussie's introduction, and use the normal return control to reach Mercy Crossing. The corrected journal hides and completes the yardmaster objective. This visit neither assigns nor resolves the Night Mail job.
 
-Root operated the real visible dialogue buttons. The private test helper staged the player at existing interactions; this is not a physical walkthrough. Compiler and fifteen focused source tests passed separately. Independent actual review is required before retaining the private component.
+Root operated the real visible dialogue buttons. The private test helper staged the player at existing interactions; this is not a physical walkthrough. Compiler and fifteen focused source tests passed separately. Independent actual and installer reviews accepted this limited result. The separately installed private development269 keeps exactly the tested addon and journal runtime, with the three sign assets:75 product files, the other70 unchanged, and temporary QA/startup removed. This does not certify the full opening.
 
 ![Complete rail directions](rail-directions.jpg)
 

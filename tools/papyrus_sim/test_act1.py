@@ -999,11 +999,46 @@ class WhatThePlayCatches(unittest.TestCase):
             p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
 
     def test_walking_on_that_settles_something(self):
-        marker = '\t; "[Leave] I\'m walking away.": the same non-escalating exit.'
-        scripts = changed_scripts("Act1Walk.psc", marker, "\tIf answer == 3\n\t\tTLM_MQ01.SetStage(32)\n\tEndIf\n" + marker)
-        p = self.road(scripts)
-        with self.assertRaises(AssertionError):
+        from sim import parsed
+        # First prove and play the current peaceful button with unmodified scripts.
+        quiet = self.road(SCRIPTS)
+        quiet.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertEqual(quiet.g("TLM_G_CaravanOutcome"), 0)
+        self.assertNotIn(32, quiet.s.quests["TLM_MQ01"].done)
+        self.assertFalse(quiet.s.player.combat_target)
+        self.assertTrue(all(not quiet.s.placed[REF + name].combat_target
+                            for name in ("Dunmore", "Cutter1", "Cutter2", "Cutter3")))
+        marker = '\t; "[Leave the caravan] I\'m walking away.": the same non-escalating exit.'
+        scripts = changed_scripts("Act1Walk.psc", marker, "\tIf answer == 1\n\t\tTLM_MQ01.SetStage(32)\n\tEndIf\n" + marker)
+        self.addCleanup(shutil.rmtree, scripts)
+        p = self.road(SCRIPTS)
+        self.assertEqual(int(p.hold["leave"]), 1)
+        # Inject only into this test instance AFTER the real menu pairing is proven.
+        # Otherwise the pairing precheck, rather than actual play, rejects the fault.
+        walks = [i for i in p.s.quests["TLM_A1"].scripts if i.script.name.lower() == "tlm:act1walk"]
+        self.assertEqual(len(walks), 1)
+        walk = walks[0]
+        definitions_before = dict(p.s.scripts)
+        instances_before = [(i, i.script) for q in p.s.quests.values()
+                            for i in q.scripts + [s for a in q.aliases.values() for s in a.scripts]]
+        props_before, vars_before = walk.props, walk.vars
+        mutant = parsed(scripts)["tlm:act1walk"]
+        # Keep this session's identity-based casts consistent with its one replaced instance.
+        p.s.scripts = dict(p.s.scripts)
+        p.s.scripts["tlm:act1walk"] = mutant
+        walk.script = mutant
+        self.assertEqual([n for n, definition in definitions_before.items()
+                          if p.s.scripts[n] is not definition], ["tlm:act1walk"])
+        self.assertIs(parsed(SCRIPTS)["tlm:act1walk"], definitions_before["tlm:act1walk"])
+        self.assertTrue(all(i.script is definition for i, definition in instances_before if i is not walk))
+        self.assertIs(walk.script, p.s.scripts["tlm:act1walk"])
+        self.assertIs(walk.props, props_before)
+        self.assertIs(walk.vars, vars_before)
+        with self.assertRaisesRegex(AssertionError, "pressed Dunmore"):
             p.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertIn((MSG + "DunmoreHold", 1), p.s.boxes_answered, "the paired leave button must be answered")
+        self.assertIn(32, p.s.quests["TLM_MQ01"].done, "the fault must actually execute")
+        self.assertFalse([line for line in p.s.papyrus_log if line.startswith("error:")])
 
     def test_a_share_paid_whatever_became_of_the_deal(self):
         # The player says "Done.", and before the deal is struck the wagon is
@@ -1115,7 +1150,7 @@ class TheLinesAndTheScript(unittest.TestCase):
             message = messages[MSG + name]
             # GREENWATER-STORY-001 (order, item 1): in this candidate one later road is playable, and the
             # first section's own ending says so instead of saying that none is.
-            self.assertTrue(message["Text"].endswith('"\n\n[Opening complete. Three roads and Four Flags entry are available.]'), message["Text"])
+            self.assertTrue(message["Text"].endswith('"\n\n[Speak to Pritchard again for directions to the three roads.]'), message["Text"])
             self.assertNotIn('Later routes are not playable', message["Text"])
             self.assertLessEqual(len(message["Text"].encode('ascii')), 240, name)
             expected = ["Continue"] + (["There's something else from that train."] if name.endswith("AndMore") else [])
