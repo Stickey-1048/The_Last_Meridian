@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base095SHA256": "A7557399DD1325DE9F84580A5D0193F9274C5E27F62481AE57AFFB72B8698A1A",
+  "target106SHA256": "D18A69CFBFC07C18826E349C8AE8C6E3B27BB86E04839FD0BDFE8B862BCEB600",
+  "beforeBytes": 676220,
+  "afterBytes": 676843,
+  "templateFormKey": "000850:TLMCommonwealthOpening141.esp",
+  "templateRecordSHA256": "862F33C6E0B994C5A717AD16F6120984C179F1663BAB6F0439950971A710B808",
+  "beforeHeaderSHA256": "A62D5FCEF3D011BD816EC0E388940DC3A1F9544E3708F09B7BB433CAF1984AA1",
+  "afterHeaderSHA256": "99E0B2B428D8AD39B0C8FF920F9D6FEA2B8516EBB5AC76BCCD2EE62A24C74788",
+  "records": [
+    {
+      "formKey": "00088A:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_LowerLip",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89240.0,
+        71490.0,
+        7467.06884765625,
+        -0.1904657632112503,
+        0.04344164580106735,
+        0.10000000149011612
+      ],
+      "scaleF32": 0.27000001072883606,
+      "recordSHA256": "AE120DC58D7F2B82966E9E0DFFA14A97EA5CDE9229EE085F138CDA7FB2FC1077"
+    },
+    {
+      "formKey": "00088B:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_RoadsideLip",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89198.0,
+        71548.0,
+        7482.9345703125,
+        -0.2776341438293457,
+        -0.12750102579593658,
+        1.350000023841858
+      ],
+      "scaleF32": 0.25,
+      "recordSHA256": "817FB0E1B9D13678148D783FC6395400F4DD678A491C62413C8FBC36BDF68D8C"
+    },
+    {
+      "formKey": "00088C:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_BendToe",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89282.0,
+        71602.0,
+        7488.97705078125,
+        -0.36526089906692505,
+        0.3116147220134735,
+        -0.699999988079071
+      ],
+      "scaleF32": 0.2800000011920929,
+      "recordSHA256": "B699DCFD4B121A16781459F078D1988C6AE76F02A9DC372B18A6DFCBB6B86076"
+    },
+    {
+      "formKey": "00088D:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_RockSide",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89298.0,
+        71662.0,
+        7509.7646484375,
+        -0.1733371466398239,
+        -0.3093547224998474,
+        2.0999999046325684
+      ],
+      "scaleF32": 0.30000001192092896,
+      "recordSHA256": "13569777EEBA06E997EBD8BDF7F6BC1DF5545AF308AC7AF24943D186ADB6C146"
+    },
+    {
+      "formKey": "00088E:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_UpperRise",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89322.0,
+        71730.0,
+        7543.36767578125,
+        -0.5035789608955383,
+        -0.06892995536327362,
+        0.6000000238418579
+      ],
+      "scaleF32": 0.44999998807907104,
+      "recordSHA256": "F814B0A2A57FEDC3F416C719FB3CBE3814882CE8B7FCB7E76362573DCCB32AF7"
+    },
+    {
+      "formKey": "00088F:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_VERGE106_WoodlandLandmark",
+      "baseFormKey": "02F79B:Fallout4.esm",
+      "poseF32": [
+        -89310.0,
+        71825.0,
+        7601.98681640625,
+        0.2214253693819046,
+        0.16418170928955078,
+        -1.399999976158142
+      ],
+      "scaleF32": 1.0,
+      "recordSHA256": "333E34716792E127D6955678772793A15AB7BD746B121D544E41A44FFF07A581"
+    }
+  ]
+}
