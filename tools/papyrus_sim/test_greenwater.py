@@ -1090,8 +1090,8 @@ class AtMercy(unittest.TestCase):
             for phrase in stale:
                 self.assertNotIn(phrase, text, name)
         self.assertTrue(texts["TLM_MSG_MB_Hub"].endswith("[Mercy briefing. Three roads and the qualified Four Flags entry are available.]"))
-        self.assertTrue(texts["TLM_MSG_MB_HandOff"].endswith("[Opening complete. Ask for briefings or use a story test point.]"))
-        self.assertTrue(texts[MSG + "PritchardAfter"].endswith("[Opening complete. Three roads and Four Flags entry are available.]"))
+        self.assertTrue(texts["TLM_MSG_MB_HandOff"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
+        self.assertTrue(texts[MSG + "PritchardAfter"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
         self.assertIn("Three roads are playable. Four Flags entry is available after the first section.", texts[G + "AskTravel"])
         briefing = [q for q in json.loads(PLUGIN.read_text())["Quests"] if q["EditorId"] == "TLM_MercyBriefing"][0]
         self.assertEqual([s["Log"] for s in briefing["Stages"]],
