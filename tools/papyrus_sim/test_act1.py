@@ -1160,7 +1160,7 @@ class TheLinesAndTheScript(unittest.TestCase):
             self.assertTrue(message["Text"].endswith('"\n\n[Speak to Pritchard again for directions to the three roads.]'), message["Text"])
             self.assertNotIn('Later routes are not playable', message["Text"])
             self.assertLessEqual(len(message["Text"].encode('ascii')), 240, name)
-            expected = ["Continue"] + (["There's something else from that train."] if name.endswith("AndMore") else [])
+            expected = ["Continue"] + (["[Optional] Report the maintenance ledger."] if name.endswith("AndMore") else [])
             self.assertEqual([b["Text"] for b in message["Buttons"]], expected)
 
 

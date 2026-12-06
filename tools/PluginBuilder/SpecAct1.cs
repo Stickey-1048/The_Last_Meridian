@@ -146,7 +146,7 @@ public static class Act1
 
     const string GoOn = "Continue";
     const string Silent = "(Say nothing)";
-    const string More = "There's something else from that train.";      // design (TLM_SQ01 section 6, A)
+    const string More = "[Optional] Report the maintenance ledger.";      // design (TLM_SQ01 section 6, A)
     const string Marshals = "The line keeps losing marshals. ";         // design: how every debrief begins
 
     static MessageSpec Says(string id, string who, string line, params string[] buttons) =>

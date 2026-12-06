@@ -1,0 +1,46 @@
+{
+  "scope": "One unvoiced optional evidence-report button; source-only development acceptance",
+  "changedMasterForm": "01000869",
+  "changedField": "second ITXT only",
+  "newLabel": "[Optional] Report the maintenance ledger.",
+  "asciiCharacters": 41,
+  "spokenCaptionAudioButtonsOrderGuardsUnchanged": true,
+  "otherTwoAlreadyClearMessagesUnchanged": [
+    "0100085B",
+    "0100085E"
+  ],
+  "parentAddon": "AD8738F1E39A656FEA9B3C4ED9754DBD8C05BA6A4BD81F49E8E87FD879C8A154",
+  "candidateAddon": "8C3620915F0C718090D1A73EC43337BA5DEA1B1A65B14B10F420D53BA3B3DB48",
+  "canonicalSpecLF": "9F3D246FBF826CD04ABD7B16EFFDE50F24F8CE954200AD4FB17924D6A697ECFF",
+  "goldenReportLF": "DC7081B0CBC6216A38888901E026A1F638D0F4EB088D1ACB05973AB10E98BB0F",
+  "testExpectedLabelCandidateLF": "F5E70F8A7954A92AB64DCE310CBBE6A50E0F180867A4B61DCDA558B41557E821",
+  "portableValidation": {
+    "exactForwardInverse": true,
+    "wrongParentOccupiedOverrideOccupiedOutputRefused": true,
+    "wrongButtonAndSpokenCaptionMutantsRefused": true,
+    "canonicalBuildSelfcheckReadback": "skeleton and synthetic-master PASS",
+    "goldenReportChangedLines": 3,
+    "existingMenuMethodFreshSkeletonDirectInvocation": "PASS; unrelated actor-placement fixture not invoked",
+    "existingMenuMethodFreshSyntheticOrdinarySetup": "PASS",
+    "oldExpectedLabelAgainstFreshReadback": "intended assertion failure",
+    "existingReportRouteTests": 2,
+    "fullSuiteRun": false
+  },
+  "historicalRetention334": {
+    "manifest": "C0A71C15F333CC1D3A6742D7938D1E140F18157F36126FD6150F2B2554295A56",
+    "resultSHA256": "F640E1AFCC0049EEA95F1E3096359A72332C88B1714A57B762BF4F02D78B6564",
+    "productFiles": 75,
+    "onlyAddonChanged": true,
+    "other74Unchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "protectedRegularFilesUnchanged": 555,
+    "QAandStartupOff": true,
+    "gameAndManagersClosed": true
+  },
+  "nativeCaptionDisplayVerified": false,
+  "nativeInteractionVerified": false,
+  "nativeUnionVerified": false,
+  "physicalTraversalComplete": false,
+  "fullOpeningVerified": false,
+  "newVoiceOrAudioAcceptance": false
+}
