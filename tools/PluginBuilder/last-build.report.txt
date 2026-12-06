@@ -260,7 +260,7 @@ Message (640)
           button 3: "[Leave] I'm walking away."
           button 4: "[Call for help] Sheriff! Over here!"
   00084A  TLM_MSG_A1_DunmoreShare  [box]  "Reese Dunmore: "Half the cargo. The drover won't be a problem.""  title: "Reese Dunmore"
-          button 0: "Take the share."
+          button 0: "[Help rob the wagon] Take the share."
           button 1: "[Leave] No deal. I'm leaving."
   00084B  TLM_MSG_A1_DunmoreBreaks  [box]  "Reese Dunmore: "Not for one wagon. We're gone.""  title: "Reese Dunmore"
           button 0: "Continue"

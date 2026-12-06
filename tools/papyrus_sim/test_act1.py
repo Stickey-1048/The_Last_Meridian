@@ -1149,7 +1149,7 @@ class TheLinesAndTheScript(unittest.TestCase):
             "[Risk combat] Pritchard hangs road-takers. Leave.",
             "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.",
             "[Call for help] Sheriff! Over here!"])
-        self.assertEqual([b["Text"] for b in share], ["Take the share.", "[Leave] No deal. I'm leaving."])
+        self.assertEqual([b["Text"] for b in share], ["[Help rob the wagon] Take the share.", "[Leave] No deal. I'm leaving."])
 
     def test_handoff_and_repeat_talk_explain_the_demo_boundary(self):
         messages = {m["EditorId"]: m for m in self.data["Messages"]}

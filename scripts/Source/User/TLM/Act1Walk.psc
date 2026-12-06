@@ -1620,6 +1620,7 @@ Function CallSheriffHelp()
  EndIf
 
  If !PlayDunmoreYield263(capturedEpoch)
+  NotifySheriffHelpRetry186(capturedEpoch)
   Return
  EndIf
  HelpFade(true)
@@ -2635,4 +2636,24 @@ bool Function FinishedInquiryRoadsContext221(Actor speakerActor,Actor listener,i
   Return false
  EndIf
  Return !inquiryBusy && inquiryRegisterEpoch < 0 && inquiryEpoch == finishedEpoch && !openingVoicePending && openingVoiceInstance < 0 && openingVoiceEpoch == voiceGeneration && inquiryState == 4
+EndFunction
+
+; Deliberate retry only: no voice replay, movement or outcome authority here.
+Function NotifySheriffHelpRetry186(int capturedEpoch)
+ If !helpReturnDue || !HelpRoad() || !HelpRoad().SheriffHelpPending
+  Return
+ EndIf
+ ; Existing full context rejects dead/combat/scene, wrong actors, load epoch,
+ ; resolved outcome, range/cell change and armed confrontation.
+ If !HelpContext(capturedEpoch)
+  Return
+ EndIf
+ int currentOutcome186 = Outcome()
+ bool fighting186 = TLM_MQ01.GetStageDone(37)
+ int currentEpoch186 = HelpRoad().SheriffHelpEpoch
+ bool stillPending186 = HelpRoad().SheriffHelpPending
+ If currentOutcome186 != OUT_NONE || fighting186 || currentEpoch186 != capturedEpoch || helpEpoch != capturedEpoch || !stillPending186 || !helpReturnDue
+  Return
+ EndIf
+ Debug.Notification("The wagon is still held. When everyone is quiet and safe, speak to Dunmore and choose [Call for help] again.")
 EndFunction
