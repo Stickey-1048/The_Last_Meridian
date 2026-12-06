@@ -2896,7 +2896,7 @@ Quest TLM_MQ01  00081A  "Six Rounds to Mercy"  type=MainQuest priority=60 flags=
            TutSixRounds = TLM_MSG_Tut_SixRounds
            MovePlayerOnStart = False
   structure: 20 of 20 stages have one item with its flags subrecord; 2 of 2 objectives have flags; condition marker present
-  stage   10  "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."
+  stage   10  "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence."
   stage   15  "Six rounds in the cylinder. Count them."
   stage   20  "The marshal's dispatch is sealed to the Sheriff of Mercy Crossing."
   stage   30  (Ambush live)
