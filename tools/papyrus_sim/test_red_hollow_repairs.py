@@ -46,7 +46,7 @@ class RescueRecovery(unittest.TestCase):
             if player_surface and mode=='corpse':victim.dead=True  # SEEDED corpse, no death event or killer evidence
             return result
         a.s.n_objectreference_moveto=during_move
-        a.rescue();a.s.n_objectreference_moveto=old
+        a.use('BelowControl',HoistBelow=3,Rescue=0);a.s.n_objectreference_moveto=old
         self.assertEqual(zone(a.s.player.pos),'surface');self.assertEqual(a.g('MinePending'),2)
         self.assertEqual(a.g('Survivors'),10);self.assertEqual(a.g('ShiftSaved'),0)
         return a
@@ -70,8 +70,30 @@ class RescueRecovery(unittest.TestCase):
         self.assertEqual(a.g('MinePending'),2);self.assertEqual(a.g('ObservedDeaths'),0)
         reachable(a,'CageControl',PendingRescue=1)
         self.assertEqual(zone(a.s.player.pos),'below');self.assertEqual(a.g('MinePending'),2)
-        reachable(a,'Roster');self.assertEqual(a.g('ObservedDeaths'),1);self.assertEqual(a.v('minerDeathCauses')[6],3)
-        reachable(a,'BelowControl',HoistBelow=0,Rescue=0)
+        # The corpse was left ABOVE by deliver(); a belowground roster cannot inspect it.
+        reachable(a,'Roster');self.assertEqual(a.g('ObservedDeaths'),0);self.assertEqual(a.v('minerDeathCauses')[6],0)
+        key=('moveto',a.s._whom(a.s.player));a.refuse.add(key)
+        reachable(a,'BelowControl',HoistBelow=1)
+        self.assertEqual(zone(a.s.player.pos),'below');self.assertEqual(a.g('MinePending'),2)
+        self.assertEqual(a.g('ObservedDeaths'),0)
+        epoch=a.walk.vars['aftermathepoch']
+        a.s.ref_event(a.s.player,'OnPlayerLoadGame',[],0);a.wait()
+        self.assertEqual(a.walk.vars['aftermathepoch'],epoch+1)
+        self.assertEqual(zone(a.s.player.pos),'below');self.assertEqual(a.g('MinePending'),2)
+        self.assertEqual(a.g('ObservedDeaths'),0);self.assertFalse(a.v('minerDeathEventSeen')[6])
+        a.refuse.remove(key)
+        reachable(a,'BelowControl',HoistBelow=1)
+        self.assertEqual(zone(a.s.player.pos),'surface');self.assertEqual(a.g('MinePending'),2)
+        self.assertEqual(a.g('ObservedDeaths'),0)
+        reachable(a,'Miner07')
+        # The stand-in's dead-actor Activate opens pockets without alias events.
+        # Explicitly supply the intended OnActivate callback at the reached corpse;
+        # this checks actual guarded inspection code, NOT native event delivery.
+        self.assertEqual(a.g('ObservedDeaths'),0)
+        a.s.ref_event(a.ref('Miner07'),'OnActivate',[a.s.player],0);a.wait()
+        self.assertEqual(a.g('ObservedDeaths'),1);self.assertEqual(a.v('minerDeathCauses')[6],3)
+        self.assertFalse(a.v('minerDeathEventSeen')[6])
+        reachable(a,'CageControl',PendingRescue=0,Rescue=0)
         self.assertEqual(zone(a.s.player.pos),'surface');self.assertEqual(a.g('MinePending'),0)
         for i,pos in delivered.items():self.assertEqual(a.ref('Miner%02d'%i).pos,pos)
         reachable(a,'Resolve',Resolve=2);self.assertEqual(a.g('Mine'),58);self.assertEqual(a.g('Survivors'),10)
@@ -82,6 +104,18 @@ class RescueRecovery(unittest.TestCase):
         seven=next(x for x in a.q.aliases.values() if x.name=='Miner07');seven.ref=None
         reachable(a,'CageControl',PendingRescue=1);reachable(a,'Roster')
         self.assertEqual(a.g('MinePending'),2);self.assertEqual(a.g('ObservedDeaths'),0);self.assertEqual(a.g('Mine'),0)
+
+    def test_send_up_stays_below_until_explicit_return_alone(self):
+        a=Hollow(self);a.below()
+        reachable(a,'BelowControl',HoistBelow=0,Rescue=0)
+        self.assertEqual(zone(a.s.player.pos),'below');self.assertEqual(a.g('MinePending'),0)
+        self.assertEqual(a.g('Survivors'),11);self.assertEqual(a.g('Mine'),0)
+        safe={i:a.ref('Miner%02d'%i).pos for i in range(1,12)}
+        reachable(a,'BelowControl',HoistBelow=1)
+        self.assertEqual(zone(a.s.player.pos),'surface');self.assertEqual(a.g('MinePending'),0)
+        self.assertEqual(a.g('ObservedDeaths'),0);self.assertEqual(a.g('Mine'),0)
+        for i,pos in safe.items():self.assertEqual(a.ref('Miner%02d'%i).pos,pos)
+
 
 
 class PrisonerRestaging(unittest.TestCase):
