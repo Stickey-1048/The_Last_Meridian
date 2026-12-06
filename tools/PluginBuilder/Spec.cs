@@ -489,7 +489,7 @@ public static class Spec
         "TLM_MQ01", "Six Rounds to Mercy", "MainQuest", 60, StartGameEnabled: false,
         Stages: new StageSpec[]
         {
-            new(10, "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."),
+            new(10, "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence."),
             new(15, "Six rounds in the cylinder. Count them."),
             new(20, "The marshal's dispatch is sealed to the Sheriff of Mercy Crossing."),
             new(30, Note: "Ambush live"),
