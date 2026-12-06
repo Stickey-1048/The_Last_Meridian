@@ -750,7 +750,7 @@ Function TalkPritchard(Actor akWho = None)
 		TLM_MQ01.SetStage(50)
 	EndIf
 	If !mainScript || !mainScript.WaitForDeliveryAcknowledgment()
-		Debug.Notification("The caravan handover has not finished. Try again shortly; if it persists, restart this demo.")
+		Debug.Notification("The dispatch handover has not finished. Wait a moment, then speak to Pritchard again.")
 		Return
 	EndIf
 	If !TLM_MQ01.GetStageDone(50)
