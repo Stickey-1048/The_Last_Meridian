@@ -33,7 +33,24 @@ class Guidance(unittest.TestCase):
         a=Hollow(self);a.below();a.use('BelowControl',HoistBelow=1)
         self.assertTrue(self.shown(a,20));self.assertEqual(a.g('Survivors'),0);self.assertEqual(a.g('Mine'),0)
     def test_gallery_has_actual_return_control_target(self):
-        a=Hollow(self);a.below();a.use('Gallery',StageTravel=0);self.assertTrue(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        a=Hollow(self);a.below();a.use('Gallery',StageTravel=0)
+        self.assertTrue(self.shown(a,36));self.assertFalse(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        info=json.loads(PLUGIN.read_text());quest=next(q for q in info['Quests'] if q['EditorId']=='TLM_RH')
+        objectives={o['Index']:o for o in quest['Objectives']}
+        for index,name in ((36,'Dorn'),(80,'FromGallery')):
+            target=objectives[index]['TargetAliases']
+            self.assertEqual(len(target),1)
+            self.assertIs(a.w.aliases[target[0]].ref,a.ref(name))
+        self.assertIn('Return to the Nine level',objectives[80]['Text'])
+        self.assertIn('take the hoist up',objectives[80]['Text'])
+        a.use('Dorn',dorn_door=2)
+        self.assertFalse(self.shown(a,36));self.assertTrue(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        self.assertEqual(a.g('Mine'),0);self.assertEqual(a.g('Survivors'),0)
+        a.use('FromGallery',StageTravel=0)
+        self.assertEqual(a.s.player.pos,a.ref('CageBelow').pos)
+        self.assertIs(a.s.player.cell,a.ref('CageBelow').cell)
+        self.assertFalse(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        self.assertEqual(a.g('Mine'),0);self.assertEqual(a.g('Survivors'),0)
     def test_blast_result_below_directs_return_alone_not_another_rescue(self):
         a=Hollow(self);a.below();a.use('Gallery',StageTravel=0);a.use('Dorn',dorn_door=2)
         a.use('FromGallery',StageTravel=0);a.rescue();a.use('CageControl',Descend=0);a.use('BreakControl',Blast=0)
