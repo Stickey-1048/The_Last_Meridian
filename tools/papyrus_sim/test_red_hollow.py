@@ -190,7 +190,11 @@ class MineRoutes(unittest.TestCase):
         a.rescue();self.assertEqual(a.g('MinePending'),2);self.assertEqual(a.g('Mine'),0)
         first=a.ref('Miner01').pos;a.wait(700);self.assertEqual(a.g('Mine'),0)
         a.refuse.clear();a.use('BelowControl',HoistBelow=0,Rescue=0);self.assertEqual(a.g('Survivors'),11)
-        self.assertNotEqual(first,a.ref('Miner01').pos);self.assertEqual(a.g('MinePending'),0)
+        self.assertEqual(first,a.ref('Miner01').pos)
+        self.assertEqual(a.ref('Miner06').pos,a.ref('Surface06').pos)
+        self.assertEqual(a.v('minerFates')[5],3)
+        self.assertEqual(a.v('minerFates'),[3]*11)
+        self.assertEqual(a.g('MinePending'),0)
     def test_missing_or_disabled_miner_is_not_death_or_success(self):
         for missing in (False,True):
             a=Hollow(self);a.below()
