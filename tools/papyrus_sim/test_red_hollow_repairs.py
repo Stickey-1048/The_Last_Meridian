@@ -181,16 +181,60 @@ class DeathAttribution(unittest.TestCase):
             victim=a.ref('Miner04');victim.protected_override=False
             a.s.n_actor_kill(victim,None,a.s.player if cause==1 else a.ref('Quill') if cause==2 else None);a.wait()
             self.assertEqual(a.v('minerDeathCauses')[3],cause);self.assertTrue(a.v('minerDeathEventSeen')[3]);self.assertNotEqual(a.v('minerfates')[3],4)
-            a.use('CageControl',Descend=0);reachable(a,'Roster')
+            epoch=a.walk.vars['aftermathepoch']
+            a.s.ref_event(a.s.player,'OnPlayerLoadGame',[],0);a.wait()
+            self.assertEqual(a.walk.vars['aftermathepoch'],epoch+1)
+            self.assertEqual(a.v('minerDeathCauses')[3],cause);self.assertNotEqual(a.v('minerfates')[3],4)
+            reachable(a,'CageControl',Descend=0)
+            roster=a.ref('Roster');cell=a.s.player.cell
+            self.assertEqual(roster.cell,cell);self.assertEqual(victim.cell,cell)
+            self.assertEqual(zone(victim.pos),zone(a.s.player.pos))
+            # Same-zone stand-in approach; retain the existing floor Z.
+            approach=(roster.pos[0]+(victim.pos[0]-roster.pos[0])/3,
+                      roster.pos[1]+(victim.pos[1]-roster.pos[1])/3,a.s.player.pos[2])
+            self.assertEqual(zone(a.s.player.pos),zone(approach))
+            a.s.player.pos=approach
+            self.assertEqual(a.s.player.cell,cell)
+            self.assertTrue(a.s.invoke('TLM_RH','Near',[roster]))
+            self.assertTrue(a.s.invoke('TLM_RH','Near',[victim,512.0]))
+            a.answer();a.s.press_activate(R+'Roster');a.wait();a.compare_oracle()
             self.assertEqual(a.v('minerDeathCauses')[3],cause);self.assertEqual(a.v('minerfates')[3],4)
             a.s.invoke('TLM_MQ02C','ObserveDeath',[3]);self.assertEqual(a.v('minerDeathCauses')[3],cause)
             self.assertEqual(a.s.invoke('TLM_MQ02C','DeathCauseCount',[cause]),1)
     def test_corpse_only_is_unknown_and_report_has_separate_current_unknown_count(self):
-        a=Hollow(self);a.below();a.ref('Miner05').dead=True;reachable(a,'Roster')
+        a=Hollow(self);a.below();victim=a.ref('Miner05');victim.dead=True  # SEEDED corpse, no death event
+        roster=a.ref('Roster');cell=a.s.player.cell
+        self.assertEqual(roster.cell,cell);self.assertEqual(victim.cell,cell)
+        self.assertEqual(zone(victim.pos),zone(a.s.player.pos))
+        # Analytic same-zone stand-in approach, not a native geometry/path claim.
+        # This reaches BOTH the actual roster interaction and its 512-unit scan.
+        approach=(roster.pos[0]+(victim.pos[0]-roster.pos[0])/3,
+                  roster.pos[1]+(victim.pos[1]-roster.pos[1])/3,a.s.player.pos[2])
+        self.assertEqual(zone(a.s.player.pos),zone(approach))
+        a.s.player.pos=approach
+        self.assertEqual(a.s.player.cell,cell)
+        self.assertTrue(a.s.invoke('TLM_RH','Near',[roster]))
+        self.assertTrue(a.s.invoke('TLM_RH','Near',[victim,512.0]))
+        a.answer()
+        a.s.press_activate(R+'Roster')
+        a.wait();a.compare_oracle()
+        self.assertFalse(a.v('minerDeathEventSeen')[4])
         self.assertEqual(a.v('minerDeathCauses')[4],3);self.assertEqual(a.s.invoke('TLM_MQ02C','DeathCauseCount',[1]),0);self.assertEqual(a.s.invoke('TLM_MQ02C','DeathCauseCount',[2]),0)
-        reachable(a,'BelowControl',HoistBelow=0,Rescue=0);reachable(a,'Resolve',Resolve=2);a.return_report()
+        reachable(a,'BelowControl',HoistBelow=0,Rescue=0)
+        self.assertEqual(zone(a.s.player.pos),'below');self.assertEqual(a.g('MinePending'),0)
+        self.assertEqual(a.g('Survivors'),10);self.assertEqual(a.g('Mine'),0)
+        reachable(a,'BelowControl',HoistBelow=1)
+        self.assertEqual(zone(a.s.player.pos),'surface')
+        reachable(a,'Resolve',Resolve=2)
+        reported=[];show=a.s.n_message_show
+        def observe_report(message,context,*values):
+            if message.editor_id==P+'ReportFacts':reported.append(tuple(values))
+            return show(message,context,*values)
+        a.s.n_message_show=observe_report
+        a.return_report()
         self.assertEqual(a.g('Reported'),1)
-        text=a.messages[P+'ReportFacts']['Text'];self.assertIn('known nonplayer %g; unknown %g',text)
+        text=a.messages[P+'ReportFacts']['Text'];self.assertIn('player-caused: %.0f; other cause: %.0f; cause unknown: %.0f',text)
+        self.assertEqual(reported,[(10,1,0,0,1)])
         self.assertEqual(a.s.invoke('TLM_MQ02C','DeathCauseCount',[3]),1)
 
 
