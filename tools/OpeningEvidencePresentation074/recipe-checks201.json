@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "exactForwardAndWholeInverse": true,
+    "wrongInputRefused": true,
+    "wrongDirectionRefused": true,
+    "wrongManifestRefused": true,
+    "existingOutputDirectoryRefusedUntouched": true,
+    "CLIInverseExact": true,
+    "ActualLicensedDerivationFourFilesExact205": true
+  },
+  "count": 7,
+  "nativeDerivativesNotIncludedInPacket": true,
+  "noInstalledWrites": true
+}

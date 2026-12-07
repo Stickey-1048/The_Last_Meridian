@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base069SHA256": "620DFC1DFBA321AEE99FA6C60FAD5188B39B677027B2F7D2A0AD3F78C3EB3A63",
+  "target079SHA256": "E3EF2CC595A0D84357B59436A48CFF9769E1B98B7C9C2CAFB485BB751FC3FD84",
+  "bytes": 675893,
+  "records": [
+    {
+      "formKey": "0008FE:TLMWorldSlice.esp",
+      "role": "GanttActor",
+      "recordType": "ACHR",
+      "editorId": "TLM_WS_ST_Marshal",
+      "recordHeaderSHA256": "5E73125BAC3274E61ED7E05A04D91F96A8067E39D28BE2D32AC21C88810617D4",
+      "beforeRecordSHA256": "17BAF12D3EF0545C70A8A4347EB5E73CC7101972FDAA2328D0A1ECF37642C0DE",
+      "afterRecordSHA256": "DE62CB26804BCF76D2CC75AFFCE1B99B91DDAD1B8D70F4F09D94A6B1B662E321",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89494.0,
+        71460.0,
+        7434.70849609375,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "afterPoseF32": [
+        -89480.0,
+        71420.0,
+        7421.60009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    },
+    {
+      "formKey": "000B57:TLMWorldSlice.esp",
+      "role": "WreckMarshalReturnMarker",
+      "recordType": "REFR",
+      "editorId": "TLM_PROLOGUE_WreckMarshalMarker",
+      "recordHeaderSHA256": "C7944F6AE0DCD2628BBAF438FF31D7C37F28BA6413639B201E4D955DA529914F",
+      "beforeRecordSHA256": "DEE3D01F33EA0ECF05DED98E550C8C922523A1F69A55A64976FCFC2F316C1F2D",
+      "afterRecordSHA256": "C1FC9817CEDFD9AE68A08CBBCA3C8887428CDC180AD362A5293128237B64C9AA",
+      "subrecordShape": [
+        [
+          "EDID",
+          32
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89494.0,
+        71460.0,
+        7434.70849609375,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "afterPoseF32": [
+        -89480.0,
+        71420.0,
+        7421.60009765625,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ],
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    },
+    {
+      "formKey": "000901:TLMWorldSlice.esp",
+      "role": "Journal",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Journal",
+      "recordHeaderSHA256": "64487915AD21A55B4C36880E328DEF87C796D423CB59BA92C770A87CAE78D076",
+      "beforeRecordSHA256": "D7B59A044C0895F2C40E605FD60FB14FBD7E2C1CBA28A749EB7C4606B44EDC5C",
+      "afterRecordSHA256": "2F9E7EAF6B23C59283EFA09DA809B469FF5E5D5A9F589E9E87FBE2EBF59E13C8",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89590.0,
+        71484.0,
+        7424.2783203125,
+        -0.35312774777412415,
+        0.18534794449806213,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89244.015625,
+        71312.984375,
+        7467.8671875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz",
+        "DATA.rotation"
+      ]
+    },
+    {
+      "formKey": "000902:TLMWorldSlice.esp",
+      "role": "MaintenanceLedger",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Ledger",
+      "recordHeaderSHA256": "1A9C8401F4A1C9B3BB4CB189A45BEBF6CF40B91CF5A1B5835A3608D41A15BB4A",
+      "beforeRecordSHA256": "C4CA15AAAF094A6C0E313CCD21493E6AA8A3C177740A5F72CDA0E0B0A58D78DA",
+      "afterRecordSHA256": "6025426BE74447974DC4027D38211F96ACC10DBE08D9B89927FE0B078C87F832",
+      "subrecordShape": [
+        [
+          "EDID",
+          17
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89590.0,
+        71412.0,
+        7398.78125,
+        -0.24094454944133759,
+        0.18534794449806213,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89208.0859375,
+        71312.984375,
+        7470.11279296875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz",
+        "DATA.rotation"
+      ]
+    },
+    {
+      "formKey": "000903:TLMWorldSlice.esp",
+      "role": "BrakeShoes",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_BrakeShoes",
+      "recordHeaderSHA256": "70169AC63A4BF1E53C2CD73B736225B513B6065BA663FF360DCAC1E4DF502ABD",
+      "beforeRecordSHA256": "6CB66D95EDE21CB17CCD31DFFC99A2A0F1F7A5E18F041F55D961DBC967F5426A",
+      "afterRecordSHA256": "A36F8DD7EF05EF3A7E1658A8347154AAF3FCFF64972605E4DC15EE73C4FBDA70",
+      "subrecordShape": [
+        [
+          "EDID",
+          21
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89518.0,
+        71412.0,
+        7412.42724609375,
+        -0.24094454944133759,
+        0.18534794449806213,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89227.203125,
+        71411.25,
+        7487.48486328125,
+        1.3858011960983276,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz",
+        "DATA.rotation"
+      ]
+    },
+    {
+      "formKey": "000904:TLMWorldSlice.esp",
+      "role": "DrawBar",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_DrawBar",
+      "recordHeaderSHA256": "C50EBC1D04AAC91D4B76B22A6A8BD2151DA5377A4B2CFC30FDD0BC6830176855",
+      "beforeRecordSHA256": "7BF8138B4689E5C97206345229CE71DE7C7F7416D83DEBE003F47CE9A61A643F",
+      "afterRecordSHA256": "989212AFFCC29B462EC6CFC048C163962F6E1AF434A3D54B1DC7A1C0DDEC3875",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89518.0,
+        71316.0,
+        7388.42724609375,
+        -0.24094454944133759,
+        0.18534794449806213,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89237.875,
+        71384.7109375,
+        7481.84228515625,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz",
+        "DATA.rotation"
+      ]
+    }
+  ]
+}

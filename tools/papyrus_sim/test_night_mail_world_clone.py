@@ -28,7 +28,7 @@ class NightMailClone(unittest.TestCase):
             if a["name"] not in exterior:
                 self.assertEqual(a["owner"], "TheLastMeridian.esp")
                 self.assertEqual(a["reference"], "TLM_REF_NM_" + a["name"])
-        self.assertEqual(self.out["persistentReferences"], 68)
+        self.assertEqual(self.out["persistentReferences"], 78)
 
     def test_binding_ownership_and_road_identity(self):
         n = self.out["nightMail"]
@@ -72,13 +72,14 @@ class NightMailClone(unittest.TestCase):
                 self.assertIn(reason, got.stderr)
 
     def test_pre_night_mail_source_preserves_greenwater(self):
+        # Current-source damage removes this road and its dependents, not help/Black Ledger.
         got = clone("source-without-night-mail")
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         out = json.loads(got.stdout)
         self.assertFalse(out["nightMail"]["present"])
         self.assertNotIn("TLM_NightMail", out["firstSection"]["forms"])
-        self.assertEqual(out["persistentReferences"], 62)
-        self.assertEqual(out["quests"], ["TLM_WS_A1", "TLM_WS_Entry", "TLM_WS_GW"])
+        self.assertEqual(out["persistentReferences"], 72)
+        self.assertEqual(out["quests"], ["TLM_WS_A1", "TLM_WS_Entry", "TLM_WS_GW", "TLM_WS_BL_Entry"])
 
 
 if __name__ == "__main__":

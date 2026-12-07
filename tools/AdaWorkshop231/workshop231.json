@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "parentAddonSHA256": "182D92D1A3B047235C8A0CC804F2EE49071C213E81C37AC692C230BA7F8EA94A",
+  "candidateAddonSHA256": "76651536485A22F414918E223B31A0A3906862E956BAB1BE811C9387B97B4F3B",
+  "worldDonorSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+  "cellFormId": "0000DDE6",
+  "expectedCELLFlags": 262272,
+  "headerBefore": [
+    1.0,
+    149,
+    2208
+  ],
+  "headerAfter": [
+    1.0,
+    152,
+    2208
+  ],
+  "releaseMeshId": 1735849388,
+  "releasedMembers": [
+    "000482AC",
+    "000482AF",
+    "000568A7",
+    "00057D9E",
+    "00106FB7",
+    "0019863A",
+    "001C93EF",
+    "001C9403",
+    "001C9404",
+    "001C9405",
+    "001C9406"
+  ],
+  "XPRILiteral": [
+    "000482B0",
+    "000482AD",
+    "0003DE32",
+    "001D1678",
+    "000DBDF3"
+  ],
+  "meshCountBefore": 36,
+  "pairCountBefore": 105,
+  "fieldChanges": [
+    {
+      "formId": "03000815",
+      "beforeRecordSHA256": "CA17CE408763B314ED021F1861CF645BCA4F67690C76D90A634942B9B2890323",
+      "afterRecordSHA256": "C5476F1762396BB0102527BFAE53A47055A8152E604FE618FB23BC7E1F40B4C0",
+      "beforePose": [
+        -87838.4140625,
+        71438.59375,
+        7742.10546875,
+        -0.0014894208870828152,
+        -0.007538931909948587,
+        1.655800700187683
+      ],
+      "afterPose": [
+        -87840.6484375,
+        71353.4765625,
+        7740.185546875,
+        0.0,
+        0.0,
+        1.655800700187683
+      ]
+    },
+    {
+      "formId": "03000817",
+      "beforeRecordSHA256": "DC8C36B256D90717CC7AC0BE45C0178E76019A9834C19EE1129F49EC98EC8B3E",
+      "afterRecordSHA256": "17F8B39A6C47B01A4213A5F4ECE558B44B14E6DDBA7E83C00F8516763B29C98D",
+      "beforePose": [
+        -87838.5234375,
+        71438.21875,
+        7792.404296875,
+        -0.0014894208870828152,
+        -0.007538931909948587,
+        1.655800700187683
+      ],
+      "afterPose": [
+        -87840.6484375,
+        71353.4765625,
+        7790.48583984375,
+        0.0,
+        0.0,
+        1.655800700187683
+      ]
+    }
+  ],
+  "newOverrides": [
+    {
+      "formId": "001C9405",
+      "sourcePlugin": "Fallout4.esm",
+      "sourceRecordSHA256": "F96E68B3D38D9468B868105428B9C95488B013684B3F6685F231A980BAD732EE",
+      "targetRecordSHA256": "06362B43B7AF15A3BF4AD43E1ACAB63ECBCB4CC86B8B66C8775B3F8E430ED7E0",
+      "sourceParentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "sourceBaseFormId": "0019149F",
+      "action": "InitiallyDisabled flag only"
+    },
+    {
+      "formId": "02000B15",
+      "sourcePlugin": "TLMWorldSlice.esp",
+      "sourceRecordSHA256": "61791F962AA8322B0BB643D58E2D78630E3C97958BD487F164616A46A502CB6D",
+      "targetRecordSHA256": "D17C0590B22B1D8874F7BF57351BBC6AA0465AACB8BA0F163619083FB78DD6CE",
+      "sourceParentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          33556480,
+          1
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          33556482,
+          6
+        ],
+        [
+          33556482,
+          9
+        ]
+      ],
+      "sourceBaseFormId": "0017E787",
+      "action": "DATA-only reposition",
+      "targetPose": [
+        -87905.5,
+        71534.6328125,
+        7741.50146484375,
+        0.0,
+        0.0,
+        1.655800700187683
+      ]
+    },
+    {
+      "formId": "000482AD",
+      "sourcePlugin": "Fallout4.esm",
+      "sourceRecordSHA256": "FF3D6784275CBCBA18323715DEFA1BCB0F5B58EA44C967E2D09367182DBD55DC",
+      "targetRecordSHA256": "0765EF445B646BBECE99221D58660EEC3CC8A9FE4BCC114B7E2A10BCCD4B6B42",
+      "sourceParentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "sourceBaseFormId": "000913FA",
+      "action": "DATA-only reposition",
+      "targetPose": [
+        -88080.0,
+        71600.0,
+        7702.49755859375,
+        0.0,
+        0.0,
+        5.103187561035156
+      ]
+    }
+  ],
+  "scope": "Only four existing records plus three native/owned overrides; no native assets or raw records distributed",
+  "nativeAcceptance": "Not asserted by this source-reproduction packet; separate native review is required",
+  "privateOutputsMustStayOutsidePacket": true
+}

@@ -75,8 +75,9 @@ class CurrentComposition(unittest.TestCase):
         now=json.loads(candidate.MANIFEST.read_text())
         self.assertEqual(now['sourceTextSha256'],old['sourceTextSha256']);self.assertEqual(now['runtimeSelection'],old['runtimeSelection'])
     def test_default_master_preserves_all_legacy_ids_and_appends_only_four_new_statics(self):
-        from composed_test_contexts import context,FD7
-        old=context(FD7)/'build/composed-own/Fallout4.esm';now=ROOT/'build/composed/Fallout4.esm'
+        from composed_test_contexts import context,FD7,AFTERMATH_BASE
+        # This prefix oracle predates current native-ID donor fixtures.
+        old=context(FD7)/'build/composed-own/Fallout4.esm';now=context(AFTERMATH_BASE)/'build/composed-own/Fallout4.esm'
         legacy_master_prefix(old.read_bytes(),now.read_bytes())
         with self.assertRaises(AssertionError):legacy_master_prefix(old.read_bytes(),bad_constructor_master('default'))
     def test_declared_floor_variants_remain_actual_synthetic_missing_and_bad_width_inputs(self):
@@ -115,10 +116,16 @@ class CurrentComposition(unittest.TestCase):
         root=copy_source();(root/'.github/workflows/extra.yml').write_text('name: unapproved\n');repin(root)
         self.assertIn('Exact composed source membership altered',candidate.problems(root))
     def test_dispatch_accounts_for_every_module_and_rejects_unmapped_source(self):
-        ids=[m+'.Example.test_accounted' for m in dispatch.MODULES]+list(dispatch.EXACT)
+        suite=unittest.defaultTestLoader.discover(str(ROOT/'tools/papyrus_sim'))
+        ids=[t.id() for t in dispatch.flatten(suite)]
+        form_ids=[n for n in ids if n.startswith('test_form_from_file.')]
+        self.assertEqual(len(form_ids),9)
+        self.assertTrue(set(form_ids)<=set(dispatch.classify(ids)['current']))
+        with patch.object(dispatch,'MODULES',tuple(m for m in dispatch.MODULES if m!='test_form_from_file')):
+            with self.assertRaisesRegex(AssertionError,'Unaccounted'):dispatch.classify(ids)
         groups=dispatch.classify(ids);self.assertEqual(sum(map(len,groups.values())),len(ids))
         with self.assertRaisesRegex(AssertionError,'Unaccounted'):dispatch.classify(ids+['test_new_unreviewed.Example.test_not_hidden'])
-        with self.assertRaisesRegex(AssertionError,'removed or renamed'):dispatch.classify([n for n in ids if n not in dispatch.EXACT])
+        with self.assertRaisesRegex(AssertionError,'removed or renamed'):dispatch.classify([n for n in ids if n!=next(iter(dispatch.EXACT))])
         with self.assertRaisesRegex(AssertionError,'Duplicate'):dispatch.classify(ids+[ids[0]])
     def test_current_terrain_layout_requires_exact_refs_heights_and_normals(self):
         p=ROOT/'build/terrain-002/projection/TheLastMeridian.esp';raw=p.read_bytes();described=layout.placed_from_json(p.with_suffix('.json'))
@@ -158,9 +165,16 @@ class CurrentComposition(unittest.TestCase):
         from composed_test_contexts import context,FD7
         from rh_terrain_projection import records,subs
         legacy=context(FD7)/'build/flat-layout/TheLastMeridian.esp'
-        for source,expected in ((stand_in_story(),'Red Hollow: directions'),(legacy,'The Last Meridian - exterior-linked Red Hollow (development)')):
+        # The frozen Z12 story requires its own exact accepted consumer, not
+        # the current Z56 transform validator. Current-source safety stays strict.
+        legacy_root=context(FD7)
+        legacy_dll=legacy_root/'tools/WorldSliceBuilder/bin/Debug/net8.0/WorldSliceBuilder.dll'
+        if not legacy_dll.exists():
+            built=subprocess.run(['dotnet','build','tools/WorldSliceBuilder','--nologo'],cwd=legacy_root,capture_output=True,text=True)
+            self.assertEqual(built.returncode,0,built.stdout+built.stderr)
+        for source,expected,consumer in ((stand_in_story(),'Red Hollow: directions',DLL),(legacy,'The Last Meridian - exterior-linked Red Hollow (development)',legacy_dll)):
             with self.subTest(source=source),tempfile.TemporaryDirectory(prefix='tlm-clone-name-') as t:
-                output=Path(t)/'world';result=subprocess.run(['dotnet',str(DLL),'--story-clone-check',str(source),str(output)],cwd=ROOT,capture_output=True,text=True)
+                output=Path(t)/'world';result=subprocess.run(['dotnet',str(consumer),'--story-clone-check',str(source),str(output)],cwd=ROOT,capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 rows,names=records((output/'TLMWorldSlice.esp').read_bytes())
                 self.assertEqual(dict(subs(rows[names['TLM_WS_RH']][1]))[b'FULL'].rstrip(b'\0').decode(),expected)

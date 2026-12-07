@@ -335,10 +335,11 @@ public static class Spec
             " 43    Brake shoes, car 5   Renewed    Good    R. Ostrander\n" +
             " 44    Journal box, car 5   Inspected  Sound   R. Ostrander\n", LooksLikeANote: true),
         new("TLM_BOOK_MarshalLog", "Rail Marshal's Journal",
+            "Greenwater's winter grain has not arrived. Red Hollow has chained its mine. Rails are being lifted in Sawtooth Cut. Three troubles, and not yet a charge I can prove.\n\n" +
             "Greenwater. Ostrander took ill on the 9th. By the 14th he was gone. I carried " +
             "the line's word to the yard the same week. Last I saw, no one had been sent in his place.\n\n" +
             "Odd, then, that every car I rode on this trip came up on the list as \"signed clean\".\n\n" +
-            "Pritchard will want to see this in person.", LooksLikeANote: true),
+            "Pritchard will want to see this in person.\n\nIf I do not reach Mercy Crossing, get the sealed dispatch to Owen Pritchard at his cabin. The maintenance ledger is separate evidence; it need not delay the delivery. Whoever carries the dispatch is a messenger, not my replacement. A letter is enough to ask of a stranger.", LooksLikeANote: true),
     }.Concat(MercyBriefing.Books).Concat(Greenwater.Books).Concat(NightMail.Books).Concat(FourFlags.Books).Concat(BlackLedger.Books).Concat(Blackstone.Books).ToArray();
 
     // ----------------------------------------------------------- messages
@@ -489,7 +490,7 @@ public static class Spec
         "TLM_MQ01", "Six Rounds to Mercy", "MainQuest", 60, StartGameEnabled: false,
         Stages: new StageSpec[]
         {
-            new(10, "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."),
+            new(10, "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence."),
             new(15, "Six rounds in the cylinder. Count them."),
             new(20, "The marshal's dispatch is sealed to the Sheriff of Mercy Crossing."),
             new(30, Note: "Ambush live"),

@@ -1089,17 +1089,19 @@ class AtMercy(unittest.TestCase):
         for name, text in texts.items():
             for phrase in stale:
                 self.assertNotIn(phrase, text, name)
-        self.assertTrue(texts["TLM_MSG_MB_Hub"].endswith("[Mercy briefing. Three roads and the qualified Four Flags entry are available.]"))
-        self.assertTrue(texts["TLM_MSG_MB_HandOff"].endswith("[Opening complete. Ask for briefings or use a story test point.]"))
-        self.assertTrue(texts[MSG + "PritchardAfter"].endswith("[Opening complete. Three roads and Four Flags entry are available.]"))
+        self.assertTrue(texts["TLM_MSG_MB_Hub"].endswith("[Asking does not start travel. Continue closes the briefing. Rail and river departures use clipboards on the crate by the weapons bench.]"))
+        self.assertTrue(texts["TLM_MSG_MB_HandOff"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
+        self.assertTrue(texts[MSG + "PritchardAfter"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
         self.assertIn("Three roads are playable. Four Flags entry is available after the first section.", texts[G + "AskTravel"])
         briefing = [q for q in json.loads(PLUGIN.read_text())["Quests"] if q["EditorId"] == "TLM_MercyBriefing"][0]
         self.assertEqual([s["Log"] for s in briefing["Stages"]],
                          ["Mercy briefing. Three roads and the qualified Four Flags entry are available.",
                           "Mercy briefing complete. Three roads and qualified Four Flags entry remain available."])
         guide = (SCRIPTS / "Act1Guide.psc").read_text()
-        self.assertIn("Greenwater, Iron Junction and Red Hollow are available at their story test points. Use the Four Flags entry point to qualify for the camp-ground.", guide)
+        self.assertIn("Asking Pritchard about a road gives information; it does not start the journey. In Mercy Crossing, use the clipboards on the supply crate beside the weapons bench. 'Road to Iron Junction' offers 'Travel to Iron Junction'; 'Road to Greenwater' offers 'Travel to Greenwater'. Choose that destination's Travel button to leave Mercy. You can ask Pritchard about another road on a later visit.", guide)
         self.assertNotIn("are not implemented here", guide)
+        travel = next(r for r in json.loads(PLUGIN.read_text())["Records"] if r["EditorId"] == "TLM_ACTI_GW_Travel")
+        self.assertEqual(travel["Name"], "Road to Greenwater")
 
     def test_scenario_twelve_meets_none_of_it(self):
         from sim import run_scenario
@@ -1167,8 +1169,8 @@ class TheNumbers(unittest.TestCase):
         self.assertNotIn("StartGameEnabled", road["Flags"])
         self.assertEqual([a["Flags"] for a in road["Aliases"]], [["Optional"]] * 11)
         self.assertEqual(sorted(q["EditorId"] for q in self.data["Quests"]),
-                         sorted(["TLM_Core", "TLM_MQ01", "TLM_SQ01", "TLM_Trial", "TLM_A1", "TLM_MercyBriefing", ROAD, STAGE, "TLM_MQ02A", "TLM_NM", "TLM_MQ02C", "TLM_RH", "TLM_GW_Relief", "TLM_MQ03", "TLM_FF_Entry"]))
-        for other in ("TLM_MQ02", "TLM_MQ04", "TLM_MQ05"):
+                         sorted(["TLM_Core", "TLM_MQ01", "TLM_SQ01", "TLM_Trial", "TLM_A1", "TLM_MercyBriefing", ROAD, STAGE, "TLM_MQ02A", "TLM_NM", "TLM_MQ02C", "TLM_RH", "TLM_GW_Relief", "TLM_MQ03", "TLM_FF_Entry", "TLM_MQ04", "TLM_BL_Entry", "TLM_MQ05"]))
+        for other in ("TLM_MQ02",):
             self.assertNotIn(other, [q["EditorId"] for q in self.data["Quests"]])
 
     def test_every_name_a_script_uses_is_one_it_declares(self):

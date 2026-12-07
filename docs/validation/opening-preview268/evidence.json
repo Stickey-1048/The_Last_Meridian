@@ -1,0 +1,51 @@
+{
+  "scope": "Native staged opening-preview dialogue/journal/travel/return only; not walking, full Act One, voice or visual-polish certification",
+  "addonSHA256": "B4B590DB55AAF32243AABBE53DC806FC0A0E88524239D9EA480D3D7D6F3B1B22",
+  "runtimePEXSHA256": "D07E3FAD2D10394278629F8EA332267333076261AB23583952AC1FCEF12A15B0",
+  "sourceCanonicalLFSHA256": "92B368C8982E7445E3A04F543AED05F7E037E535470D1A72CEFC7ADBBC29C91D",
+  "actual": {
+    "fullDirectionsRendered": true,
+    "outdoorSkyAndGradeRendered": true,
+    "genuineGreetingAndBoundaryAcknowledged": true,
+    "objective10Displayed": false,
+    "objective10Completed": true,
+    "jobAssigned": false,
+    "jobOutcome": 0,
+    "jobReported": false,
+    "jobStage100": false,
+    "normalUnresolvedReturnObserved": true,
+    "helperFinished": true
+  },
+  "restoration": {
+    "previousPrivateProductFiles": 72,
+    "privateProfileFilesRestored": 6,
+    "selectedRegularFilesProtected": 555,
+    "changedRegularFiles": 0,
+    "temporaryQAAndStartupOff": true
+  },
+  "images": {
+    "rail-directions.jpg": "80E7CC80ADE35E77D1BEC90B15A8311642FE68A0D1503D6C4AD24AB0DE262A02",
+    "outdoor-arrival.jpg": "8C498FA40D8826B3A0776438D36D9BCED597F0C9616997DD693DDE9091FE3323",
+    "mercy-return.jpg": "241AAC60837EEBFA61FE3AFC8359914D901A66FF1D71762833AAA7F20F954959"
+  },
+  "limits": [
+    "Explicit staging at interactions; no claimed physical walkthrough.",
+    "New greeting and boundary messages are unvoiced.",
+    "Gussie appearance varies across fresh sessions; fixed appearance not accepted.",
+    "Shared greeting camera faces rocks and close sign; visual polish remains incomplete.",
+    "An earlier265 trial stalled on loading; unchangedQA260 comparison passed, without proving root cause.",
+    "Return loading took roughly two minutes.",
+    "Repository CI remains failing; native route result does not supersede CI."
+  ],
+  "subsequentRetention269": {
+    "testedAddonAndRuntimeRetainedExact": true,
+    "productFiles": 75,
+    "changedOrAddedProductFiles": 5,
+    "otherProductFilesUnchanged": 70,
+    "privateProfileFilesUnchanged": 6,
+    "selectedRegularFilesProtected": 555,
+    "changedRegularFiles": 0,
+    "temporaryQAAndStartupOff": true,
+    "fullOpeningAccepted": false
+  }
+}

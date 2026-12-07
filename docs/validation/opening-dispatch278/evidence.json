@@ -1,0 +1,40 @@
+{
+  "scope": "Native first-view composition only; no walking, targeting, pickup, full-opening or audio acceptance",
+  "addonSHA256": "825D7F9E05568C10C2DD7B1FC77B1E19BF2011C9098A856438994EFED01C2FE5",
+  "changedRecord": "Original dispatch020008FF DATA only; allother records/header/group/path literal to263B4",
+  "actual": {
+    "singleOriginalCaseVisibleOnExistingCask": true,
+    "foregroundDuplicateAbsent": true,
+    "GanttObservedDeathAnimationThenNaturalCollapse": true,
+    "caseAndBodyVisibleInBothSavedFrames": true,
+    "frameSeparationSeconds": 80.52427816390991,
+    "continuousOrLongTermPhysicsCertified": false,
+    "walkingOrPickupTested": false,
+    "saveAction": false,
+    "normalExitObservedAfterBriefProcessLinger": true
+  },
+  "cleanup": {
+    "current269ProductFilesRestored": 75,
+    "privateProfileFilesRestored": 6,
+    "selectedRegularFilesProtected": 555,
+    "changedRegularFiles": 0,
+    "temporaryQAAndStartupOff": true
+  },
+  "independentActualReviewAccepted": true,
+  "images": {
+    "dispatch-a.jpg": "F13359585EC0C9DFA47F9F9A1DF82C9F281FB363B2F50646C1E18419D4419FF1",
+    "dispatch-b.jpg": "1A255C63474DE75C615529955E6AD0D04D505FB02597959930FB306C67FD41FC"
+  },
+  "retention": "The exact tested addon was subsequently retained privately in281 after separate independent installer review. Visual-only scope; no new-placement pickup or route acceptance.",
+  "retention281": {
+    "productFiles": 75,
+    "otherProductFilesUnchanged": 74,
+    "privateProfileFilesUnchanged": 6,
+    "selectedRegularFilesProtected": 555,
+    "changedRegularFiles": 0,
+    "temporaryQAAndStartupOff": true,
+    "ordinaryPickupVerified": false,
+    "physicalTraversalComplete": false,
+    "fullOpeningVerified": false
+  }
+}

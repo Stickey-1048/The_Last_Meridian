@@ -146,7 +146,7 @@ public static class Act1
 
     const string GoOn = "Continue";
     const string Silent = "(Say nothing)";
-    const string More = "There's something else from that train.";      // design (TLM_SQ01 section 6, A)
+    const string More = "[Optional] Report the maintenance ledger.";      // design (TLM_SQ01 section 6, A)
     const string Marshals = "The line keeps losing marshals. ";         // design: how every debrief begins
 
     static MessageSpec Says(string id, string who, string line, params string[] buttons) =>
@@ -181,7 +181,7 @@ public static class Act1
         // the contract with TLM:Act1Walk.TalkDunmore.
         Says("DunmoreHold", Dunmore, "Keep walking. Or stay and pick up a share.",
             "[Risk combat] Pritchard hangs road-takers. Leave.", "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.", "[Call for help] Sheriff! Over here!"),
-        Says("DunmoreShare", Dunmore, "Half the cargo. The drover won't be a problem.", "Take the share.", "[Leave] No deal. I'm leaving."),
+        Says("DunmoreShare", Dunmore, "Half the cargo. The drover won't be a problem.", "[Help rob the wagon] Take the share.", "[Leave] No deal. I'm leaving."),
         Says("DunmoreBreaks", Dunmore, "Not for one wagon. We're gone."),                           // NEW
         Says("DunmoreTurns", Dunmore, "Then you're in the way."),                                   // NEW
         Says("DunmoreDeal", Dunmore, "Smart. Stand clear."),                                        // NEW

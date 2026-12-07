@@ -45,6 +45,7 @@ reached the game.}
 bool marshalDeathIssued = false
 VoiceType Property PritchardOriginalVoice Auto Const
 VoiceType Property DunmoreRecordedVoice Auto Const
+VoiceType Property PikeRecordedVoice Auto Const
 ReferenceAlias[] Property HelpCast Auto Const
 ReferenceAlias[] Property HelpAnchors Auto Const
 Message Property SaySheriffWarning Auto Const
@@ -309,10 +310,10 @@ Function Begin()
 	ConfigurePritchardActivation()
 	ConfigurePikeActivation()
  ConfigureRoadVoiceActivation()
+	PreservePritchardVoice()
 	SwitchOn()
 	int missing = WaitForPeople(PEOPLE_SECONDS, None)
 	SettleMarshal()
-	PreservePritchardVoice()
 	OpenTheRoad()
 	WearPipBoy()
 	OpenGreenwater()
@@ -374,6 +375,16 @@ Function ConfigurePikeActivation()
  EndIf
  pike.BlockActivation(true,false)
  Debug.Trace("TLM_A1: Pike custom activation blocked=" + pike.IsActivationBlocked() + "; prompt and OnActivate retained")
+ ; Optional Ada-only identity: keep authored FX paths; suppress default-voice eligibility.
+ If PikeRecordedVoice && Alias_Pike.GetActorReference() == pike && pike == OpeningOriginalPike && !pike.IsDead()
+  pike.SetOverrideVoiceType(PikeRecordedVoice)
+  VoiceType actualVoice = pike.GetVoiceType()
+  Debug.Trace("TLM_A1: Pike recorded voice actual=" + actualVoice + " expected=" + PikeRecordedVoice + " match=" + (actualVoice == PikeRecordedVoice))
+ EndIf
+ ; Only the explicit missing optional binding uses the current addon identity.
+ If !PikeRecordedVoice
+  ResolveMissingPikeVoice185(pike)
+ EndIf
 EndFunction
 
 int Function CastAll()
@@ -739,7 +750,7 @@ Function TalkPritchard(Actor akWho = None)
 		TLM_MQ01.SetStage(50)
 	EndIf
 	If !mainScript || !mainScript.WaitForDeliveryAcknowledgment()
-		Debug.Notification("The caravan handover has not finished. Try again shortly; if it persists, restart this demo.")
+		Debug.Notification("The dispatch handover has not finished. Wait a moment, then speak to Pritchard again.")
 		Return
 	EndIf
 	If !TLM_MQ01.GetStageDone(50)
@@ -1609,6 +1620,7 @@ Function CallSheriffHelp()
  EndIf
 
  If !PlayDunmoreYield263(capturedEpoch)
+  NotifySheriffHelpRetry186(capturedEpoch)
   Return
  EndIf
  HelpFade(true)
@@ -2190,12 +2202,26 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
   EndIf
  EndIf
  Actor listener = inquiryPlayer
+ int roadsVoiceEpoch221 = openingVoiceEpoch
+ If roads
+  ; Keep this inquiry's existing load owner through the optional-sound handoff too.
+  If InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+   int roadsContinue221 = ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16,WHO_PRITCHARD,generation)
+   roads = roadsContinue221 == 0 && InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+  Else
+   roads = false
+  EndIf
+ EndIf
+ ; A load can finish the old inquiry too: prove this owner before normal cleanup claims it.
+ If roads && (!inquiryBusy || inquiryEpoch != generation || inquiryRegisterEpoch >= 0 || inquiryPlayer != listener || inquirySpeaker != speakerActor || openingVoiceEpoch != roadsVoiceEpoch221 || openingVoicePending || openingVoiceInstance >= 0)
+  roads = false
+ EndIf
  FinishInquiry(generation)
  bool current = inquiryEpoch == generation + 1 && InquiryParticipants(speakerActor,0,listener) && inquiryEpoch == generation + 1
  If reportOldLedger && current
   Report()
- ElseIf roads && current
-  ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16)
+ ElseIf roads && current && FinishedInquiryRoadsContext221(speakerActor,listener,generation + 1,roadsVoiceEpoch221)
+  OfferBriefing(speakerActor)
  EndIf
  Return true
 EndFunction
@@ -2564,4 +2590,70 @@ bool Function PlayDunmoreYield263(int capturedEpoch)
  bool finalContext = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE) && HelpContext(capturedEpoch)
  int finalRoadEpoch = HelpRoad().SheriffHelpEpoch
  Return elapsed && current && finalContext && finalRoadEpoch == capturedEpoch && generation == openingVoiceEpoch && helpEpoch == capturedEpoch && helpPlayer == listener && !openingVoicePending && openingVoiceInstance < 0 && !inquiryBusy && inquiryRegisterEpoch < 0
+EndFunction
+
+; Current authored addon owns private Ada VoiceType894; never substitute a stock
+; voice or change the already-bound property path. This local lookup handles only
+; an unfilled optional property. Missing addon/wrong record type is no change.
+Function ResolveMissingPikeVoice185(Actor pike)
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || !pike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike.IsDead()
+  Return
+ EndIf
+ VoiceType resolvedPikeVoice185 = Game.GetFormFromFile(0x00000894,"TLMCommonwealthOpening141.esp") as VoiceType
+ If !resolvedPikeVoice185
+  Debug.Trace("TLM_A1: Pike private voice fallback unavailable; no override")
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike != OpeningOriginalPike || pike.IsDead()
+  Return
+ EndIf
+ ; Final pure identity/property check after yielding actor context queries.
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ pike.SetOverrideVoiceType(resolvedPikeVoice185)
+ VoiceType actualPikeVoice185 = pike.GetVoiceType()
+ Debug.Trace("TLM_A1: Pike private voice fallback actual=" + actualPikeVoice185 + " resolved=" + resolvedPikeVoice185 + " match=" + (actualPikeVoice185 == resolvedPikeVoice185))
+EndFunction
+
+; Only the completed inquiry's explicit roads choice borrows its already-registered load owner.
+bool Function InquiryRoadHandoffOwned221(Actor speakerActor,Actor listener,int generation,int voiceGeneration)
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !OpeningInquiryCurrent(speakerActor,listener,generation)
+  Return false
+ EndIf
+ Return inquiryState == 4 && inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
+EndFunction
+
+; Revalidate after the handoff and yielding inquiry cleanup, before handing to the existing hub.
+bool Function FinishedInquiryRoadsContext221(Actor speakerActor,Actor listener,int finishedEpoch,int voiceGeneration)
+ If inquiryBusy || inquiryRegisterEpoch >= 0 || inquiryEpoch != finishedEpoch || openingVoicePending || openingVoiceInstance >= 0 || openingVoiceEpoch != voiceGeneration || inquiryState != 4
+  Return false
+ EndIf
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !InquiryParticipants(speakerActor,0,listener)
+  Return false
+ EndIf
+ Return !inquiryBusy && inquiryRegisterEpoch < 0 && inquiryEpoch == finishedEpoch && !openingVoicePending && openingVoiceInstance < 0 && openingVoiceEpoch == voiceGeneration && inquiryState == 4
+EndFunction
+
+; Deliberate retry only: no voice replay, movement or outcome authority here.
+Function NotifySheriffHelpRetry186(int capturedEpoch)
+ If !helpReturnDue || !HelpRoad() || !HelpRoad().SheriffHelpPending
+  Return
+ EndIf
+ ; Existing full context rejects dead/combat/scene, wrong actors, load epoch,
+ ; resolved outcome, range/cell change and armed confrontation.
+ If !HelpContext(capturedEpoch)
+  Return
+ EndIf
+ int currentOutcome186 = Outcome()
+ bool fighting186 = TLM_MQ01.GetStageDone(37)
+ int currentEpoch186 = HelpRoad().SheriffHelpEpoch
+ bool stillPending186 = HelpRoad().SheriffHelpPending
+ If currentOutcome186 != OUT_NONE || fighting186 || currentEpoch186 != capturedEpoch || helpEpoch != capturedEpoch || !stillPending186 || !helpReturnDue
+  Return
+ EndIf
+ Debug.Notification("The wagon is still held. When everyone is quiet and safe, speak to Dunmore and choose [Call for help] again.")
 EndFunction

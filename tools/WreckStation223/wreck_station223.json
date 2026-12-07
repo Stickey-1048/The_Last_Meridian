@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "parentAddonSHA256": "24D5FA86236A147104783B6F7ECD01C3AFAEBF58BE195008D7B365943CF06089",
+  "candidateAddonSHA256": "182D92D1A3B047235C8A0CC804F2EE49071C213E81C37AC692C230BA7F8EA94A",
+  "headerBefore": [
+    1.0,
+    143,
+    2200
+  ],
+  "headerAfter": [
+    1.0,
+    149,
+    2208
+  ],
+  "staticHeaderAndDNAMTemplate": "03000896",
+  "referenceHeaderTemplate": "03000887",
+  "temporaryChildCell": "0000DDE6",
+  "fieldChanges": [
+    {
+      "formId": "03000887",
+      "beforeRecordSHA256": "CFFDBE5486B97CF1B896E0018511DF22B766D13D5827C3837186A84E7E5DE24A",
+      "afterRecordSHA256": "84F03EC3C0DE61D7E355C263A1522E725E1BDAD54059D1272D93E706DE18CDC4",
+      "fields": {
+        "DATA": {
+          "before": [
+            -89306.0,
+            71522.0,
+            7428.53955078125,
+            -0.056282591074705124,
+            0.1670158952474594,
+            0.20000000298023224
+          ],
+          "after": [
+            -89306.0,
+            71522.0,
+            7425.826171875,
+            0.0,
+            0.0,
+            0.20000000298023224
+          ]
+        }
+      }
+    },
+    {
+      "formId": "03000888",
+      "beforeRecordSHA256": "26C21728E15BF0B070E45291AF094512A6293956596DD84E5F4AFEF9FEB943B4",
+      "afterRecordSHA256": "0B7CC0E56888F4FDE533A7B8E727AF2431B84149ADE3FD4A835B23A633112367",
+      "fields": {
+        "DATA": {
+          "before": [
+            -89309.9921875,
+            71517.671875,
+            7446.65478515625,
+            -0.056282591074705124,
+            0.1670158952474594,
+            0.20000000298023224
+          ],
+          "after": [
+            -89306.0,
+            71522.0,
+            7444.4521484375,
+            0.0,
+            0.0,
+            0.20000000298023224
+          ]
+        },
+        "XSCL": {
+          "before": [
+            0.5
+          ],
+          "after": [
+            0.550000011920929
+          ]
+        }
+      }
+    },
+    {
+      "formId": "03000889",
+      "beforeRecordSHA256": "7E90C9F076063D7519E1AC006E0CD3933CFF41B5C8DA74521177B4C1103DC7F6",
+      "afterRecordSHA256": "DF0165AA60B613C4D40625EFAFCB4321BA082936E09A358323EE9E110EE7B0CA",
+      "fields": {
+        "DATA": {
+          "before": [
+            -89300.0,
+            71440.0,
+            7428.26416015625,
+            -0.01504682656377554,
+            0.13737280666828156,
+            -0.3499999940395355
+          ],
+          "after": [
+            -89300.0,
+            71440.0,
+            7426.283203125,
+            0.0,
+            0.0,
+            -0.3499999940395355
+          ]
+        },
+        "XSCL": {
+          "before": [
+            0.6499999761581421
+          ],
+          "after": [
+            0.8500000238418579
+          ]
+        }
+      }
+    },
+    {
+      "formId": "03000810",
+      "beforeRecordSHA256": "B28A9A40EFD8402492BB8A87C3EF61547EADA9B31BDA9FB50B330AC0084F1596",
+      "afterRecordSHA256": "51337A7E9B98EBE920E436B1289A1A3CF0FF06BE6253BB67D0EDDFC587867059",
+      "fields": {
+        "DATA": {
+          "before": [
+            -89320.0,
+            71476.0,
+            7426.74462890625,
+            -0.0,
+            0.18534794449806213,
+            0.0
+          ],
+          "after": [
+            -89320.0,
+            71476.0,
+            7426.5322265625,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "formId": "03000811",
+      "beforeRecordSHA256": "0A7D2693F7F7611DB3D81ECC8A155C00385A3B650280352A001F86F5F1E1E9F4",
+      "afterRecordSHA256": "01C80339E2A31A60D658A9FD0C31F147C0419F9DA6B04363CABA47766F7699B3",
+      "fields": {
+        "DATA": {
+          "before": [
+            -89320.0,
+            71476.0,
+            7440.74462890625,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "after": [
+            -89320.0,
+            71476.0,
+            7440.5322265625,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  ],
+  "newOwnedStatics": [
+    {
+      "formId": "03000899",
+      "editorId": "TLM_WreckMaintenance219_OilCan",
+      "bounds": [
+        -10,
+        -5,
+        0,
+        10,
+        5,
+        16
+      ],
+      "model": "Props\\OilCan.nif",
+      "recordSHA256": "6DEACCF9E72A72BD83A428C956B7B3231FBE5622DD2330D42A868DF81C3F7BC9"
+    },
+    {
+      "formId": "0300089A",
+      "editorId": "TLM_WreckMaintenance219_Hammer",
+      "bounds": [
+        -5,
+        -16,
+        -1,
+        6,
+        16,
+        3
+      ],
+      "model": "Props\\Garage\\HammerGarage01.nif",
+      "recordSHA256": "63AC4CFB30261231B9F23BC4964B3BBEC3159669C6F18F0855EDB06C854AB092"
+    },
+    {
+      "formId": "0300089B",
+      "editorId": "TLM_WreckMaintenance219_Wrench",
+      "bounds": [
+        -3,
+        -19,
+        -1,
+        3,
+        19,
+        2
+      ],
+      "model": "Props\\Garage\\WrenchGarage02.nif",
+      "recordSHA256": "17BBAB7E2E8DEBBD3F0ACB14B19AC8319C64C801948B8C9F54522C397A06C47B"
+    }
+  ],
+  "newOwnedReferences": [
+    {
+      "formId": "0300089D",
+      "editorId": "TLM_WreckMaintenance219_PlacedOilCan",
+      "baseFormId": "03000899",
+      "pose": [
+        -89302.8203125,
+        71537.6796875,
+        7460.22021484375,
+        0.0,
+        0.0,
+        0.20000000298023224
+      ],
+      "scale": 1.0,
+      "recordSHA256": "557CFDF684E887512912C76A15D44B653BC71EB63725A295EAF58953D6E6C9D4"
+    },
+    {
+      "formId": "0300089E",
+      "editorId": "TLM_WreckMaintenance219_PlacedHammer",
+      "baseFormId": "0300089A",
+      "pose": [
+        -89314.25,
+        71516.53125,
+        7460.72265625,
+        0.0,
+        0.0,
+        0.20000000298023224
+      ],
+      "scale": 1.0,
+      "recordSHA256": "859D8C8A1E02C6B1DF650BFBC53C0649453B1B42EB07D2CDF62B531719E4B8B4"
+    },
+    {
+      "formId": "0300089F",
+      "editorId": "TLM_WreckMaintenance219_PlacedWrench",
+      "baseFormId": "0300089B",
+      "pose": [
+        -89299.9453125,
+        71511.59375,
+        7460.2744140625,
+        0.0,
+        0.0,
+        0.20000000298023224
+      ],
+      "scale": 1.0,
+      "recordSHA256": "A26EF66B4C66316A3550F7388F24DC6BDBAA94E41C0865E433CF73CBC50EEDF7"
+    }
+  ],
+  "licensedNativeDonors": [
+    {
+      "id": "0004D1F6",
+      "recordKind": "MISC",
+      "EDID": "Wrench02",
+      "model": "Props\\Garage\\WrenchGarage02.nif",
+      "rawRecordSHA256": "9D4FFC9B67F93C688E1E904292EA5C3B005A40AFC60A11B2E6D8FB873F5E1198",
+      "NIF_SHA256": "2F9BECBF617510B676F6362AF2616522D5DAD43D4D9C01355A44106C7BFF9C08"
+    },
+    {
+      "id": "0004D1F3",
+      "recordKind": "MISC",
+      "EDID": "Hammer01",
+      "model": "Props\\Garage\\HammerGarage01.nif",
+      "rawRecordSHA256": "3E20AE6BF562D55A73BB02BCFF0D68E2BF59E7F820ED38F304F0B56417581CBD",
+      "NIF_SHA256": "ED68D640E9B1D1AB2BF2F84C8BE0191B7CDA957DD89188362859C3DF4E26465C"
+    },
+    {
+      "id": "0004B273",
+      "recordKind": "MISC",
+      "EDID": "OilCan01",
+      "model": "Props\\OilCan.nif",
+      "rawRecordSHA256": "52004E3A188409A43CDBC0802D16C28E7DD3B2566685359251C2CCD152C3D064",
+      "NIF_SHA256": "C312D1A7645DA79A01B887DFAFD1FC3809BD85FB6D3749F94BD91F8425D9000E"
+    }
+  ],
+  "actual223ImageSHA256": "BFF304028B340401BDEC3080E4A7A02BE57170FB2F37B4B0F72B33B0FC409934",
+  "nativeArtReviewSHA256": "59241CABDE3CE6D0026CBE3AAF65A78E74F2C0B131D88DEAFB5BE2464616CB30",
+  "noDecorativeToolbox": true
+}

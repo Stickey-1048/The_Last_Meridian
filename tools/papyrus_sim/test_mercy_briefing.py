@@ -630,10 +630,12 @@ class TheTask(unittest.TestCase):
 
     def test_it_is_not_a_later_quest_and_sets_nothing_on_the_two_real_ones(self):
         a = Asker(self)
+        later_before = self.later_quest_states162(a)
         for v in (NOT_NOW, RAIL, RIVER, PIKE, ASK, TAKE, TAKE):
             a.ask(v)                       # each compares the whole world outside the briefing with what it was
+            self.assertEqual(self.later_quest_states162(a), later_before)
         # (TLM_MQ02B and TLM_GW are GREENWATER-STORY-001's; the briefing sets nothing on them either: see a.world().)
-        self.assertEqual(sorted(a.s.quests), ["TLM_A1", "TLM_Core", "TLM_FF_Entry", "TLM_GW", "TLM_GW_Relief", "TLM_MQ01", "TLM_MQ02A", "TLM_MQ02B", "TLM_MQ02C", "TLM_MQ03", "TLM_MercyBriefing", "TLM_NM", "TLM_RH", "TLM_SQ01", "TLM_Trial"])
+        self.assertEqual(sorted(a.s.quests), ["TLM_A1", "TLM_BL_Entry", "TLM_Core", "TLM_FF_Entry", "TLM_GW", "TLM_GW_Relief", "TLM_MQ01", "TLM_MQ02A", "TLM_MQ02B", "TLM_MQ02C", "TLM_MQ03", "TLM_MQ04", "TLM_MQ05", "TLM_MercyBriefing", "TLM_NM", "TLM_RH", "TLM_SQ01", "TLM_Trial"])
         self.assertEqual((a.s.quests["TLM_MQ02B"].running, a.s.quests["TLM_MQ02B"].done), (False, []))
         self.assertEqual(a.s.quests['TLM_GW_Relief'].done,[])
         self.assertFalse(a.s.quests['TLM_GW_Relief'].scripts[0].vars['initialized'])
@@ -643,6 +645,32 @@ class TheTask(unittest.TestCase):
         for forbidden in ("SetValue", ".Mod(", "RemoveItem", "TLM_MQ01.SetStage", "TLM_SQ01", "Kill(", "MoveTo", "StartTimer",
                           "RegisterFor", "OnInit", "OnPlayerLoadGame", "OnQuestInit", "Enable", "Disable", "Stop()", "Reset()"):
             self.assertNotIn(forbidden, code, forbidden)
+
+    @staticmethod
+    def later_quest_states162(a):
+        # Explicit authored current-composition members, never accept an arbitrary
+        # generated quest catalog. These are read-only state observations.
+        return {name: (list(a.s.quests[name].done), dict(a.s.quests[name].displayed),
+                       dict(a.s.quests[name].completed_objectives),
+                       a.s.quests[name].running, a.s.quests[name].completed)
+                for name in ("TLM_BL_Entry", "TLM_MQ04", "TLM_MQ05")}
+
+    def test_later_quest_mutations_are_detected_by_existing_world_check162(self):
+        # SEEDED stand-in-only counterfactuals: no production handlers/stages are
+        # called. Every external-state dimension must fail the existing oracle.
+        for name in ("TLM_BL_Entry", "TLM_MQ04", "TLM_MQ05"):
+            for field in ("done", "displayed", "completed_objectives", "running", "completed"):
+                with self.subTest(quest=name, field=field):
+                    a = Asker(self)
+                    q = a.s.quests[name]
+                    if field == "done":
+                        q.done.append(9876)
+                    elif field in ("displayed", "completed_objectives"):
+                        getattr(q, field)[9876] = True
+                    else:
+                        setattr(q, field, not getattr(q, field))
+                    with self.assertRaisesRegex(AssertionError, "something outside the briefing changed"):
+                        a.same("SEEDED later-quest mutation " + name + ":" + field)
 
     def test_the_load_event_changes_nothing(self):
         a = Asker(self)

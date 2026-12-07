@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TheLastMeridian.esp",
+  "recordFormKey": "0008A8:TheLastMeridian.esp",
+  "runtimeRecordID": "010008A8",
+  "editorID": "TLM_MSG_MB_HandOff",
+  "parentSHA256": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+  "targetSHA256": "F52B7AB214FFAF81A889FB63F08F7A1273BA05C9106494EB48796E0F3F3B4923",
+  "beforeRecordSHA256": "131636F9D818E452572C04A3ECB6CE77E06935DF8AB9CAB210231C9CE101E747",
+  "afterRecordSHA256": "3CE362F45341E24E8A9BB8920D75CFE08B3FDAD9B4B4310E99FAE79DC5B3AC61",
+  "oldFooter": "Speak to Pritchard again for directions to the three roads.",
+  "newFooter": "You can ask about the roads before deciding where to travel."
+}

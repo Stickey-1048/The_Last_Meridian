@@ -84,10 +84,24 @@ class TheClone(unittest.TestCase):
 
     def test_the_first_section_is_cloned_as_it_was(self):
         a = self.out["firstSection"]
-        self.assertEqual((a["script"], len(a["aliases"])), ("TLM:Act1Walk", 29))
+        self.assertEqual((a["script"], len(a["aliases"])), ("TLM:Act1Walk", 35))
         self.assertEqual(a["forms"]["TLM_MercyBriefing"], "TLM_MercyBriefing in TheLastMeridian.esp")
         self.assertEqual(a["forms"]["TLM_MQ01"], "TLM_MQ01 in TheLastMeridian.esp")
-        self.assertEqual(len(a["lists"]["Everything"]), 29)
+        # Current source retains the original26 pieces,3 guides and6 help anchors.
+        # Their original alias IDs survive; the seven test-room decorations stay omitted.
+        names = ["Marshal", "Dispatch", "Revolver", "Journal", "Ledger", "BrakeShoes", "DrawBar",
+                 "AmbushSight", "AmbushCenter", "Wagon", "Nell", "Abel", "Dunmore", "Cutter1",
+                 "Cutter2", "Cutter3", "TownGate", "Talbot", "Pritchard", "Pike", "Vane", "Keene",
+                 "Haskell", "NoticeBoard", "Stove", "CaravanYard", "GuideWreck", "GuideRoad", "GuideMercy",
+                 "HelpApproach", "HelpWithdrawA", "HelpWithdrawB", "HelpWithdrawC", "HelpWithdrawD", "HelpHome"]
+        ids = list(range(26)) + list(range(33, 42))
+        self.assertEqual([(ref["id"], ref["name"]) for ref in a["aliases"]], list(zip(ids, names)))
+        self.assertEqual(a["lists"]["Everything"], ["TLM_WS_A1 alias " + str(i) for i in ids])
+        self.assertEqual(a["lists"]["HelpAnchors"], ["TLM_WS_A1 alias " + str(i) for i in range(36, 42)])
+        for ref in a["aliases"][-6:]:
+            self.assertEqual(ref["reference"], "TLM_WS_ST_" + ref["name"])
+            self.assertEqual(ref["flags"] & 0xC00, 0xC00, ref["name"])
+        self.assertTrue(self.out["syntheticHelpAnchorTerrain"])
         self.assertTrue(all(ref["reference"].startswith("TLM_WS_ST_") and not ref["reference"].startswith("TLM_WS_ST_GW_") for ref in a["aliases"]))
 
     def test_the_exterior_first_section_opens_the_exterior_greybox(self):
@@ -105,7 +119,7 @@ class TheClone(unittest.TestCase):
             self.assertEqual(a["reference"], "TLM_WS_ST_GW_" + a["name"])
             self.assertEqual(a["flags"] & 0xC00, 0xC00, a["name"] + " is not persistent and initially disabled")
             self.assertEqual(a["actor"], a["name"] in PEOPLE, a["name"])
-        self.assertEqual(self.out["persistentReferences"], 29 + 31 + 2 + 2 + 2 + 2)
+        self.assertEqual(self.out["persistentReferences"], 29 + 6 + 31 + 2 + 2 + 2 + 2 + 4)
 
     def test_the_greyboxs_bindings_point_where_they_must(self):
         g = self.out["greenwater"]
@@ -125,7 +139,7 @@ class TheClone(unittest.TestCase):
         self.assertTrue(all(s["on"] == "TLM_WS_GW" and s["scripts"] == ["TLM:GreenwaterTalk"] for s in g["aliasScripts"]))
 
     def test_the_road_stays_in_the_story_master(self):
-        self.assertEqual(self.out["quests"], ["TLM_WS_A1", "TLM_WS_Entry", "TLM_WS_GW", "TLM_WS_NM", "TLM_WS_RH", "TLM_WS_FF_Entry"])
+        self.assertEqual(self.out["quests"], ["TLM_WS_A1", "TLM_WS_Entry", "TLM_WS_GW", "TLM_WS_NM", "TLM_WS_RH", "TLM_WS_FF_Entry", "TLM_WS_BL_Entry"])
         self.assertEqual(self.out["masters"], ["Fallout4.esm", "TheLastMeridian.esp"])
 
 
@@ -147,10 +161,11 @@ class WhatTheClonerRefuses(unittest.TestCase):
                 self.assertIn("REFUSED: " + why, got.stderr)
 
     def test_a_source_from_before_the_road_is_cloned_as_it_was(self):
+        # This damages the current source; independent help/Black Ledger content remains.
         got = clone("source-without-greenwater")
         self.assertEqual(got.returncode, 0, got.stderr[-400:])
         out = json.loads(got.stdout)
-        self.assertEqual((out["quests"], out["persistentReferences"], out["greenwater"]["present"]), (["TLM_WS_A1", "TLM_WS_Entry"], 29, False))
+        self.assertEqual((out["quests"], out["persistentReferences"], out["greenwater"]["present"]), (["TLM_WS_A1", "TLM_WS_Entry", "TLM_WS_BL_Entry"], 35 + 4, False))
         self.assertNotIn("TLM_Greenwater", out["firstSection"]["forms"])
 
     def test_an_unknown_damage_and_an_occupied_output_are_not_run(self):
@@ -250,7 +265,21 @@ class TheSites(unittest.TestCase):
             pattern=r"// GREENWATER_RELIEF_"+tag+r"_BEGIN\n.*?// GREENWATER_RELIEF_"+tag+r"_END\n"
             self.assertEqual(len(re.findall(pattern,program,re.S)),1)
             program=re.sub(pattern,"",program,flags=re.S)
-        self.assertEqual(program,old_program,"every accepted terrain/scenery allocation remains exact")
+        # Keep the complete frozen producer baseline, then compare the CURRENT
+        # original allocation block. Later accepted append passes change terrain
+        # and round-trip/report code, not these original IDs/placements/order.
+        reviewed_program = subprocess.run(["git", "show", REVIEWED + ":tools/WorldSliceBuilder/Program.cs"], cwd=ROOT,
+                                          capture_output=True, check=True).stdout.decode().replace("\r\n", "\n")
+        self.assertEqual(old_program, reviewed_program, "the complete original producer baseline stays exact")
+        begin = "using var master=Fallout4Mod.CreateFromBinaryOverlay(input,Fallout4Release.Fallout4);\n"
+        old_end = "mod.BeginWrite.ToPath(plugin)"
+        current_end = "var opening=OpeningEnvironment.Apply(master,mod,world,cell,land);\n"
+        for text, end in ((old_program, old_end), (program, current_end)):
+            self.assertEqual(text.count(begin), 1)
+            self.assertEqual(text.count(end), 1)
+        was_allocated = old_program.split(begin, 1)[1].split(old_end, 1)[0]
+        now_allocated = program.split(begin, 1)[1].split(current_end, 1)[0]
+        self.assertEqual(now_allocated, was_allocated, "every original terrain/scenery allocation remains exact")
         for name in ("tools/WorldSliceBuilder/Expansion.cs", "tools/WorldSliceBuilder/ShelterDetails.cs"):
             self.assertEqual(subprocess.run(["git", "diff", "--quiet", REVIEWED, "--", name], cwd=ROOT).returncode, 0, name)
 

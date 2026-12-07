@@ -1,0 +1,68 @@
+{
+  "scope": "One complete native floor-vine singleton release; narrow development visual evidence only",
+  "parentAddonSHA256": "09C1DA11679D2589AE905E507788A47CF3088C312EA01C569053D15CCB3F79F8",
+  "candidateSHA256": "5E41EA49C5597B27E8307C5658BAB38A68C143ED8FAD0AC67C423641DD405F44",
+  "inverseSHA256": "09C1DA11679D2589AE905E507788A47CF3088C312EA01C569053D15CCB3F79F8",
+  "nativeReference": "001C93FE",
+  "nativeBase": "0004C901",
+  "nativeRecordSHA256": "AA95972B4D757C59CC3B3ACAD6EDA88999F43480116515A1BB9F47731F07A7C7",
+  "overrideSHA256": "F2A267A4DBA907BD526F3792B0081C7465D444D9E3584F836355373DE1C813C3",
+  "cell": "0000DDE6",
+  "completeSingletonMesh": 883756055,
+  "meshCounts": [
+    35,
+    34
+  ],
+  "pairCounts": [
+    94,
+    93
+  ],
+  "allOtherCellFieldsAndXPRILiteral": true,
+  "allOtherRecordsAndPathsLiteral": true,
+  "headerCounts": [
+    179,
+    180
+  ],
+  "nextIDUnchanged": "000008B1",
+  "nativeTrial305": "Two actual fixed-view frames; modest fine-floor-stem reduction, external shrubs remain",
+  "images": [
+    {
+      "file": "meridian-porch-floor-305a-20261206.jpg",
+      "sha256": "1C7C7E8909AC6E291060A4937E222ECC6136987B427315834FB6237F5B3E40DE"
+    },
+    {
+      "file": "meridian-porch-floor-305b-20261206.jpg",
+      "sha256": "469DD9B8C0C301769041F9BF3FBCCEC8487503F3F8706A009F41C0B4BE20AB96"
+    }
+  ],
+  "comparison": "Earlier203 fixed view; weather/fog differences not attributed",
+  "sourceReviewSHA256": "67F553D98B069B8E37D61780C2AB4CFA59FB07BC91C4127ECDDE3AB4C133B472",
+  "actualReviewSHA256": "A013D1A1EDA9859F36FEDB291DFA02D238AC20D0430AC7319F85CB2E99134EAF",
+  "trialRestoredParent299": true,
+  "retention306": {
+    "status": "ACTUALLY INSTALLED historical development instance;303 local visual component only",
+    "manifestSHA256": "E0B587DBB39E9650DFF1D6498AAAAF00CE04AE6BBB4EBF59CAA88D96F1743FE7",
+    "installationReceiptSHA256": "5315BF8FE9539D6F7C3C3BB93B7D347835E865B0442B0AA6C0AF3BFA2C2B048F",
+    "productFiles": 75,
+    "onlyAddonChanged": true,
+    "addonSHA256": "5E41EA49C5597B27E8307C5658BAB38A68C143ED8FAD0AC67C423641DD405F44",
+    "other74FilesUnchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "protectedRegular555UnchangedNoAdditions": true,
+    "QAandStartupOff": true,
+    "gameAndManagersClosed": true,
+    "doesNotClaimLatestProductIndefinitely": true,
+    "laterNoticePEXDoesNotBorrow305WholeBuildAcceptance": true
+  },
+  "limits": {
+    "physicalWalkingVerified": false,
+    "collisionOrHavokVerified": false,
+    "performanceOrAllViewCullingVerified": false,
+    "continuousStabilityVerified": false,
+    "interactionVerified": false,
+    "journalRenderingVerified": false,
+    "voiceQualityVerified": false,
+    "fullOpeningVerified": false
+  },
+  "noLicensedRecordAssetOrRawLogDistributed": true
+}

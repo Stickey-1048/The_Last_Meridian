@@ -1,0 +1,61 @@
+{
+  "scope": "SOURCE_REPRODUCER_AND_ONE_BOUNDED_NATIVE_VISUAL_OBSERVATION",
+  "parentAddonSHA256": "327A753097D386FDB46452938CC005B01F3431610D0DCE603FD2DFD0159D0A98",
+  "targetAddonSHA256": "442F704D8128B4062BF2ADFE5D74F40BF8C47306EF2F19600B1DAD937BE5C4AA",
+  "inverseRestoresCompleteParent": true,
+  "actualPriorNonheaderMajorRecordsPreserved": 179,
+  "newNonheaderMajorRecords": 183,
+  "HEDRCountBefore": 195,
+  "HEDRCountAfter": 199,
+  "newIDs": [
+    "030008B5",
+    "030008B6",
+    "030008B7",
+    "030008B8"
+  ],
+  "sourceReviewSHA256": "13EBEFDFF7DDB065C69B191273CAEFAD6BF61BC55CB6E95F0DCFDF35A50F6E61",
+  "sourceReceiptSHA256": "39D6DCA174FA2B8FC2697F36A2917EEE8657B5F8FDBE9FBE04E43C3466B64920",
+  "actualOptimizedCLIChecks": [
+    "exact forward target",
+    "exact full inverse",
+    "wrong parent refuses without output",
+    "occupied output refuses and preserves bytes"
+  ],
+  "native433ImageSHA256": "5BA4A00B1A0B36F6B86B7CBE887F81AA8D2C46522F671C3D8B1520A21E4AB788",
+  "comparison420ImageSHA256": "DFFEC283D48581C3B815A4540E4127ED3460EF8D516C50FBCDFD414FDAC3FA37",
+  "authorVisualReviewSHA256": "0D182DA84B9791FD90AB01E3889BF3423A3FBFE60E6FB03078B5BCA5B83746D4",
+  "nativeObservedOnly": "Two upright separate props visibly on existing tabletop beside lantern; no obvious single-frame hover/extrusion/overlap. Weather not attributed.",
+  "historicalActualRetention432ManifestSHA256": "4A22E8B7FA4544B1CE03FDF1EDC1B81625716001474E2ADE39CBF55FC84D1978",
+  "actualRetentionResultSHA256": "3A3AF085C6DFEDE94288480AF960628390A5B5F7DBB01ED4743C887648BB40E3",
+  "actualCleanupSHA256": "AE42A0A6EF6A891F2D8DCFCA382C433D561898282D2B083EA0C25B2A655B60FF",
+  "sourceSupportQualification": "Summed clipped render triangle areas only; not a union/non-overlap, continuous-support or Havok proof.",
+  "nativeVisualPropVisibilityObserved": true,
+  "nativePhysicsSupportVerified": false,
+  "nativeStaticJunkNIFUseVerified": false,
+  "interactionVerified": false,
+  "physicalTraversalVerified": false,
+  "hatFitVerified": false,
+  "oldSaveBehaviorVerified": false,
+  "audioVerified": false,
+  "earnedRouteOrFullOpeningVerified": false,
+  "imagesAssetsPluginsCompiledScriptsRawLogsOrTrianglesBundled": false,
+  "acceptedParserRepresentations": {
+    "publicGitLF": {
+      "SHA256": "7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094",
+      "GitBlobSHA1": "e433978b5f5abf4b1f79307342816b51e64f6b50"
+    },
+    "sameCodeLocalCRLF": {
+      "SHA256": "85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C",
+      "representation": "80 CRLF line endings; exact normalization equals actual fetched LF bytes"
+    }
+  },
+  "initialCRLFValidationProducerSHA256": "85F1337E40EB7559D6D777D26C452055FC3F6569767A05E8AF670240B55BBCA6",
+  "initialCRLFChecksSHA256": "B4492E9BEF74F767B7BB630255AB9960DF7C82656FF5475B6A8AB4730E920864",
+  "correctedPublicLFChecksSHA256": "5D58E0F984C80F5E1403D61D4ADD255F16C23F3430828DA4470D1B16CCAA076F",
+  "correctedPublicLFOptimizedChecks": [
+    "exact forward442F",
+    "exact full inverse327A",
+    "modified parser refused before import, output absent"
+  ],
+  "parserPolicy": "Exactly two known hashes before import; no arbitrary normalization. Initial CRLF-only packet held, corrected source selected."
+}
