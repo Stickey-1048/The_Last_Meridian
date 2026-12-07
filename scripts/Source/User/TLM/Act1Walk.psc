@@ -53,6 +53,7 @@ Sound Property RecordedSheriffWarning Auto Const
 Sound Property RecordedDispatchCase Auto Const
 Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
+Sound Property RecordedDebriefSaved450 Auto Const
 Sound Property RecordedInquiryOffer Auto Const
 Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
@@ -757,7 +758,13 @@ Function TalkPritchard(Actor akWho = None)
 		Return
 	EndIf
 	If !TLM_MQ01.GetStageDone(60)
-		Debrief()
+  If RecordedDebriefSaved450 && TLM_G_MQ01_DebriefVariant.GetValueInt() == V_SAVED
+   If !AcknowledgeSavedDebrief450(akWho)
+    Return
+   EndIf
+  Else
+   Debrief()
+  EndIf
   If !OfferFirstBrakeInquiry(akWho,true)
    ShowOpeningRecording(HandOffLine(),akWho,RecordedRoadHandOff,10.16)
   EndIf
@@ -1753,7 +1760,7 @@ bool Function OpeningInquiryCurrent(Actor speakerActor, Actor listener, int gene
  Return inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor
 EndFunction
 
-int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5, int borrowedInquiryGeneration = -1)
+int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5, int borrowedInquiryGeneration = -1, bool requireHandle450 = false)
  If !lineMessage
   Return -1
  EndIf
@@ -1813,6 +1820,12 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
   Return -1
  EndIf
  If instance >= 0 && !OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
+  StopOpeningRecording(instance,generation)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ ; Configured saved debrief must not fall through to a silent caption after Play refusal.
+ If requireHandle450 && instance < 0
   StopOpeningRecording(instance,generation)
   FinishOpeningVoiceRequest(generation)
   Return -1
@@ -2656,4 +2669,43 @@ Function NotifySheriffHelpRetry186(int capturedEpoch)
   Return
  EndIf
  Debug.Notification("The wagon is still held. When everyone is quiet and safe, speak to Dunmore and choose [Call for help] again.")
+EndFunction
+
+
+; Only the optional saved-wagon recording uses this acknowledged boundary.
+bool Function SavedDebriefContext450(Actor speakerActor, Actor listener, int generation)
+ If !TLM_MQ01 || !TLM_G_MQ01_DebriefVariant || helpReturnDue || Utility.IsInMenuMode()
+  Return false
+ EndIf
+ If !TLM_MQ01.GetStageDone(50) || TLM_MQ01.GetStageDone(60) || TLM_G_MQ01_DebriefVariant.GetValueInt() != V_SAVED || !NellLives()
+  Return false
+ EndIf
+ Return InquiryContext(speakerActor,0,generation)
+EndFunction
+
+bool Function AcknowledgeSavedDebrief450(Actor speakerActor)
+ If !RecordedDebriefSaved450 || !SayDebriefSaved || openingVoicePending || openingVoiceInstance >= 0
+  Return false
+ EndIf
+ int generation = BeginInquiry(speakerActor,0)
+ If generation < 0
+  Return false
+ EndIf
+ Actor listener = inquiryPlayer
+ int voiceGeneration = openingVoiceEpoch
+ If !SavedDebriefContext450(speakerActor,listener,generation)
+  FinishInquiry(generation)
+  Return false
+ EndIf
+ int answer = ShowOpeningRecording(SayDebriefSaved,speakerActor,RecordedDebriefSaved450,8.4,WHO_PRITCHARD,generation,true)
+ bool acknowledged = answer == 0 && SavedDebriefContext450(speakerActor,listener,generation) && openingVoiceEpoch == voiceGeneration
+ FinishInquiry(generation)
+ If !acknowledged || inquiryEpoch != generation + 1 || inquiryBusy || inquiryRegisterEpoch >= 0 || openingVoicePending || openingVoiceInstance >= 0 || openingVoiceEpoch != voiceGeneration
+  Return false
+ EndIf
+ ; Cleanup and participant natives yield: re-observe story then original identities before pure owner tail.
+ If helpReturnDue || Utility.IsInMenuMode() || !TLM_MQ01.GetStageDone(50) || TLM_MQ01.GetStageDone(60) || TLM_G_MQ01_DebriefVariant.GetValueInt() != V_SAVED || !NellLives() || !InquiryParticipants(speakerActor,0,listener)
+  Return false
+ EndIf
+ Return inquiryEpoch == generation + 1 && !inquiryBusy && inquiryRegisterEpoch < 0 && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
 EndFunction
