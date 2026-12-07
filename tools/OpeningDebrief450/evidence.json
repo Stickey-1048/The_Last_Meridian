@@ -1,0 +1,38 @@
+{
+  "scope": "source-only fixed-parent addon binding, not complete-game installer",
+  "parentAddonSHA256": "71283DA0F71921A977C173A330AEC5A362DD6C22C5AF178CC7C816402A7403CF",
+  "resultAddonSHA256": "B05F6FFEDA1EFC5B439A46F160053C9EFC7A6C28F5EF38FDEE7642305E346549",
+  "worldSHA256": "E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423",
+  "approvedLocalWAVSHA256": "38A198D24180456ABF9FD0193BCAE13B20E3402584E9959F815B51361125F4E8",
+  "spokenTextSHA256": "7A9873ED8190CF2ADC3F56528727B8A3E9293721EB497B09EB9ECF6CB63E512E",
+  "normalizedASRTokens": 23,
+  "privateSourceReviewSHA256": "D41310520EB8DD8AF6991DF458EFD86F31480B95B8AA43E1A126BF4AB4B23582",
+  "canonicalSourceReviewSHA256": "CFDBEDBEA2B78525BB2D03BECF2F6B676F58B6AE950496E2E3318AA49157EE6F",
+  "sourceSDKResult": {
+    "succeeded": 1,
+    "failed": 0
+  },
+  "priorSimulatedControllerTests": {
+    "passed": 7,
+    "errors": 0,
+    "skips": 0,
+    "nativeAudioProof": false
+  },
+  "newCLI": {
+    "forwardExactLF": true,
+    "forwardExactCRLF": true,
+    "inverseExact": true,
+    "wrongParentRefused": true,
+    "occupiedOutputRefusedUnchanged": true,
+    "badParserRefusedBeforeImport": true
+  },
+  "sourceCompiledPEXLocalFingerprint": "54CB9DB767E9CF925A231C3173A42A1ECCD258B6A249572269CFC255D7F3F8F2",
+  "newRecord": "030008BD SNDR",
+  "ownerVMAD": "020008FD",
+  "nextLocalID": "000008BE",
+  "nativeAudioVerified": false,
+  "humanActingApproved": false,
+  "audioIntegratedRetention": false,
+  "physicalWalkOrFullOpening": false,
+  "licensedOrCompiledAssetsIncluded": false
+}
