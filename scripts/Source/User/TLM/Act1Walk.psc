@@ -54,6 +54,9 @@ Sound Property RecordedDispatchCase Auto Const
 Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
 Sound Property RecordedDebriefSaved450 Auto Const
+Sound Property NellSavedSound Auto Const
+ObjectReference Property OpeningOriginalNell Auto Const
+VoiceType Property NellRecordedVoice Auto Const
 Sound Property RecordedInquiryOffer Auto Const
 Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
@@ -533,7 +536,7 @@ Function Spoken(int aiWho, Actor akWho)
 		If aiWho == WHO_DUNMORE
 			TalkDunmore(akWho)
 		ElseIf aiWho == WHO_NELL
-			TalkNell()
+			TalkNell(akWho)
 		ElseIf aiWho == WHO_ABEL
 			TalkAbel()
 		ElseIf aiWho == WHO_CUTTER
@@ -651,7 +654,7 @@ EndFunction
 
 ; ------------------------------------------------- the caravan and the gang
 
-Function TalkNell()
+Function TalkNell(Actor speakerActor = None)
 	{Design 8.2.}
 	int result = Outcome()
 	If result == OUT_NONE
@@ -660,7 +663,13 @@ Function TalkNell()
 		If nellThanked
 			ShowLine(SayNellSavedAfter)
 		Else
-			int answer = ShowLine(SayNellSaved)
+			int answer = -1
+   If NellSavedSound && OpeningOriginalNell
+    ; Initial saved account only; existing Who/Offer tail below remains legacy.
+    answer = ShowOpeningRecording(SayNellSaved,speakerActor,NellSavedSound,9.36,WHO_NELL,-1,true)
+   Else
+    answer = ShowLine(SayNellSaved)
+   EndIf
 			If answer == 2
 				; "Who hit you?"
 				ShowLine(SayNellWho)
@@ -1707,6 +1716,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
  ElseIf voiceWho == WHO_TALBOT && Alias_Talbot
   currentSpeaker = Alias_Talbot.GetActorReference()
   originalSpeaker = OpeningOriginalTalbot
+ ElseIf voiceWho == WHO_NELL && Alias_Nell
+  currentSpeaker = Alias_Nell.GetActorReference()
+  originalSpeaker = OpeningOriginalNell
  EndIf
  If !currentSpeaker || !originalSpeaker
   Debug.Trace("TLM_OPENVOICE REFUSED missing actor/binding")
@@ -1720,9 +1732,21 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
   Debug.Trace("TLM_OPENVOICE REFUSED cell/range")
   Return false
  EndIf
- If playerActor.IsInScene() || speakerActor.IsInScene() || speakerActor.IsTalking() || speakerActor.IsInDialogueWithPlayer()
-  Debug.Trace("TLM_OPENVOICE REFUSED native scene/talking/dialogue busy")
-  Return false
+ If voiceWho == WHO_NELL
+  ; Separate sequential observations, not an atomic first-cause assertion.
+  bool nellPlayerScene482 = playerActor.IsInScene()
+  bool nellSpeakerScene482 = speakerActor.IsInScene()
+  bool nellSpeakerTalking482 = speakerActor.IsTalking()
+  bool nellSpeakerDialogue482 = speakerActor.IsInDialogueWithPlayer()
+  If nellPlayerScene482 || nellSpeakerScene482 || nellSpeakerTalking482 || nellSpeakerDialogue482
+   Debug.Trace("TLM_NELL482 REFUSED native busy playerScene=" + nellPlayerScene482 + " speakerScene=" + nellSpeakerScene482 + " speakerTalking=" + nellSpeakerTalking482 + " speakerDialogue=" + nellSpeakerDialogue482)
+   Return false
+  EndIf
+ Else
+  If playerActor.IsInScene() || speakerActor.IsInScene() || speakerActor.IsTalking() || speakerActor.IsInDialogueWithPlayer()
+   Debug.Trace("TLM_OPENVOICE REFUSED native scene/talking/dialogue busy")
+   Return false
+  EndIf
  EndIf
  If playerActor.IsDead() || playerActor.IsDisabled() || !playerActor.Is3DLoaded() || playerActor.IsInCombat() || speakerActor.IsDead() || speakerActor.IsDisabled() || !speakerActor.Is3DLoaded() || speakerActor.IsInCombat()
   Debug.Trace("TLM_OPENVOICE REFUSED dead/disabled/unloaded/combat")
@@ -1734,6 +1758,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
   currentPlayer = Game.GetPlayer()
  ElseIf voiceWho == WHO_TALBOT
   currentSpeaker = Alias_Talbot.GetActorReference()
+  currentPlayer = Game.GetPlayer()
+ ElseIf voiceWho == WHO_NELL
+  currentSpeaker = Alias_Nell.GetActorReference()
   currentPlayer = Game.GetPlayer()
  EndIf
  Return generation == openingVoiceEpoch && playerActor == currentPlayer && speakerActor == currentSpeaker && speakerActor == originalSpeaker
@@ -2315,6 +2342,26 @@ Function ConfigureRoadVoiceActivation()
   If talbot && talbot == OpeningOriginalTalbot && !talbot.IsDead()
    talbot.BlockActivation(true,false)
   EndIf
+ EndIf
+ ; The normal Begin caller reaches this before SwitchOn/first activation.
+ ConfigureNellActivation()
+EndFunction
+
+; Optional current saved-Nell family only; never modify a foreign alias/base or older layout.
+Function ConfigureNellActivation()
+ If !NellSavedSound || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
+  Return
+ EndIf
+ Actor nell = Alias_Nell.GetActorReference()
+ If !nell || nell != OpeningOriginalNell || nell.IsDead()
+  Debug.Trace("TLM_NELL482 reservation unchanged: original alias/living check failed")
+  Return
+ EndIf
+ nell.BlockActivation(true,false)
+ If Alias_Nell.GetActorReference() == nell && nell == OpeningOriginalNell && !nell.IsDead()
+  nell.SetOverrideVoiceType(NellRecordedVoice)
+  VoiceType actualVoice = nell.GetVoiceType()
+  Debug.Trace("TLM_NELL482 reserved original=" + nell + " blocked=" + nell.IsActivationBlocked() + " actualVoice=" + actualVoice + " expected=" + NellRecordedVoice + " match=" + (actualVoice == NellRecordedVoice))
  EndIf
 EndFunction
 
