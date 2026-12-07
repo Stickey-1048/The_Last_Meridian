@@ -82,8 +82,9 @@ class DemoGuide(unittest.TestCase):
         text = p.s.message_boxes[-1]
         # GREENWATER-STORY-001 (order, item 1): in this candidate one road is playable, and the guide says which
         # and where; it still offers no route that does not exist.
-        self.assertIn('Greenwater, Iron Junction and Red Hollow are available at their story test points.', text)
-        self.assertIn('Use the Four Flags entry point to qualify for the camp-ground.', text)
+        self.assertIn("Asking Pritchard about a road gives information; it does not start the journey.", text)
+        self.assertIn("'Road to Iron Junction' offers 'Travel to Iron Junction'", text)
+        self.assertIn("'Greenwater story test' offers 'Travel to Greenwater'", text)
         self.assertNotIn('not implemented', text)
         self.assertNotIn('search the ground', text)
         self.assertEqual(p.s.quests['TLM_MQ01'].done, before)
