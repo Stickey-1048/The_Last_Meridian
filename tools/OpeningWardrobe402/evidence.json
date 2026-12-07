@@ -1,0 +1,112 @@
+{
+  "status": "SOURCE_ONLY_UNINSTALLED_NATIVE_WARDROBE_UNVERIFIED",
+  "purpose": "Standalone fixed-parent recipe; no canonical outfit or public gameplay change",
+  "parentAddonSHA256": "D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55",
+  "candidateAddonSHA256": "B1691DEB7D47B19794DB3B5D0F17608A769A878BAD81D601ACA5C0452CA621BD",
+  "exactInverseSHA256": "D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55",
+  "mainSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+  "worldSHA256": "E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423",
+  "publicParserSHA256": "85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C",
+  "source402IndependentReviewSHA256": "3333B3B6187AC3FCF7A2455A5CB40D9C5402F8EDED3C4547D56060D0C525EEE2",
+  "newOwnedHat": "030008B2",
+  "outfitOverride": "01000F87",
+  "outfitOnlyNPCUser": "0100083A",
+  "originalActor": "02000910",
+  "benchReserved": "030008B1",
+  "nativeVisualDonors": [
+    "000E5086",
+    "000E5085"
+  ],
+  "originalStatDonor": "000B3F4D",
+  "nativeDonorRecords": {
+    "000E5086": {
+      "SHA256": "4DE6FB91F980FEEBD58D8AE378774A89267B49587EF9DD0A168A4E20D550AAE9",
+      "type": "ARMO"
+    },
+    "000B3F4D": {
+      "SHA256": "086E254C2A4260182F2B10F6D6A772B5EAC389990A6846348FE64FFD3F681ED8",
+      "type": "ARMO"
+    },
+    "000E5085": {
+      "SHA256": "18D9A3DADED42AE0E43DFB6FD224F899D7C547880E87D9943F02ABC061865570",
+      "type": "ARMA"
+    },
+    "000B3F4A": {
+      "SHA256": "EA00C253BC317A6F331ACAB74DFAA369C14581C5F4D24F2DF581CF9083CB2F59",
+      "type": "ARMA"
+    }
+  },
+  "models": [
+    {
+      "role": "ground",
+      "path": "Clothes\\Residents\\3HatGO.nif",
+      "SHA256": "9AB6616B6591E12DE89CE8264CDD1F1E19778B7FA2E31BA4CD2E82F92CE0B817",
+      "bytes": 14761,
+      "exported": false
+    },
+    {
+      "role": "male",
+      "path": "Clothes\\Residents\\3HatM.nif",
+      "SHA256": "008D7FB8ECCB08FD7EDEA6C04E9B414498E276A87FB6C9C9A583104E5A867874",
+      "bytes": 20060,
+      "exported": false
+    },
+    {
+      "role": "female",
+      "path": "Clothes\\Residents\\3HatF.nif",
+      "SHA256": "F8785D66A6A7C01D97B1A154F69EDF5248A72F88C3527C8D8E33C2C71D672256",
+      "bytes": 20060,
+      "exported": false
+    }
+  ],
+  "scope": [
+    "All188 old addon records except mechanicalTES4HEDR byte/path literal",
+    "Header count188to190 and next8B1to8B3",
+    "New owned ARMO plus unique original outfit INAM second item",
+    "All old NPC/actor/AI/headparts/race/voice/health/progression/script/world/player-point records literal"
+  ],
+  "nativeEquipmentMetadataLimits": [
+    "Fedora head/hair slot masks differ from GreenRagHat",
+    "NativeFedora INRD appearance metadata retained",
+    "EnergyResist10 EITM and original DATA exact; nativeFedoraLuck1 not used"
+  ],
+  "actualOptimizedCLI": {
+    "forwardSHA256": "B1691DEB7D47B19794DB3B5D0F17608A769A878BAD81D601ACA5C0452CA621BD",
+    "inverseSHA256": "D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55",
+    "inverseByteEqualParent": true,
+    "checks": [
+      {
+        "name": "forward",
+        "exitCode": 0,
+        "matchedExpectation": true,
+        "error": ""
+      },
+      {
+        "name": "inverse",
+        "exitCode": 0,
+        "matchedExpectation": true,
+        "error": ""
+      },
+      {
+        "name": "wrongparent",
+        "exitCode": 2,
+        "matchedExpectation": true,
+        "error": "wardrobe402.py: error: Wrong addon input hash"
+      },
+      {
+        "name": "occupiedoutput",
+        "exitCode": 2,
+        "matchedExpectation": true,
+        "error": "wardrobe402.py: error: Occupied output"
+      }
+    ]
+  },
+  "installed": false,
+  "nativeVisualVerified": false,
+  "oldSaveReequipVerified": false,
+  "nativeFitHairClipVerified": false,
+  "walkingVerified": false,
+  "audioVerified": false,
+  "fullOpeningVerified": false,
+  "noRawNativeRecordsAssetsCompiledCodeLogsProfilesSavesInPacket": true
+}
