@@ -265,7 +265,21 @@ class TheSites(unittest.TestCase):
             pattern=r"// GREENWATER_RELIEF_"+tag+r"_BEGIN\n.*?// GREENWATER_RELIEF_"+tag+r"_END\n"
             self.assertEqual(len(re.findall(pattern,program,re.S)),1)
             program=re.sub(pattern,"",program,flags=re.S)
-        self.assertEqual(program,old_program,"every accepted terrain/scenery allocation remains exact")
+        # Keep the complete frozen producer baseline, then compare the CURRENT
+        # original allocation block. Later accepted append passes change terrain
+        # and round-trip/report code, not these original IDs/placements/order.
+        reviewed_program = subprocess.run(["git", "show", REVIEWED + ":tools/WorldSliceBuilder/Program.cs"], cwd=ROOT,
+                                          capture_output=True, check=True).stdout.decode().replace("\r\n", "\n")
+        self.assertEqual(old_program, reviewed_program, "the complete original producer baseline stays exact")
+        begin = "using var master=Fallout4Mod.CreateFromBinaryOverlay(input,Fallout4Release.Fallout4);\n"
+        old_end = "mod.BeginWrite.ToPath(plugin)"
+        current_end = "var opening=OpeningEnvironment.Apply(master,mod,world,cell,land);\n"
+        for text, end in ((old_program, old_end), (program, current_end)):
+            self.assertEqual(text.count(begin), 1)
+            self.assertEqual(text.count(end), 1)
+        was_allocated = old_program.split(begin, 1)[1].split(old_end, 1)[0]
+        now_allocated = program.split(begin, 1)[1].split(current_end, 1)[0]
+        self.assertEqual(now_allocated, was_allocated, "every original terrain/scenery allocation remains exact")
         for name in ("tools/WorldSliceBuilder/Expansion.cs", "tools/WorldSliceBuilder/ShelterDetails.cs"):
             self.assertEqual(subprocess.run(["git", "diff", "--quiet", REVIEWED, "--", name], cwd=ROOT).returncode, 0, name)
 

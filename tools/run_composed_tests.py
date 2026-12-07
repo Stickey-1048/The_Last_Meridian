@@ -1,10 +1,11 @@
 """Account for every discovered test; route only explicit historical contracts."""
 import json,subprocess,sys,unittest
 from pathlib import Path
-from composed_test_contexts import ROOT,FD7,GUIDANCE,TERRAIN,AFTERMATH_BASE,SKELETON_BASE,context,prepare
+from composed_test_contexts import ROOT,FD7,GUIDANCE,TERRAIN,AFTERMATH_BASE,SKELETON_BASE,SKELETON_SUCCESSOR,context,prepare
 MODULES=('test_rh_return_account_skeleton', 'test_rh_return_account', 'test_rh_return_account_candidate', 'test_act1', 'test_activation_alias', 'test_case_read_access', 'test_case_read_access_candidate', 'test_composed_source', 'test_conversation', 'test_death_ack', 'test_departure', 'test_dunmore_pairing', 'test_fade', 'test_form_from_file', 'test_four_flags', 'test_four_flags_candidate', 'test_four_flags_late_custody', 'test_four_flags_mutations', 'test_four_flags_projection', 'test_four_flags_recovery', 'test_greenwater', 'test_greenwater_candidate', 'test_greenwater_clarity', 'test_greenwater_clarity_projection', 'test_greenwater_projection', 'test_greenwater_relief', 'test_greenwater_relief_candidate', 'test_greenwater_relief_history', 'test_greenwater_relief_mutations', 'test_greenwater_relief_projection', 'test_greenwater_relief_review_repair', 'test_greenwater_repair', 'test_greenwater_world_clone', 'test_guide', 'test_matrix_cases', 'test_mercy_briefing', 'test_mercy_briefing_candidate', 'test_mercy_briefing_projection', 'test_night_mail', 'test_night_mail_candidate', 'test_night_mail_mutations', 'test_night_mail_projection', 'test_night_mail_review_repairs', 'test_night_mail_router', 'test_night_mail_scenes', 'test_night_mail_world_clone', 'test_opening_preview', 'test_overlap', 'test_people', 'test_placed', 'test_player_guidance', 'test_player_guidance_candidate', 'test_player_guidance_terrain', 'test_red_hollow', 'test_red_hollow_candidate', 'test_red_hollow_environment', 'test_red_hollow_environment_candidate', 'test_red_hollow_environment_mutations', 'test_red_hollow_environment_projection', 'test_red_hollow_environment_review_repairs', 'test_red_hollow_mutations', 'test_red_hollow_projection', 'test_red_hollow_repairs', 'test_red_hollow_world_clone', 'test_remote_events', 'test_rh_terrain_002', 'test_sim', 'test_sound', 'test_voice_type', 'test_world_entry')
 WHOLE={'test_case_read_access_candidate':FD7,'test_player_guidance_candidate':GUIDANCE}
 EXACT={
+ 'test_rh_return_account_skeleton.SkeletonCandidate.test_current_successor_and_two_line_inverse_are_exact':SKELETON_SUCCESSOR,
  'test_rh_return_account_candidate.ReturnAccountCandidate.test_added_workflow_and_allocation_shift_are_rejected':SKELETON_BASE,
  'test_rh_return_account_candidate.ReturnAccountCandidate.test_current_successor_nominal_and_runtime_selection':SKELETON_BASE,
  'test_rh_return_account_candidate.ReturnAccountCandidate.test_only_four_exact_old_provenance_methods_move_to_real13c_context':SKELETON_BASE,
@@ -20,7 +21,7 @@ EXACT={
  'test_rh_terrain_002.Terrain002.test_exact_source_candidate_and_frozen_negative':TERRAIN,
  'test_four_flags_projection.FourFlagsProjection.test_every_old_message_is_exact_except_twelve_declared_technical_availability_updates':FD7,
 }
-for name in ('test_original99_aliases_and_same_original_reference_keys_are_preserved','test_all241_new_allocations_match_actual_append_and_raw_emission','test_all_unrelated_old_record_payloads_and_ids_remain_exact','test_geometry_readback_contains_real_enclosures_supported_shelters_and_all_cohort_space','test_raw_guard_rejects_nonflat_land_without_trusting_writer'):
+for name in ('test_complete116_row_transform_and_parent_ledger_match_fresh_records','test_world_grid_land_are_real_exterior_structures_and_old_interior_stays','test_original99_aliases_and_same_original_reference_keys_are_preserved','test_all241_new_allocations_match_actual_append_and_raw_emission','test_all_unrelated_old_record_payloads_and_ids_remain_exact','test_geometry_readback_contains_real_enclosures_supported_shelters_and_all_cohort_space','test_raw_guard_rejects_nonflat_land_without_trusting_writer'):
     EXACT['test_red_hollow_environment_projection.EnvironmentProjection.'+name]=FD7
 
 def flatten(suite):

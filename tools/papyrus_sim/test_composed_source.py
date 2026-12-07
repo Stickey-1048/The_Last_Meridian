@@ -165,9 +165,16 @@ class CurrentComposition(unittest.TestCase):
         from composed_test_contexts import context,FD7
         from rh_terrain_projection import records,subs
         legacy=context(FD7)/'build/flat-layout/TheLastMeridian.esp'
-        for source,expected in ((stand_in_story(),'Red Hollow: directions'),(legacy,'The Last Meridian - exterior-linked Red Hollow (development)')):
+        # The frozen Z12 story requires its own exact accepted consumer, not
+        # the current Z56 transform validator. Current-source safety stays strict.
+        legacy_root=context(FD7)
+        legacy_dll=legacy_root/'tools/WorldSliceBuilder/bin/Debug/net8.0/WorldSliceBuilder.dll'
+        if not legacy_dll.exists():
+            built=subprocess.run(['dotnet','build','tools/WorldSliceBuilder','--nologo'],cwd=legacy_root,capture_output=True,text=True)
+            self.assertEqual(built.returncode,0,built.stdout+built.stderr)
+        for source,expected,consumer in ((stand_in_story(),'Red Hollow: directions',DLL),(legacy,'The Last Meridian - exterior-linked Red Hollow (development)',legacy_dll)):
             with self.subTest(source=source),tempfile.TemporaryDirectory(prefix='tlm-clone-name-') as t:
-                output=Path(t)/'world';result=subprocess.run(['dotnet',str(DLL),'--story-clone-check',str(source),str(output)],cwd=ROOT,capture_output=True,text=True)
+                output=Path(t)/'world';result=subprocess.run(['dotnet',str(consumer),'--story-clone-check',str(source),str(output)],cwd=ROOT,capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stdout+result.stderr)
                 rows,names=records((output/'TLMWorldSlice.esp').read_bytes())
                 self.assertEqual(dict(subs(rows[names['TLM_WS_RH']][1]))[b'FULL'].rstrip(b'\0').decode(),expected)
