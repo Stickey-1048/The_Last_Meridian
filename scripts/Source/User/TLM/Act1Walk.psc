@@ -54,6 +54,8 @@ Sound Property RecordedDispatchCase Auto Const
 Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
 Sound Property RecordedDebriefSaved450 Auto Const
+Sound Property NellSavedSound Auto Const
+ObjectReference Property OpeningOriginalNell Auto Const
 Sound Property RecordedInquiryOffer Auto Const
 Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
@@ -533,7 +535,7 @@ Function Spoken(int aiWho, Actor akWho)
 		If aiWho == WHO_DUNMORE
 			TalkDunmore(akWho)
 		ElseIf aiWho == WHO_NELL
-			TalkNell()
+			TalkNell(akWho)
 		ElseIf aiWho == WHO_ABEL
 			TalkAbel()
 		ElseIf aiWho == WHO_CUTTER
@@ -651,7 +653,7 @@ EndFunction
 
 ; ------------------------------------------------- the caravan and the gang
 
-Function TalkNell()
+Function TalkNell(Actor speakerActor = None)
 	{Design 8.2.}
 	int result = Outcome()
 	If result == OUT_NONE
@@ -660,7 +662,13 @@ Function TalkNell()
 		If nellThanked
 			ShowLine(SayNellSavedAfter)
 		Else
-			int answer = ShowLine(SayNellSaved)
+			int answer = -1
+   If NellSavedSound && OpeningOriginalNell
+    ; Initial saved account only; existing Who/Offer tail below remains legacy.
+    answer = ShowOpeningRecording(SayNellSaved,speakerActor,NellSavedSound,9.36,WHO_NELL,-1,true)
+   Else
+    answer = ShowLine(SayNellSaved)
+   EndIf
 			If answer == 2
 				; "Who hit you?"
 				ShowLine(SayNellWho)
@@ -1707,6 +1715,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
  ElseIf voiceWho == WHO_TALBOT && Alias_Talbot
   currentSpeaker = Alias_Talbot.GetActorReference()
   originalSpeaker = OpeningOriginalTalbot
+ ElseIf voiceWho == WHO_NELL && Alias_Nell
+  currentSpeaker = Alias_Nell.GetActorReference()
+  originalSpeaker = OpeningOriginalNell
  EndIf
  If !currentSpeaker || !originalSpeaker
   Debug.Trace("TLM_OPENVOICE REFUSED missing actor/binding")
@@ -1734,6 +1745,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
   currentPlayer = Game.GetPlayer()
  ElseIf voiceWho == WHO_TALBOT
   currentSpeaker = Alias_Talbot.GetActorReference()
+  currentPlayer = Game.GetPlayer()
+ ElseIf voiceWho == WHO_NELL
+  currentSpeaker = Alias_Nell.GetActorReference()
   currentPlayer = Game.GetPlayer()
  EndIf
  Return generation == openingVoiceEpoch && playerActor == currentPlayer && speakerActor == currentSpeaker && speakerActor == originalSpeaker
