@@ -1,22 +1,46 @@
-# Nell saved-wagon recording476 — source-only portable component
+# Nell's saved-wagon recording and activation setup
 
-This versioned recipe adds one original-Nell actor-bound FX recording to the first saved-wagon caption. It requires exact locally owned/project inputs; it distributes no audio, game plugin/record, native asset, compiled script, SDK or private log. It is not an installer and never targets a game/profile. The public parser must be supplied explicitly: tools/OpeningDispatch277/plugin_bytes.py, exact publicLF SHA7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094 or historical CRLF85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C. Rawhash checked beforeimport; no arbitrary normalization.
+This source-only component adds a recording to Nell's first saved-wagon reply and reserves that original actor for her custom dialogue. It preserves the thirty-cap offer, three choices and existing later conversations.
 
-Required local forward inputs: exact470 addon9072D07BDFF385D81272C0D47C3A8A70C7544391C4E0D89288ABC0BD8D9B72EB, mainC715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2, WorldE2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423, separately compiled Act1WalkE1704AB1D6AA6F82D7546C146E9DF9510BC069C97117FB55676C2258EFC5698A and approved472WAVF44982AA9AFF625646AEECBABF88DA3F7AFA0804805A8DF4D941779BAFB08731. No asset retrieval/generation is performed. Inverse needs only exactcandidate21A29F2852CFD811AC7F43C45CAD20BBDCE30DE63BC79BE4412BC6DDCDD8AE68+parser.
+Normal `Begin` calls the road voice setup, which calls `ConfigureNellActivation` before enabling the actors. That method checks the configured recording, private voice type and original living Nell, blocks default activation while retaining the activation prompt and script event, and assigns the private female voice type. Other actors and voice families retain their existing behavior. Nell's busy-state diagnostics are sequential observations, not an atomic cause determination.
 
-Example, using only new output paths outside any game:
+The recorded initial answer requires a valid handle and current ownership. If the recording or original-Nell reference is absent, the legacy caption path remains. Reservation additionally requires the private voice type; a missing voice-type binding does not itself select the caption fallback. The later “Who hit you?” and offer sequence is unchanged; this is not a general cancellation repair. It uses actor-emitted FX with the existing message box, not native Say/LIP dialogue.
+
+## Local inputs
+
+The recipe requires caller-supplied files with these exact SHA256 values:
+
+| Input | SHA256 |
+| --- | --- |
+| Development470 addon | `9072D07BDFF385D81272C0D47C3A8A70C7544391C4E0D89288ABC0BD8D9B72EB` |
+| Main plugin | `C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2` |
+| World plugin | `E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423` |
+| Observed SDK482 controller | `253779F63017AA1FD8EF393724C7C87C3231EA0EB75AF5E58A6F75DF8F09AADA` |
+| NellSaved472 recording | `F44982AA9AFF625646AEECBABF88DA3F7AFA0804805A8DF4D941779BAFB08731` |
+
+The recording is hash-pinned and technically reviewed; acting and native playback are not approved. A fresh compiler invocation is not assumed to reproduce the observed PEX bytes.
+
+Supply the existing public `tools/OpeningDispatch277/plugin_bytes.py` explicitly. Its bytes are checked before import: only LF `7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094` or CRLF `85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C` is accepted.
+
+## Use
+
+Create an empty local output directory and use new filenames:
+
+```text
+python -O tools/OpeningNellSaved476/nell476.py forward --parser tools/OpeningDispatch277/plugin_bytes.py --input local/parent470.esp --main local/TheLastMeridian.esp --world local/TLMWorldSlice.esp --pex local/Act1Walk482.pex --wav local/nell_saved472.wav --output local/composite482.esp
+python -O tools/OpeningNellSaved476/nell476.py inverse --parser tools/OpeningDispatch277/plugin_bytes.py --input local/composite482.esp --output local/recovered470.esp
 ```
-python -O tools/OpeningNellSaved476/nell476.py forward --parser tools/OpeningDispatch277/plugin_bytes.py --input local/parent470.esp --main local/TheLastMeridian.esp --world local/TLMWorldSlice.esp --pex local/Act1Walk.pex --wav local/nell_saved472.wav --output local/new476.esp
-python -O tools/OpeningNellSaved476/nell476.py inverse --parser tools/OpeningDispatch277/plugin_bytes.py --input local/new476.esp --output local/recovered470.esp
-```
-No existing output is replaced. Forward validates compiledPEX/WAV but outputs only the addon, not a full installation. Proposed separately reviewed private composition would replace addon+Act1Walk and add oneWAV,77files; this packet does not install it.
 
-Data delta: oneSNDR030008C0 cloned from current8BD descriptor with new authoredname/path; existing WorldSection020008FD appends optional NellSavedSound→C0 and OpeningOriginalNell→02000908. Actualalias10Nell/forced908/base841 is checked; prototype main881 is not used. HEDR206to207,next8C0to8C1; all190prior nonheader records+paths literal exceptownerVMAD, including currentoutcome-safe850caption. Full binaryinverse9072 and strictcandidatehash21A2 required. Retired8BF remains absent, unrelated records and audio retained.
+Forward output is exactly `9112253F12BEE6C2A625609341ABF1E748BF9D4CC5548DED4CA5150B062F28F8`. The recipe adds sound C0, private female voice type C1 with default dialogue disabled, and three controller properties. The next local ID is C2; retired BF remains unused. All unrelated records, the outcome-safe caption and recording remain unchanged.
 
-Canonical script change is firstSaved850 only. ExistingWHO_NELL receives originalalias identity admission+final currentplayer/aliasrefresh; Activate passes actualactor. GenericShowOpeningRecording/9009/load/latehandle logic reused; no newconversationowner. Configured first line requires a handle, cancelled/invalidinitialanswer cannotaward initial30caps. Missingoptionalbindings keep originalcaption/rewardbehavior. Threechoices/30caps/onceflag preserved. Who2 enters unchanged laterUNVOICEDWho/Offer/rewardtail; no globalfollowup cancellation or nativeAddItem atomicity guarantee. OtherNellbranches and live460 remainunvoiced. This is FX+Message.Show, NOT nativeSay/LIP/dialogue; earlyContinue cantruncateaudio.
+Inverse restores the entire 9072 development470 parent. It does not restore the intermediate 21A2 addon used by the separate incremental private482 recipe.
 
-Seven new portable behavioral methods use existing Person/controller fixture and explicit Sound/nativeanswer doubles. They coverTakeonce,Keep,WhoOffer0/1,missingbinding,nohandle,initialcancel/combat/identity/registeredload/latehandle andinvalidraw99. Newmodule is registered ONLY in the strict composed-runner MODULES tuple; no historical/context/mapping/skip/workflow changes. Expected accounting increases by7 (1257to1264current,1294to1301total); these are derived additions, not a claimed fullsuite/discovery/CI result. NoCI163evidence applies to this newcomponent.
+Only the addon output is written. PEX and WAV are validated inputs. No audio, binaries, game assets, SDK, private paths or logs are distributed. Nothing is downloaded, generated, installed or launched; this component does not reconstruct the full game stack.
 
-Actual local validation: optimizedCLI exactforward/inverse/wrongparent/occupiedoutput; portable7methods PASS on existing cached476fixture; one omitted-handle negative intentionallyFAIL0errors. Private SDK476 separately1succeeded0failed. Initial privateinvalid99UIadapter failure and correction retained outside this public packet. No new skeleton/fullsuite/cloud/native/game/model execution for portability.
+## Validation and remaining limits
 
-Audio provenance: same original49yoNell anchor460E332, one cachedBaseICL472 preview9.36s/mono24kPCM16. StrictblindASR remainsFALSE because rawrecognizer uses30 versus thirty and existingalphabeticcomparison dropsdigits. Technical/sourceinput match is not heardexactness, acting/accent/identity/nativeactor acceptance. No previewbytes or personaldata included. Root actually applied the private source-only development component477: manifest7145A08A6F5AD5FD478CD1787EC749A36A9C94C92CE465AE920B82D0D0FA0C00,77files, only2replaced+1added, other74/primary10+Saves/regular556 unchanged. No game launched, nativevoice/acting/strictASR/fullopening remainFALSE. This is a historical retention fact, not a claim of latest manifest forever or a native pass. The public packet remains source-only and contains no installed payload.
+Six optimized CLI cases passed: forward, full inverse, wrong parent, wrong controller, wrong WAV and occupied output. Ten portable behavioral tests passed. The seven earlier methods remain unchanged; three test reservation, foreign/dead rejection and absent bindings. Omitting the production setup call caused the intended negative failure. The test runner's registration is unchanged from the prior PR62 head; historical mappings, skips and workflows are untouched. The predicted 1,304-test count requires a new CI result.
+
+The earlier staged native480 test obtained a playback handle, then encountered a native scene/talking/dialogue refusal. No choice or reward receipt was obtained. The specific cause was not individually measured, so default-dialogue competition remains a hypothesis. A follow-up must call the production Nell setup method before activation, rather than manually quieting her in the test.
+
+NellSaved472 retains the original Nell anchor and contains 9.36 seconds of mono 24 kHz PCM16 audio. Its strict blind transcript flag remains false for “30” versus “thirty”; no result was reclassified. Native playback, acting, old-save hydration and the complete opening remain unverified. The earlier green CI165 run does not clear this corrected source or the failed native component.

@@ -1,48 +1,41 @@
 {
-  "scope": "SOURCE_ONLY_PUBLIC_PACKET_WITH_HISTORICAL477_SOURCE_RETENTION_NOT_NATIVE",
-  "privateSourceGateSHA256": "EDEB49EEB8317594EFF6A3D1BF963F542452EC0BF7D2765ABFB6D20D791A5BE3",
+  "scope": "COMPLETE476_PLUS482_PUBLIC_SOURCE_ONLY_COMPOSITE_FIXED470_PARENT",
+  "private482SourceGateSHA256": "4E180F9A3E21FD052D44AE7BE7F8633A9048890EAE6A5622FC54C8951BCAE0E5",
+  "private476SourceGateSHA256": "EDEB49EEB8317594EFF6A3D1BF963F542452EC0BF7D2765ABFB6D20D791A5BE3",
   "preview472TechnicalGateSHA256": "8BB0C434604558098B59CFEAE98D43D6757C616D72D6833D60FBD39B26D06B10",
-  "sourceRawSHA256": "08D1ECC3E8874D82332D9E6E5E53EC5EAA3AFACFCB7316E8B492B0FBD8B92A43",
-  "canonicalSourceLFSHA256": "65A45DCFCBD2B92F1E46554A5BA8094DDF3DB4733F194A5A3F6091F6D2C1A9CA",
-  "fixedParentSHA256": "9072D07BDFF385D81272C0D47C3A8A70C7544391C4E0D89288ABC0BD8D9B72EB",
-  "candidateSHA256": "21A29F2852CFD811AC7F43C45CAD20BBDCE30DE63BC79BE4412BC6DDCDD8AE68",
-  "compiledLocalInputSHA256": "E1704AB1D6AA6F82D7546C146E9DF9510BC069C97117FB55676C2258EFC5698A",
-  "WAVLocalInputSHA256": "F44982AA9AFF625646AEECBABF88DA3F7AFA0804805A8DF4D941779BAFB08731",
-  "SDK476": "1succeeded0failed",
-  "portableOptimizedCLI": [
-    "exactforward",
-    "exactinverse",
-    "wrongparentrefusedNoOutput",
-    "occupiedoutputrefusedUnchanged"
-  ],
-  "portableBehavioralTests": {
-    "passed": 7,
-    "errors": 0,
-    "skips": 0,
-    "fixture": "Existing readonly cached476Person/componentfixture; no new skeleton/fullsuite"
-  },
-  "omittedHandleCounterfactual": {
-    "intendedAssertionFailures": 1,
+  "canonicalSourceLFSHA256": "7B87F86D813B8AA6E9DE2602CA7DBE0FEB463A78B52DB79F3C2BDB0A5BB0ADE4",
+  "privateSourceRawSHA256": "1C4D5901F1EEB897805807448A4EE4EABD011B373220C71FF93B2034254EEA5E",
+  "publicParentPrefix": "2a29",
+  "fixedFullParentSHA256": "9072D07BDFF385D81272C0D47C3A8A70C7544391C4E0D89288ABC0BD8D9B72EB",
+  "compositeAddonSHA256": "9112253F12BEE6C2A625609341ABF1E748BF9D4CC5548DED4CA5150B062F28F8",
+  "private482SeparateIncrementalInverseSHA256": "21A29F2852CFD811AC7F43C45CAD20BBDCE30DE63BC79BE4412BC6DDCDD8AE68",
+  "compiledInputSHA256": "253779F63017AA1FD8EF393724C7C87C3231EA0EB75AF5E58A6F75DF8F09AADA",
+  "WAVInputSHA256": "F44982AA9AFF625646AEECBABF88DA3F7AFA0804805A8DF4D941779BAFB08731",
+  "optimizedCLICases": 6,
+  "portableBehavioralMethodsPass": 10,
+  "originalSevenASTLiteral": true,
+  "newConfigMethods": 3,
+  "omittedNormalSetupNegative": {
+    "intendedFailures": 1,
     "errors": 0,
     "skips": 0
   },
-  "strictBlindASRExact": false,
-  "ASRRawNumeralPreserved": true,
-  "noGlobalWhoOfferCancellationClaim": true,
-  "nativeAudioActorLipActingOldSaveHydration": false,
-  "historical477Retention": {
-    "resultSHA256": "12936493510B040965819F60A96DB39609BE1089EBD40A82E2A72FBC99EC7CCC",
-    "manifestSHA256": "7145A08A6F5AD5FD478CD1787EC749A36A9C94C92CE465AE920B82D0D0FA0C00",
-    "productFiles": 77,
-    "only2Replaced1Added": true,
-    "other74Unchanged": true,
-    "primary10AndSavesUnchanged": true,
-    "regular556ExactReported": true,
-    "noGameLaunched": true,
-    "nativeVoiceVerified": false,
-    "strictASRExact": false,
-    "actingVerified": false,
-    "notAClaimOfLatestManifestForever": true
+  "runnerUnchangedFrom476": true,
+  "accountingDerivedNotDiscovered": {
+    "current": 1267,
+    "total": 1304
   },
-  "noCI476Claim": true
+  "old480": {
+    "PlayHandle": 52,
+    "nativeBusyGroupRefusal": true,
+    "captionObserved": false,
+    "RootAnswered": false,
+    "rewardReceipt": false,
+    "firstCauseProven": false
+  },
+  "privateSDK482": "1succeeded0failed",
+  "strictASRExact": false,
+  "actingNativeOldSaveOrFullStoryVerified": false,
+  "noCI165OrNativeClearanceClaim": true,
+  "futureStagedSetupMustUseProductionNellMethodNormallyCalledFromRoad": true
 }

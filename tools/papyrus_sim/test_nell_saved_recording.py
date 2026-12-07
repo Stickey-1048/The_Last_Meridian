@@ -48,4 +48,23 @@ class Nell476(unittest.TestCase):
     p,o,shown,_=self.case(mode);self.assertFalse(o.vars['nellthanked']);self.assertEqual(p.has(p.caps),0)
  def test_unexpected_initial_answer_does_not_reward(self):
   p,o,_,_=self.case('badanswer');self.assertFalse(o.vars['nellthanked']);self.assertEqual(p.has(p.caps),0)
+class Reservation482(unittest.TestCase):
+ def case(self,mode):
+  td=tempfile.TemporaryDirectory(prefix='reserve482-');self.addCleanup(td.cleanup);d=Path(td.name);shutil.copytree(a.SCRIPTS,d/'scripts');shutil.copyfile(SOURCE,d/'scripts/Act1Walk.psc')
+  p=a.Person(self,coin=1,scripts=d/'scripts');s=p.s;o=s.quests['TLM_A1'].scripts[0];nell=s.placed[a.REF+'Nell'];other=s.placed[a.REF+'Abel'];voice=sim.VoiceType('SyntheticPrivateFemaleNoDefault482');o.props.update(nellsavedsound=sim.Sound('SyntheticNell482'),openingoriginalnell=nell,nellrecordedvoice=voice)
+  if mode=='foreign':o.props['alias_nell'].ref=other
+  if mode=='dead':nell.dead=True
+  if mode in ['nellsavedsound','openingoriginalnell','nellrecordedvoice']:o.props[mode]=None
+  before={name:(actor.activation_blocked,actor.voice_override)for name,actor in [('nell',nell),('other',other)]};s.invoke('TLM_A1','ConfigureRoadVoiceActivation',[],until=3)
+  self.assertFalse([v for v in s.papyrus_log if v.startswith('error:')]);return p,o,nell,other,voice,before
+ def test_normal_family_setup_reserves_original_nell_only(self):
+  p,o,nell,other,voice,before=self.case('normal');self.assertTrue(nell.activation_blocked);self.assertIs(nell.voice_override,voice);self.assertEqual((other.activation_blocked,other.voice_override),before['other'])
+ def test_foreign_alias_and_dead_original_unchanged(self):
+  for mode in ['foreign','dead']:
+   with self.subTest(mode=mode):
+    p,o,nell,other,voice,before=self.case(mode);self.assertEqual((nell.activation_blocked,nell.voice_override),before['nell']);self.assertEqual((other.activation_blocked,other.voice_override),before['other'])
+ def test_absent_optional_sound_original_or_voice_changes_nothing(self):
+  for missing in ['nellsavedsound','openingoriginalnell','nellrecordedvoice']:
+   with self.subTest(missing=missing):
+    p,o,nell,other,voice,before=self.case(missing);self.assertEqual((nell.activation_blocked,nell.voice_override),before['nell']);self.assertEqual((other.activation_blocked,other.voice_override),before['other'])
 if __name__=='__main__':unittest.main(verbosity=2)
