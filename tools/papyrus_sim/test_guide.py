@@ -35,11 +35,37 @@ class DemoGuide(unittest.TestCase):
         self.assertIn('return to the wreck', self.read(p, 'GuideMercy'))
 
     def test_exterior_copy_flag_keeps_help_read_only_and_uses_the_fenced_yard_route(self):
-        p = Person(self)
+        import json
+        from sim import Quest, Alias
+        from test_sim import ROOT
+        p = Person(self, scripts=SCRIPTS)
         for alias in p.s.quests['TLM_A1'].aliases.values():
             if alias.name in ('GuideWreck', 'GuideRoad', 'GuideMercy'):
                 for script in alias.scripts:
                     script.props['exterior'] = True
+        # Base PluginBuilder deliberately has no world-only inquiry. Exterior
+        # without that binding must refuse, not silently become a legacy copy.
+        owner = p.s.quests['TLM_A1'].scripts[0]
+        self.assertIsNone(owner.props.get('firstbrakeinquiry'))
+        before = len(p.s.message_boxes)
+        p.press('GuideMercy')
+        self.assertEqual(len(p.s.message_boxes), before)
+        # Project the existing scriptless world journal's metadata, not earned
+        # progress. It stays unstarted with both objectives untouched.
+        spec = json.loads((ROOT / 'tools/FirstBrakeInquiry/contract.json').read_text())['quest']
+        self.assertIsNone(spec['script'])
+        self.assertEqual([row['id'] for row in spec['objectives']], [10, 20])
+        self.assertEqual([(row['id'], row['name'], row['original']) for row in spec['aliases']],
+                         [(0, 'Pike', 'TLMWorldSlice.esp:911'), (1, 'Pritchard', 'TLMWorldSlice.esp:910')])
+        journal = Quest({'EditorId': spec['editorId'], 'Flags': ['WarnOnAliasFillFailure'],
+                         'Stages': [], 'Objectives': [{'Index': row['id']} for row in spec['objectives']]})
+        for row in spec['aliases']:
+            alias = Alias(journal, {'Id': row['id'], 'Name': row['name'], 'Flags': row['flags']})
+            alias.ref = p.s.placed[REF + row['name']]
+            journal.aliases[row['id']] = alias
+        self.assertNotIn(journal.editor_id, p.s.quests)
+        p.s.quests[journal.editor_id] = p.s.forms[journal.editor_id] = journal
+        owner.props['firstbrakeinquiry'] = journal
         self.assertIn('fenced cabin yard', self.read(p, 'GuideMercy'))
         p.press('Dispatch', events=['take_dispatch'])
         before = list(p.s.quests['TLM_MQ01'].done)
@@ -50,6 +76,11 @@ class DemoGuide(unittest.TestCase):
         self.assertNotIn('marked route', text)
         self.assertNotIn('timber posts', text)
         self.assertEqual(p.s.quests['TLM_MQ01'].done, before)
+        self.assertFalse(journal.running)
+        self.assertFalse(journal.completed)
+        self.assertEqual(journal.done, [])
+        self.assertEqual(journal.displayed, {})
+        self.assertEqual(journal.completed_objectives, {})
 
     def test_dispatch_then_town_points_to_pritchard_without_delivering(self):
         p = Person(self)
@@ -102,7 +133,10 @@ class DemoGuide(unittest.TestCase):
     def test_guide_source_has_no_quest_inventory_or_actor_mutators(self):
         import re
         source = (SCRIPTS / 'Act1Guide.psc').read_text()
-        self.assertEqual(set(re.findall(r'\.(\w+)\(', source)), {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox'})
+        self.assertEqual(set(re.findall(r'\.(\w+)\(', source)),
+                         {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox',
+                          'IsRunning', 'IsCompleted', 'IsObjectiveDisplayed', 'IsObjectiveCompleted',
+                          'InquiryLoadOwned', 'OpeningLoadOwned', 'InquiryMarkerBindings'})
         a1 = next(q for q in self.data['Quests'] if q['EditorId'] == 'TLM_A1')
         guides = a1['Aliases'][33:36]
         old_prefix = ['Marshal', 'Dispatch', 'Revolver', 'Journal', 'Ledger', 'BrakeShoes', 'DrawBar',
