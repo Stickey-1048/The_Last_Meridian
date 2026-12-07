@@ -33,9 +33,9 @@ Event OnActivate(ObjectReference akActionRef)
 		next = "Asking Pritchard about a road gives information; it does not start the journey. In Mercy Crossing, use the clipboards on the supply crate beside the weapons bench. 'Road to Iron Junction' offers 'Travel to Iron Junction'; 'Road to Greenwater' offers 'Travel to Greenwater'. Choose that destination's Travel button to leave Mercy. You can ask Pritchard about another road on a later visit."
 	ElseIf !TLM_MQ01.GetStageDone(20)
 		If Place == 1
-			next = "Next: search the ground here beside the marshal for the dispatch case. Other papers are optional evidence; this guide is only help."
+			next = "Next: look on the wooden barrel beside Gantt for the dispatch case. Other papers are optional evidence; this guide is only help."
 		Else
-			next = "Next: return to the wreck and search the ground beside the marshal for the dispatch case. Other papers are optional evidence; this guide is only help."
+			next = "Next: return to the wreck and look on the wooden barrel beside Gantt for the dispatch case. Other papers are optional evidence; this guide is only help."
 		EndIf
 	ElseIf TLM_MQ01.GetStageDone(50)
 		next = "Next: speak to Owen Pritchard again to finish the dispatch hand-off. Continue dismisses each reply."
