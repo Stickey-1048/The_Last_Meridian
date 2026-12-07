@@ -101,9 +101,16 @@ class ReturnAccount(unittest.TestCase):
         for i in range(1,12):a.die('Miner%02d'%i)
         # Refresh the existing diagnostic global after later deaths; no fate is seeded.
         a.s.invoke('TLM_MQ02C','PublishSurvivors',[a.walk.props['surfaceslots']])
+        bodies=[(a.ref('Miner%02d'%i),a.ref('Miner%02d'%i).cell,a.ref('Miner%02d'%i).pos) for i in range(1,12)]
+        # Retry/ride consumes the original delivered-death events; a count refresh cannot observe them.
+        a.use('BelowControl',HoistBelow=3,Rescue=0)
         a.use('CageControl',Descend=0);a.use('BreakControl',Blast=0);a.use('BelowControl',HoistBelow=1)
         self.assertEqual(a.g('Mine'),52);shown=self.say(a,RhaRoarkNone=0,RhaBreak=0)
         self.assertIn(P+'RhaRoarkNone',shown);self.assertIn(P+'RhaBreak',shown)
+        self.assertEqual([(a.ref('Miner%02d'%i),a.ref('Miner%02d'%i).cell,a.ref('Miner%02d'%i).pos) for i in range(1,12)],bodies)
+        self.assertTrue(all(a.ref('Miner%02d'%i).dead for i in range(1,12)))
+        self.assertEqual(a.v('minerFates'),[4]*11);self.assertEqual(a.v('minerDeathCauses'),[3]*11)
+        # The existing58 branch below is a blast component check, not a post-resolution descent path.
         a=Hollow(self);a.below();a.die('Miner01');a.rescue();a.use('Resolve',Resolve=2)
         a.pos('BreakControl');a.s.answers={P+'Blast':[0]};a.s.press_activate(a.ref('BreakControl').editor_id);a.wait()
         self.assertEqual(a.g('Mine'),58);self.assertEqual(a.g('BreakBlown'),1)
