@@ -11,7 +11,7 @@ PARENT = 'A60A66C6833F33256C0A446CC3A6B91DA29404D5B9C99A336877B79F13549A31'
 MAIN = 'C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2'
 WORLD = 'A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD'
 TARGET = '09C1DA11679D2589AE905E507788A47CF3088C312EA01C569053D15CCB3F79F8'
-PARSER = '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS = ('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 WINNER = '480829E58CCD5B102E5E97FA155056D6D3F59A7329F8E75687AC0512205F3C50'
 FID = 0x0100081A
 OLD = "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."
@@ -116,7 +116,7 @@ def main():
     try:
         require(not args.output.exists() and not args.output.is_symlink(), 'Occupied output')
         require(all(args.output.resolve() != p.resolve() for p in [args.input, args.parser, args.main, args.world] if p is not None), 'Input overwrite')
-        require(sha(args.parser.read_bytes()) == PARSER, 'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS, 'Wrong public parser')
         spec = importlib.util.spec_from_file_location('bounded_journal_parser', args.parser)
         parser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parser)

@@ -6,7 +6,7 @@ The private addon correction overrides only master MESG 01000869 ITXT1. Earlier 
 
 ## Fixed-parent local recipe
 
-Use Python's standard library and the separately published `tools/OpeningDispatch277/plugin_bytes.py`, SHA256 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C. Supply your matching locally built project plugins. No plugin or licensed game records are bundled here.
+Use Python's standard library and the separately published `tools/OpeningDispatch277/plugin_bytes.py`, SHA256 7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094 (public LF) or 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C (local CRLF). Supply your matching locally built project plugins. No plugin or licensed game records are bundled here.
 
 ```
 python tools/OpeningReportChoice332/choice332.py forward --input parent-addon.esp --main TheLastMeridian.esp --world TLMWorldSlice.esp --parser tools/OpeningDispatch277/plugin_bytes.py --output new-addon.esp
@@ -27,3 +27,5 @@ The recipe refuses mismatched inputs, occupied overrides and occupied output fil
 An isolated canonical PluginBuilder build using cached dependencies passed readback/self-check in skeleton and synthetic-master modes. Its golden-report difference is exactly three existing button lines, because the canonical More constant covers all three menus. The accompanying test changes one corresponding expected label; footer, length and button assertions remain unchanged. Its menu method passed on fresh skeleton JSON (direct menu-only invocation) and with ordinary setup on fresh synthetic-master readback. The old expected label fails against the new readback. Four finite binary/canonical/refusal checks and two existing report-route tests also passed. All are portable checks, not game-play evidence; no full-suite claim.
 
 Root applied development retention 334 as historical instance C0A71C15F333CC1D3A6742D7938D1E140F18157F36126FD6150F2B2554295A56: 75 files, only the addon changed; other 74 files, six profile files and protected 555 regular files unchanged, temporary QA/startup off, game/managers closed. **Native caption display and interaction for this late button remain unverified.** No full-opening, physical traversal, union or new audio acceptance is claimed. Later development iterations may supersede this historical instance.
+
+Parser compatibility amendment: only these two exact byte hashes are accepted before import; arbitrary normalized or modified parser files are refused. The LF and CRLF files contain identical code after line-ending comparison. Historical evidence/CLI parser pins remain records of the original CRLF validation; this amendment does not reclassify or rerun those results.

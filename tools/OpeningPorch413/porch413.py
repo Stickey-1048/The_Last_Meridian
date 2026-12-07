@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 
 PARENT = '3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E1341'
 TARGET = '405DA7217ABA18DBA5031E597966A6D00D4874FBEE8DE4EEF4F5DA846D93D5A5'
-PARSER = '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS = ('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 BENCH, LAMP = 0x03000890, 0x03000892
 BEFORE_LAMP = 'D151B914448B092DDC275CF5CDDB3A927B7980A6FCE13E533E0F199DB953E65C'
 AFTER_LAMP = 'D5365C99FFD27596454672E0B09E1C9BB624029BA791C94548E15FF28EC8A3E2'
@@ -132,7 +132,7 @@ def main():
     try:
         require(not args.output.exists() and not args.output.is_symlink(), 'Occupied output')
         require(all(args.output.resolve() != p.resolve() for p in [args.input, args.parser]), 'Input overwrite')
-        require(sha(args.parser.read_bytes()) == PARSER, 'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS, 'Wrong public parser')
         spec = importlib.util.spec_from_file_location('bounded_porch_parser', args.parser)
         parser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parser)

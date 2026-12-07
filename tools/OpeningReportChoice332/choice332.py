@@ -6,7 +6,7 @@ PARENT='AD8738F1E39A656FEA9B3C4ED9754DBD8C05BA6A4BD81F49E8E87FD879C8A154'
 MAIN='C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2'
 WORLD='A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD'
 TARGET='8C3620915F0C718090D1A73EC43337BA5DEA1B1A65B14B10F420D53BA3B3DB48'
-PARSER='85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS=('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 WINNER='A2C0B8DD297221780A5B4E67CE21628E224DA52AD20E519E542410B68732BEAA'
 FID=0x01000869
 OLD=b"There's something else from that train.\0"
@@ -79,7 +79,7 @@ def main():
     try:
         require(not args.output.exists() and not args.output.is_symlink(),'Occupied output')
         require(all(args.output.resolve()!=p.resolve() for p in [args.input,args.parser,args.main,args.world] if p is not None),'Input overwrite')
-        require(sha(args.parser.read_bytes())==PARSER,'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS,'Wrong public parser')
         spec=importlib.util.spec_from_file_location('bounded_choice_parser',args.parser)
         parser=importlib.util.module_from_spec(spec);spec.loader.exec_module(parser)
         original=args.input.read_bytes()

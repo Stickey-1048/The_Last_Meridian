@@ -6,7 +6,7 @@ Exact input addon:3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E13
 
 ## Local use
 
-Python3.9+ standard library. Supply the already-public parser `tools/OpeningDispatch277/plugin_bytes.py`, exact SHA85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C. No new package or dependency install. Guards use explicit exceptions and remain active under `python -O`.
+Python3.9+ standard library. Supply the already-public parser `tools/OpeningDispatch277/plugin_bytes.py`, exact SHA7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094 (public LF) or 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C (local CRLF). No new package or dependency install. Guards use explicit exceptions and remain active under `python -O`.
 
 The data transform needs only your project-owned historical parent addon and that parser; it does not need to read native donor records. Playing a derived output requires your locally licensed Fallout4 master/assets and the exact existing project stack. Native model dependencies include `SetDressing/PlayerHouse_Ruin/PlayerHouse_Ruin_TableKitchen02.nif`, `SetDressing/ConcMuseum/WoodCrate03.nif`, and the existing `SetDressing/LightFixtures/Lantern01.nif`. No game records, meshes, materials, textures or compiled scripts are included here.
 
@@ -28,3 +28,5 @@ Development419 was retained historically with only the addon changed; other74 fi
 Actual420 image SHA:DFFEC283D48581C3B815A4540E4127ED3460EF8D516C50FBCDFD414FDAC3FA37. The image is not included or altered here. Table feet and the under-table crate were below frame, so native grounding, crate visibility/fit and full three-object acceptance remain UNVERIFIED. Saved source geometry support/contact checks are separate from that partial image. The ragged roof/sky gap remains unresolved; lighting/weather differences are not credited to the props. No physical passage, AI/nav, collision/Havok, seat use, control activation, audio, old-save or full-opening pass is claimed.
 
 This packet contains a standalone guarded recipe and provenance only; it changes no canonical outfit/gameplay source and publishes no private binary or asset.
+
+Parser compatibility amendment: only these two exact byte hashes are accepted before import; arbitrary normalized or modified parser files are refused. The LF and CRLF files contain identical code after line-ending comparison. Historical evidence/CLI parser pins remain records of the original CRLF validation; this amendment does not reclassify or rerun those results.

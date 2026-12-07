@@ -4,7 +4,7 @@ This optional addon delta presents the existing maintenance-ledger BOOK as a cli
 
 ## Reproduce the one addon delta
 
-Use Python's standard library and the separately published `tools/OpeningDispatch277/plugin_bytes.py` with SHA256 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C. The script derives the project-owned BOOK override from your matching local main plugin. It does not bundle or extract a native mesh, material, plugin record, audio, PEX or SDK file.
+Use Python's standard library and the separately published `tools/OpeningDispatch277/plugin_bytes.py` with SHA256 7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094 (public LF) or 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C (local CRLF). The script derives the project-owned BOOK override from your matching local main plugin. It does not bundle or extract a native mesh, material, plugin record, audio, PEX or SDK file.
 
 ```
 python tools/OpeningLedger333/ledger333.py forward --input parent-addon.esp --main TheLastMeridian.esp --world TLMWorldSlice.esp --parser tools/OpeningDispatch277/plugin_bytes.py --output new-addon.esp
@@ -24,3 +24,5 @@ Actual 335 supplied two fixed fresh-wreck frames. Sam's independent review accep
 ![Actual 335 fixed fresh-wreck view: visible ledger clipboard](native335.jpg)
 
 Root applied historical **development 340 retention** as manifest 5A3961655BBA148E9940F3C215AA6D38A4533E4D06DF01120AB519D4917E933A: 75 files, only the tested addon changed; other 74 files, six profile files and 555 protected regular files unchanged/no additions, temporary QA/startup off, game/managers closed. This retains a narrow visual-discoverability improvement; it does not extend the observation into interaction or full-game acceptance. No actual pickup, BOOK reading, Havok, ordinary walking, prototype, full opening or audio acceptance is claimed. No new runtime script or approved voice text changes. Source/Sam rebase provenance, actual 335 visual review/observation and historical 340 retention hashes are in evidence.json. Later development iterations may supersede this historical instance.
+
+Parser compatibility amendment: only these two exact byte hashes are accepted before import; arbitrary normalized or modified parser files are refused. The LF and CRLF files contain identical code after line-ending comparison. Historical evidence/CLI parser pins remain records of the original CRLF validation; this amendment does not reclassify or rerun those results.

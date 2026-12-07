@@ -6,7 +6,7 @@ This tool adds owned ARMO030008B2 and overrides original outfit01000F87's second
 
 ## Exact local inputs
 
-Python3.9+ standard library, plus the already-public `tools/OpeningDispatch277/plugin_bytes.py` parser, supplied explicitly and SHA-pinned to85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C. No package installation. Guard predicates use explicit exceptions and remain active under `python -O`.
+Python3.9+ standard library, plus the already-public `tools/OpeningDispatch277/plugin_bytes.py` parser, supplied explicitly and SHA-pinned to7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094 (public LF) or 85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C (local CRLF). No package installation. Guard predicates use explicit exceptions and remain active under `python -O`.
 
 You must provide your locally licensed `Fallout4.esm` and exact project-owned plugin inputs:
 
@@ -30,3 +30,5 @@ Actual local optimized CLI checks passed forward, exact whole inverse, wrong-par
 ## Limits
 
 Source402 independently accepted only. No native wardrobe image, installed change, fit/clip pass, old-save reequip, gameplay, movement, audio or complete-opening verification exists for this candidate. Existing actors can retain prior equipment until normal engine reequip; no forced equip, reset or item grant is provided. The failed roof candidate used the same8B2 only in a separate rejected derivative; never compose it with this fixed-parent recipe. The earlier Newsboy Cap draft was rejected after exact official localized-name lookup, and is not published here.
+
+Parser compatibility amendment: only these two exact byte hashes are accepted before import; arbitrary normalized or modified parser files are refused. The LF and CRLF files contain identical code after line-ending comparison. Historical evidence/CLI parser pins remain records of the original CRLF validation; this amendment does not reclassify or rerun those results.

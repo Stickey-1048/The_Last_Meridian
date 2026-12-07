@@ -8,7 +8,7 @@ PARENT = '8C3620915F0C718090D1A73EC43337BA5DEA1B1A65B14B10F420D53BA3B3DB48'
 TARGET = 'CB3940F707EF52477A3F71AC3D1928632C27C3BEF98EE668D12EC7E18B72D435'
 MAIN = 'C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2'
 WORLD = 'A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD'
-PARSER = '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS = ('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 BOOK, REF = 0x01000817, 0x02000902
 BOOK_BEFORE = 'AA277B5DCDC13D65BF39F4FA6BCA18C016679077CB179FC2875EF600FE85140F'
 BOOK_AFTER = '1106D8EA3379DED42F477491869215C3A5246D2DCF073F2E7406B7E423343442'
@@ -133,7 +133,7 @@ def main():
         require(not args.output.exists() and not args.output.is_symlink(), 'Occupied output')
         require(all(args.output.resolve() != p.resolve() for p in
                     [args.input, args.parser, args.main, args.world] if p is not None), 'Input overwrite')
-        require(sha(args.parser.read_bytes()) == PARSER, 'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS, 'Wrong public parser')
         spec = importlib.util.spec_from_file_location('bounded_ledger_parser', args.parser)
         parser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parser)

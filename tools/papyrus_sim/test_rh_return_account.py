@@ -124,17 +124,32 @@ class ReturnAccount(unittest.TestCase):
         from pathlib import Path
         import test_red_hollow as rh
         original=rh.SCRIPTS_NOW
+        # The unchanged controller must close a canceled lead without the optional page.
+        baseline=self.settle();before=baseline.snapshot();stages=list(baseline.q.done)
+        inventory=dict(baseline.s.player.inventory);baseline.raw[P+'RhaRoarkAll']=-1
+        shown=self.say(baseline,RhaOpen=0)
+        self.assertIn(P+'RhaRoarkAll',shown);self.assertNotIn(P+'RhaOpen',shown)
+        self.assertEqual(baseline.snapshot(),before);self.assertEqual(baseline.q.done,stages)
+        self.assertEqual(baseline.s.player.inventory,inventory)
         with tempfile.TemporaryDirectory() as folder:
             copy=Path(folder)/'TLM';shutil.copytree(original,copy)
             path=copy/'RedHollowWalk.psc';text=path.read_text(encoding='utf-8')
             start=text.index('bool Function Aftermath(Actor')
-            tail=text[start:];old='If answer != 0 || !AftermathContext(speakerActor,isRoark,playerActor,generation)'
-            self.assertEqual(tail.count(old),2)
-            tail=tail.replace(old,'If false || !AftermathContext(speakerActor,isRoark,playerActor,generation)',1)
-            path.write_text(text[:start]+tail,encoding='utf-8')
+            end=text.index('; Five optional character pages;',start)
+            body=text[start:end];old='ElseIf answer != 0'
+            self.assertEqual(body.count(old),2)
+            # Fault only the first, current lead-cancellation branch; keep optional answer1
+            # and all participant/cohort/post-recording checks literal.
+            mutated=body.replace(old,'ElseIf false',1)
+            self.assertEqual(mutated.count('ElseIf false'),1)
+            path.write_text(text[:start]+mutated+text[end:],encoding='utf-8')
             try:
-                rh.SCRIPTS_NOW=copy;a=self.settle();a.raw[P+'RhaRoarkAll']=-1
-                shown=self.say(a,RhaOpen=0);self.assertIn(P+'RhaOpen',shown)
+                rh.SCRIPTS_NOW=copy;a=self.settle();before=a.snapshot();stages=list(a.q.done)
+                inventory=dict(a.s.player.inventory);a.raw[P+'RhaRoarkAll']=-1
+                shown=self.say(a,RhaOpen=0)
+                self.assertIn(P+'RhaRoarkAll',shown);self.assertIn(P+'RhaOpen',shown)
+                self.assertEqual(a.snapshot(),before);self.assertEqual(a.q.done,stages)
+                self.assertEqual(a.s.player.inventory,inventory)
             finally:rh.SCRIPTS_NOW=original
 
     def test_nora_late_dialogue_context_death_disable_combat_and_alias_loss_close(self):
@@ -217,22 +232,46 @@ class ReturnAccount(unittest.TestCase):
         from pathlib import Path
         import test_red_hollow as rh
         original=rh.SCRIPTS_NOW
+        def exercise():
+            a=self.settle();old=a.s.n_objectreference_isindialoguewithplayer
+            oldcall=a.s.call;armed=[];fired=[];recordings=[]
+            before=a.snapshot();stages=list(a.q.done);inventory=dict(a.s.player.inventory)
+            def call(inst,fn,args,named=None):
+                value=yield from oldcall(inst,fn,args,named)
+                if fn.name.lower()=='playroarkrecording':
+                    recordings.append(args[0].editor_id)
+                    armed.append(True)
+                return value
+            def late(ref,ctx,*args):
+                value=old(ref,ctx,*args)
+                # Yield adversity at the actual context refresh AFTER the recording
+                # dispatch returns, not the obsolete first pre-lead context check.
+                if armed and ref is a.ref('Roark') and not fired:
+                    fired.append(True);a.ref('Miner03').disabled=True
+                return value
+            a.s.call=call;a.s.n_objectreference_isindialoguewithplayer=late
+            try:shown=self.say(a,RhaRoarkAll=0)
+            finally:a.s.call=oldcall;a.s.n_objectreference_isindialoguewithplayer=old
+            self.assertEqual(recordings,[P+'RhaRoarkAll']);self.assertEqual(fired,[True])
+            self.assertTrue(a.ref('Miner03').disabled)
+            self.assertEqual(a.s.invoke('TLM_RH','AftermathRow',[]),-1)
+            # Only current survivor diagnostics may refresh after the unavailable miner.
+            current=a.snapshot();self.assertEqual(current[:2]+current[3:],before[:2]+before[3:])
+            self.assertEqual(a.q.done,stages);self.assertEqual(a.s.player.inventory,inventory)
+            return shown
+        self.assertNotIn(P+'RhaRoarkAll',exercise())
         with tempfile.TemporaryDirectory() as folder:
             copy=Path(folder)/'TLM';shutil.copytree(original,copy);p=copy/'RedHollowWalk.psc'
             source=p.read_text(encoding='utf-8')
-            good='If !leadMessage || !AftermathContext(speakerActor,isRoark,playerActor,generation) || AftermathRow() != row || AftermathMark() != before'
-            bad='If !leadMessage || AftermathRow() != row || AftermathMark() != before || !AftermathContext(speakerActor,isRoark,playerActor,generation)'
-            self.assertEqual(source.count(good),1);p.write_text(source.replace(good,bad),encoding='utf-8')
+            anchor='int recordedInstance = PlayRoarkRecording(leadMessage,speakerActor,isRoark,playerActor,generation,row,before)\n'
+            good='If !AftermathContext(speakerActor,isRoark,playerActor,generation) || AftermathRow() != row || AftermathMark() != before'
+            bad='If AftermathRow() != row || AftermathMark() != before || !AftermathContext(speakerActor,isRoark,playerActor,generation)'
+            old=anchor+'\t'+good;new=anchor+'\t'+bad
+            self.assertEqual(source.count(old),1)
+            p.write_text(source.replace(old,new,1),encoding='utf-8')
             try:
-                rh.SCRIPTS_NOW=copy;a=self.settle();old=a.s.n_objectreference_isindialoguewithplayer;fired=[]
-                def late(ref,ctx,*args):
-                    value=old(ref,ctx,*args)
-                    if ref is a.ref('Roark') and not fired:fired.append(True);a.ref('Miner03').disabled=True
-                    return value
-                a.s.n_objectreference_isindialoguewithplayer=late
-                shown=self.say(a,RhaRoarkAll=0)
-                self.assertEqual(fired,[True]);self.assertIn(P+'RhaRoarkAll',shown)
-                self.assertEqual(a.s.invoke('TLM_RH','AftermathRow',[]),-1)
+                rh.SCRIPTS_NOW=copy
+                self.assertIn(P+'RhaRoarkAll',exercise())
             finally:rh.SCRIPTS_NOW=original
 
 if __name__=='__main__':unittest.main()

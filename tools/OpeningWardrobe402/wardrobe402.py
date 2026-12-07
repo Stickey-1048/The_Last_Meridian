@@ -11,7 +11,7 @@ PARENT = 'D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55'
 TARGET = 'B1691DEB7D47B19794DB3B5D0F17608A769A878BAD81D601ACA5C0452CA621BD'
 MAIN = 'C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2'
 WORLD = 'E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423'
-PARSER = '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS = ('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 HAT, OUTFIT, BENCH = 0x030008B2, 0x01000F87, 0x030008B1
 NATIVE = {
     0x000B3F4D: '086E254C2A4260182F2B10F6D6A772B5EAC389990A6846348FE64FFD3F681ED8',
@@ -190,7 +190,7 @@ def main():
         require(not args.output.resolve().is_relative_to(args.fallout4.resolve().parent), 'Output inside licensed Data refused')
         require(all(args.output.resolve() != q.resolve() for q in
                     [args.input, args.parser, args.fallout4, args.main, args.world] if q is not None), 'Input overwrite')
-        require(sha(args.parser.read_bytes()) == PARSER, 'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS, 'Wrong public parser')
         spec = importlib.util.spec_from_file_location('bounded_wardrobe_parser', args.parser)
         parser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parser)

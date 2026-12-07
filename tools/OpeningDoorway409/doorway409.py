@@ -4,7 +4,7 @@ import argparse, hashlib, importlib.util, struct, sys
 sys.dont_write_bytecode = True
 PARENT = 'D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55'
 TARGET = '3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E1341'
-PARSER = '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C'
+PARSERS = ('7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094', '85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C')
 NATIVES = {0x56BD0: ('84B31931393587513E443E61B0E110C2101FCFA160A3CD4737CC480ECDB21DC7','F5C1B3C2CFC84CB64468EF87162B3AD350DAD058AEBB41C98CEEC5D0977BED7F',0x133855),0x56BD2: ('C443E7BA68BE529125D123CCDCC21818B0E698FBA29C49171AEDC7C2D2016D20','C443E7BA68BE529125D123CCDCC21818B0E698FBA29C49171AEDC7C2D2016D20',0x133853)}
 IDS, CELL, MESH = set(NATIVES), 0xDDE6, 2884260722
 NATIVE_PATH = [(1145852503,0),(60,1),(4294901760,4),(4294770690,5),(56806,6),(56806,9)]
@@ -119,7 +119,7 @@ def main():
     try:
         require(not args.output.exists() and not args.output.is_symlink(), 'Occupied output')
         require(all(args.output.resolve() != p.resolve() for p in [args.input,args.parser,args.master] if p is not None), 'Input overwrite')
-        require(sha(args.parser.read_bytes()) == PARSER, 'Wrong public parser')
+        require(sha(args.parser.read_bytes()) in PARSERS, 'Wrong public parser')
         spec = importlib.util.spec_from_file_location('bounded_doorway_parser',args.parser)
         parser = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(parser)
