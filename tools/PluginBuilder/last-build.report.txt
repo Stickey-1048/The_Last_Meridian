@@ -119,7 +119,7 @@ Activator (122)
   000898  TLM_ACTI_GuideWreck  "Demo guide - Wreck directions"
   000899  TLM_ACTI_GuideRoad  "Demo guide - Caravan road directions"
   00089A  TLM_ACTI_GuideMercy  "Demo guide - Mercy Crossing directions"
-  0008B7  TLM_ACTI_GW_Travel  "Greenwater story test"
+  0008B7  TLM_ACTI_GW_Travel  "Road to Greenwater"
   0008B8  TLM_ACTI_GW_LabelChute  "Greybox: Hangman's Chute"
   0008B9  TLM_TRIG_GW_ReturnDock
   0008BA  TLM_ACTI_GW_Exit  "Skiff to Mercy"

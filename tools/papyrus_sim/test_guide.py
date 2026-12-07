@@ -84,7 +84,7 @@ class DemoGuide(unittest.TestCase):
         # and where; it still offers no route that does not exist.
         self.assertIn("Asking Pritchard about a road gives information; it does not start the journey.", text)
         self.assertIn("'Road to Iron Junction' offers 'Travel to Iron Junction'", text)
-        self.assertIn("'Greenwater story test' offers 'Travel to Greenwater'", text)
+        self.assertIn("'Road to Greenwater' offers 'Travel to Greenwater'", text)
         self.assertNotIn('not implemented', text)
         self.assertNotIn('search the ground', text)
         self.assertEqual(p.s.quests['TLM_MQ01'].done, before)

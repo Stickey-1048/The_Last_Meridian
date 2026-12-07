@@ -311,7 +311,10 @@ class CustodyAndReports(unittest.TestCase):
     def test_player_dies_during_rescue_effect_stops_remaining_moves(self):
         a=Hollow(self);a.below();key=('moveto',a.s._whom(a.ref('Miner03')))
         a.before[key]=lambda:setattr(a.s.player,'dead',True)
-        a.rescue();self.assertEqual(a.g('ShiftSaved'),0);self.assertEqual(a.g('MinePending'),2)
+        # Ride with the group: send-only has an additional between-batch Near/Ready guard.
+        a.use('BelowControl',HoistBelow=3,Rescue=0)
+        self.assertIn(key,a.calls);self.assertTrue(a.s.player.dead)
+        self.assertEqual(a.g('ShiftSaved'),0);self.assertEqual(a.g('MinePending'),2)
         self.assertNotIn(('moveto',a.s._whom(a.ref('Miner04'))),a.calls)
         a.s.player.dead=False;a.before.clear();a.rescue();self.assertEqual(a.g('Survivors'),11)
 
