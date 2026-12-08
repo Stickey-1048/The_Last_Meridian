@@ -2917,7 +2917,7 @@ Quest TLM_MQ01  00081A  "Six Rounds to Mercy"  type=MainQuest priority=60 flags=
   stage  100 [complete]  (Completed)
   stage  900  (Recovery)
   objective 10: "Investigate the wreck: search the ground for the marshal's dispatch case"  -> alias 1
-  objective 20: "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing"  -> alias 4
+  objective 20: "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing."  -> alias 4
   alias  0 Player  (reference) [Optional]
            script TLM:MQ01PlayerAlias
                     SideQuest = TLM_SQ01

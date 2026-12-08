@@ -519,7 +519,7 @@ public static class Spec
             // on the quest being tracked, which nothing here sets or checks. Its number, its target and the stages
             // that display and complete it are as they were.
             new(10, "Investigate the wreck: search the ground for the marshal's dispatch case", "Marshal"),
-            new(20, "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing", "SheriffPritchard"),
+            new(20, "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing.", "SheriffPritchard"),
         },
         Aliases: new AliasSpec[]
         {
