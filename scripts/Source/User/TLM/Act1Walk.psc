@@ -56,6 +56,7 @@ Sound Property RecordedRoadHandOff Auto Const
 Sound Property RecordedDebriefSaved450 Auto Const
 Sound Property NellSavedSound Auto Const
 Sound Property NellLiveSound Auto Const
+Sound Property NellRepeatSound Auto Const
 ObjectReference Property OpeningOriginalNell Auto Const
 VoiceType Property NellRecordedVoice Auto Const
 Sound Property RecordedInquiryOffer Auto Const
@@ -669,7 +670,12 @@ Function TalkNell(Actor speakerActor = None)
   EndIf
 	ElseIf result == OUT_SAVED
 		If nellThanked
-			ShowLine(SayNellSavedAfter)
+   If NellRepeatSound && OpeningOriginalNell
+    ; Repeat thanks only: same original/owner/load guards, no reward or state write.
+    ShowOpeningRecording(SayNellSavedAfter,speakerActor,NellRepeatSound,8.16,WHO_NELL,-1,true)
+   Else
+    ShowLine(SayNellSavedAfter)
+   EndIf
 		Else
 			int answer = -1
    If NellSavedSound && OpeningOriginalNell
@@ -2361,7 +2367,7 @@ EndFunction
 
 ; Optional current Nell recordings only; never modify a foreign alias/base or older layout.
 Function ConfigureNellActivation()
- If (!NellSavedSound && !NellLiveSound) || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
+ If (!NellSavedSound && !NellLiveSound && !NellRepeatSound) || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
   Return
  EndIf
  Actor nell = Alias_Nell.GetActorReference()
