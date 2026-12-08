@@ -292,7 +292,7 @@ Message (640)
           button 0: "Continue"
   000857  TLM_MSG_A1_AbelLive  [box]  "Abel Rudd: "I'm the drover, not a gunfighter. Dunmore's the one speaking for them. Talk to him if you've a way out of this; I still want to drive this wagon home.""  title: "Abel Rudd"
           button 0: "Continue"
-  000858  TLM_MSG_A1_AbelSaved  [box]  "Abel Rudd: "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. Thank you for giving me the road again.""  title: "Abel Rudd"
+  000858  TLM_MSG_A1_AbelSaved  [box]  "Abel Rudd: "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. I'd sooner be back at the reins.""  title: "Abel Rudd"
           button 0: "Continue"
   000859  TLM_MSG_A1_CutterLive  [box]  "Tellico Cutter: "Talk to Dunmore.""  title: "Tellico Cutter"
           button 0: "Continue"
