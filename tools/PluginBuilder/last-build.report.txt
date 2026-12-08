@@ -383,7 +383,7 @@ Message (640)
           button 0: "Continue"
   0008A0  TLM_MSG_MB_Hub  [box]  "Owen Pritchard: "Which road do you want to ask about? Tell me what you know, or ask what to look for."
 
-[Asking does not start travel. Continue closes the briefing. Rail and river departures use clipboards on the crate by the weapons bench.]"  title: "Owen Pritchard"
+[Asking does not start travel. Not now closes this menu.]"  title: "Owen Pritchard"
           button 0: "The rail."
           button 1: "The river."
           button 2: "Red Hollow."
