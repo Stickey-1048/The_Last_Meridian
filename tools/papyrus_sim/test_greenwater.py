@@ -1089,7 +1089,7 @@ class AtMercy(unittest.TestCase):
         for name, text in texts.items():
             for phrase in stale:
                 self.assertNotIn(phrase, text, name)
-        self.assertTrue(texts["TLM_MSG_MB_Hub"].endswith("[Asking does not start travel. Continue closes the briefing. Rail and river departures use clipboards on the crate by the weapons bench.]"))
+        self.assertTrue(texts["TLM_MSG_MB_Hub"].endswith("[Asking does not start travel. Not now closes this menu.]"))
         self.assertTrue(texts["TLM_MSG_MB_HandOff"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
         self.assertTrue(texts[MSG + "PritchardAfter"].endswith("[Speak to Pritchard again for directions to the three roads.]"))
         self.assertIn("Three roads are playable. Four Flags entry is available after the first section.", texts[G + "AskTravel"])
