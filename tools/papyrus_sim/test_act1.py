@@ -1164,5 +1164,170 @@ class TheLinesAndTheScript(unittest.TestCase):
             self.assertEqual([b["Text"] for b in message["Buttons"]], expected)
 
 
+
+
+class OptionalOpeningGreetingRecordings(unittest.TestCase):
+    """Real controller/activation paths with synthetic optional Sound/native outcomes.
+
+    Role-matched original bindings are component data in the normal Person fixture;
+    these checks do not reproduce the private world layout or native audio output.
+    """
+
+    def setUp(self):
+        need_act1_build(self)
+
+    def greeting_case(self, actor_name, mode="normal"):
+        import sim
+        p = Person(self, coin=1, scripts=SCRIPTS)
+        s = p.s
+        walk = s.quests["TLM_A1"].scripts[0]
+        actor = s.placed[REF + actor_name]
+        other = s.placed[REF + "Abel"]
+        listener = s.player
+        ada = actor_name == "Pike"
+        message = MSG + ("PikeHello" if ada else "NellLive")
+        sound_name = "OptionalGreetingTest" + actor_name
+        sound_property = "recordedpikehello" if ada else "nelllivesound"
+        original_property = "openingoriginalpike" if ada else "openingoriginalnell"
+        alias_property = "alias_pike" if ada else "alias_nell"
+        walk.props[sound_property] = None if mode == "absent" else sim.Sound(sound_name)
+        walk.props[original_property] = actor
+        if ada:
+            walk.props["recordedpikehelloseconds"] = 0.0 if mode == "invalid" else 10.96
+        if mode == "book":
+            s.quests["TLM_SQ01"].done = [5, 10]
+        elif mode == "after":
+            s.quests["TLM_SQ01"].done = [5, 10, 14]
+        elif mode == "haskell":
+            s.set_global("TLM_G_SQ01_HaskellScapegoated", 1)
+        s.answers = {message: [0], MSG + "PikeBook": [0],
+                     MSG + "PikeAfter": [0], MSG + "PikeHaskell": [0]}
+        s.walk_to(REF + actor_name)
+        before = (p.has(p.caps), list(s.quests["TLM_MQ01"].done),
+                  list(s.quests["TLM_SQ01"].done), walk.vars.get("inquirystate"),
+                  walk.vars.get("nellthanked"))
+        native = s.native
+        shown = []
+
+        def outcomes(gs, obj, ctx, name, args, frame, line):
+            key = name.lower()
+            if key == "play" and getattr(obj, "editor_id", None) == sound_name:
+                if mode == "nohandle":
+                    return -1
+                if mode == "latehandle":
+                    result = yield from native(gs, obj, ctx, name, args, frame, line)
+                    s.remote_event(listener, "OnPlayerLoadGame", [])
+                    yield ("sleep", 0.1)
+                    return result
+            if key == "show" and getattr(obj, "editor_id", None) == message:
+                shown.append(name)
+                if mode == "cancel":
+                    return -1
+                if mode == "combat":
+                    actor.combat_target = listener
+                if mode == "actor":
+                    walk.props[original_property] = other
+                if mode == "alias":
+                    walk.props[alias_property].ref = other
+                if mode == "player":
+                    replacement = sim.Actor(sim.Form("ReplacementGreetingTest", "ActorBase", True))
+                    replacement.cell, replacement.pos = listener.cell, listener.pos
+                    s.player = replacement
+                if mode == "load":
+                    s.remote_event(listener, "OnPlayerLoadGame", [])
+                    yield ("sleep", 0.1)
+            return (yield from native(gs, obj, ctx, name, args, frame, line))
+
+        s.native = outcomes
+        s.press_activate(REF + actor_name)
+        s.run(s.now + 3)
+        self.assertFalse([line for line in s.papyrus_log if line.startswith("error:")])
+        self.assertEqual(p.has(p.caps), before[0])
+        self.assertEqual(s.quests["TLM_MQ01"].done, before[1])
+        if mode != "book":
+            self.assertEqual(s.quests["TLM_SQ01"].done, before[2])
+        self.assertEqual(walk.vars.get("inquirystate"), before[3])
+        self.assertEqual(walk.vars.get("nellthanked"), before[4])
+        instances = [v for v in s.sound_instances.values()
+                     if v["sound"].editor_id == sound_name]
+        return p, walk, actor, shown, instances
+
+    def test_unresolved_nell_greeting_plays_once_from_the_original(self):
+        p, walk, actor, shown, instances = self.greeting_case("Nell")
+        self.assertEqual(len(instances), 1)
+        self.assertIs(instances[0]["source"], actor)
+        self.assertEqual(len(shown), 1)
+
+    def test_fresh_ada_greeting_plays_once_without_advancing_the_book(self):
+        p, walk, actor, shown, instances = self.greeting_case("Pike")
+        self.assertEqual(len(instances), 1)
+        self.assertIs(instances[0]["source"], actor)
+        self.assertEqual(len(shown), 1)
+        self.assertNotIn(14, p.s.quests["TLM_SQ01"].done)
+
+    def test_missing_optional_or_invalid_duration_keeps_the_old_caption(self):
+        for actor, mode in [("Nell", "absent"), ("Pike", "absent"), ("Pike", "invalid")]:
+            with self.subTest(actor=actor, mode=mode):
+                p, walk, original, shown, instances = self.greeting_case(actor, mode)
+                self.assertEqual(len(shown), 1)
+                self.assertFalse(instances)
+
+    def test_refused_or_interrupted_recordings_release_only_their_owner(self):
+        for actor in ["Nell", "Pike"]:
+            for mode in ["nohandle", "load", "latehandle", "cancel", "combat",
+                         "actor", "alias", "player"]:
+                with self.subTest(actor=actor, mode=mode):
+                    p, walk, original, shown, instances = self.greeting_case(actor, mode)
+                    if mode in ["nohandle", "latehandle"]:
+                        self.assertFalse(shown)
+                    self.assertFalse(walk.vars.get("openingvoicepending"))
+                    self.assertLess(walk.vars.get("openingvoiceinstance"), 0)
+
+    def test_ada_book_aftermath_and_haskell_still_precede_the_greeting(self):
+        for mode, name in [("book", "PikeBook"), ("after", "PikeAfter"),
+                           ("haskell", "PikeHaskell")]:
+            with self.subTest(mode=mode):
+                p, walk, original, shown, instances = self.greeting_case("Pike", mode)
+                self.assertFalse(shown)
+                self.assertFalse(instances)
+                self.assertIn(MSG + name, p.s.messages_shown)
+
+    def test_greeting_only_reservation_rejects_foreign_or_dead_aliases(self):
+        import sim
+        for actor_name in ["Nell", "Pike"]:
+            for mode in ["greeting", "none", "foreign", "dead"]:
+                with self.subTest(actor=actor_name, mode=mode):
+                    p = Person(self, coin=1, scripts=SCRIPTS)
+                    s = p.s
+                    walk = s.quests["TLM_A1"].scripts[0]
+                    actor = s.placed[REF + actor_name]
+                    other = s.placed[REF + "Abel"]
+                    ada = actor_name == "Pike"
+                    prefix = "pike" if ada else "nell"
+                    sound = sim.Sound("ReservationGreetingTest") if mode != "none" else None
+                    voice = sim.VoiceType("ExistingGreetingIdentityTest")
+                    if ada:
+                        walk.props.update(recordedpikebook=None, recordedpikehello=sound,
+                                          openingoriginalpike=actor, pikerecordedvoice=voice)
+                    else:
+                        walk.props.update(nellsavedsound=None, nelllivesound=sound,
+                                          openingoriginalnell=actor, nellrecordedvoice=voice)
+                    if mode == "foreign":
+                        walk.props["alias_" + prefix].ref = other
+                    if mode == "dead":
+                        actor.dead = True
+                    before = (actor.activation_blocked, actor.voice_override,
+                              other.activation_blocked, other.voice_override)
+                    method = "ConfigurePikeActivation" if ada else "ConfigureNellActivation"
+                    s.invoke("TLM_A1", method, [], until=s.now + 3)
+                    self.assertFalse([line for line in s.papyrus_log if line.startswith("error:")])
+                    if mode == "greeting":
+                        self.assertTrue(actor.activation_blocked)
+                        self.assertIs(actor.voice_override, voice)
+                    else:
+                        self.assertEqual((actor.activation_blocked, actor.voice_override,
+                                          other.activation_blocked, other.voice_override), before)
+
+
 if __name__ == "__main__":
     unittest.main()
