@@ -1,0 +1,52 @@
+{
+  "kind": "BOUNDED_NATIVE_STATE061",
+  "scope": "New private fresh-wreck sequential observation, separate from historical029/055",
+  "sourceLog": {
+    "sha256": "92BCFD5CCCC09F18B4A223D8A92EBB037B15F58FEB2409A886E5CF91FDEE6E45",
+    "selectedOwnedEvidence": [
+      {
+        "line": 1001,
+        "text": "[12/04/2026 - 10:56:35PM] TLM_NATIVE_STATE058 BOUND originalLookup=TLMWorldSlice.esp:0000090A actor=[Actor < (0800090A)>] officialHumanLookup=Fallout4.esm:00013746 race=[Race <HumanRace (00013746)>]"
+      },
+      {
+        "line": 1010,
+        "text": "[12/04/2026 - 10:56:38PM] TLM_NATIVE_STATE058 OBSERVED actor=[Actor < (0800090A)>] actorFormID=134220042 race=[Race <HumanRace (00013746)>] officialHuman=[Race <HumanRace (00013746)>] officialHumanFormID=79686 equalsOfficialHuman=True sitState=0 unconscious=False sectionAlias12=[Actor < (0800090A)>] aliasMatchesOriginal=True sequentialReadSeconds=0.964001"
+      },
+      {
+        "line": 1011,
+        "text": "[12/04/2026 - 10:56:38PM] TLM_NATIVE_STATE058 FINISHED one observation; no product, actor or player state changed; DO NOT SAVE; read-only; no race/state value assumed"
+      }
+    ]
+  },
+  "probe": {
+    "sourceSHA256": "7CBCE7CAA126F52218DC2EA25FE0872561452536B50BB94E3DB149801AD4F272",
+    "pexSHA256": "7C98441962EC6D2A6AE3B291F2758F694F27FD130C50876B10550593DE5088E9"
+  },
+  "context": {
+    "actorFormKey": "00090A:TLMWorldSlice.esp",
+    "runtimeActor": "0800090A",
+    "observedRaceFormKey": "013746:Fallout4.esm",
+    "officialHumanLookupMatches": true,
+    "sitState": 0,
+    "unconscious": false,
+    "runningWorldQuestAlias12MatchesOriginal": true,
+    "sequentialReadSeconds": 0.964001
+  },
+  "cleanup": {
+    "savedGame": false,
+    "privateProfileRestoredExact": true,
+    "QAandStartupHookDisabled": true,
+    "verifiedProductFiles": 69,
+    "verifiedRegularFiles": 555,
+    "regularFilesChanged": 0,
+    "addedRegularFiles": 0
+  },
+  "review": "Independent source/package review058 and exact closed-log/line/pin review061 accepted",
+  "limits": [
+    "These sequential values apply to this observed original actor and context, not general native semantics",
+    "Historical029 race remains not_observed; no amendment to055",
+    "No verified physical walking, ordinary reticle pickup, fresh audio, heard words, accent or lip sync",
+    "Read-only probe stopped itself; fresh startup and visual inspection are not a full opening replay",
+    "Stock Race identifier only; no stock record payload, assets or raw log distributed"
+  ]
+}

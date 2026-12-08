@@ -335,10 +335,11 @@ public static class Spec
             " 43    Brake shoes, car 5   Renewed    Good    R. Ostrander\n" +
             " 44    Journal box, car 5   Inspected  Sound   R. Ostrander\n", LooksLikeANote: true),
         new("TLM_BOOK_MarshalLog", "Rail Marshal's Journal",
+            "Greenwater's winter grain has not arrived. Red Hollow has chained its mine. Rails are being lifted in Sawtooth Cut. Three troubles, and not yet a charge I can prove.\n\n" +
             "Greenwater. Ostrander took ill on the 9th. By the 14th he was gone. I carried " +
             "the line's word to the yard the same week. Last I saw, no one had been sent in his place.\n\n" +
             "Odd, then, that every car I rode on this trip came up on the list as \"signed clean\".\n\n" +
-            "Pritchard will want to see this in person.", LooksLikeANote: true),
+            "Pritchard will want to see this in person.\n\nIf I do not reach Mercy Crossing, get the sealed dispatch to Owen Pritchard at his cabin. The maintenance ledger is separate evidence; it need not delay the delivery. Whoever carries the dispatch is a messenger, not my replacement. A letter is enough to ask of a stranger.", LooksLikeANote: true),
     }.Concat(MercyBriefing.Books).Concat(Greenwater.Books).Concat(NightMail.Books).Concat(FourFlags.Books).Concat(BlackLedger.Books).Concat(Blackstone.Books).ToArray();
 
     // ----------------------------------------------------------- messages
@@ -489,7 +490,7 @@ public static class Spec
         "TLM_MQ01", "Six Rounds to Mercy", "MainQuest", 60, StartGameEnabled: false,
         Stages: new StageSpec[]
         {
-            new(10, "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."),
+            new(10, "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence."),
             new(15, "Six rounds in the cylinder. Count them."),
             new(20, "The marshal's dispatch is sealed to the Sheriff of Mercy Crossing."),
             new(30, Note: "Ambush live"),
@@ -518,7 +519,7 @@ public static class Spec
             // on the quest being tracked, which nothing here sets or checks. Its number, its target and the stages
             // that display and complete it are as they were.
             new(10, "Investigate the wreck: search the ground for the marshal's dispatch case", "Marshal"),
-            new(20, "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing", "SheriffPritchard"),
+            new(20, "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing.", "SheriffPritchard"),
         },
         Aliases: new AliasSpec[]
         {
@@ -593,7 +594,7 @@ public static class Spec
             new(12, Note: "E2 draw-bar examined"),
             new(13, Note: "E3 marshal's journal taken"),
             new(14, Note: "E4 Ada Pike's parts book seen"),
-            new(20, "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence."),
+            new(20, "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence. I could report what I found to Pritchard in Mercy Crossing, or choose another use for the ledger."),
             new(25, "Whoever kept this ledger wrote down work that was never done."),
             new(41, Note: "Reported to Pritchard"),
             new(42, Note: "Posted, no name"),

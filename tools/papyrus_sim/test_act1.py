@@ -36,7 +36,9 @@ import tlm_model as model                                         # noqa: E402
 from gen_matrix_cases import ANSWER_CODE, ANSWER_LYING, VARIANT_CODE   # noqa: E402
 
 # What scenario 12 scores on the plugin as built against the stand-in master.
-CHECKS = 42
+# The physical-comparison expansion added the papers-alone refusal check.
+CHECKS = 43
+PAPERS_CHECK = "act1: papers alone do not finish the wreck comparison"
 PLAY = 900                       # the scenario number that sets the section up for a person
 REF = "TLM_REF_A1_"
 MSG = "TLM_MSG_A1_"
@@ -102,6 +104,7 @@ class TheAuditAsBuilt(unittest.TestCase):
         s = run_scenario(12, SCRIPTS, PLUGIN, VANILLA, NATIVES)
         got = summary(s)
         self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"], got["result_line"]), (CHECKS, 0, True, True), failures(s))
+        self.assertEqual(s.user_logs["TLM"].count("PASS  not: " + PAPERS_CHECK), 1)
 
     def test_it_opens_no_box(self):
         # A box that opened would have stopped the session with an error (and
@@ -141,12 +144,31 @@ class WhatTheAuditCatches(unittest.TestCase):
         for word in words:
             self.assertTrue(any(word in f for f in failed), "%r is in none of: %s" % (word, failed))
 
+    def test_removing_the_papers_only_check_breaks_the_score_contract(self):
+        # Removing a check must not silently redefine the expected score.
+        old = '\takTest.CheckFalse("' + PAPERS_CHECK + '", TLM_SQ01.GetStageDone(20))\n'
+        scripts = changed_scripts("Act1Walk.psc", old,
+                                  '\takTest.Note("removed check mutant")\n')
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(scripts=scripts)
+        got = summary(s)
+        self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"]),
+                         (42, 0, True))
+        self.assertFalse(any(PAPERS_CHECK in line for line in s.user_logs["TLM"]))
+        with self.assertRaises(AssertionError):
+            self.assertEqual((got["passed"], got["failed"]), (CHECKS, 0))
+
     def test_a_marshal_who_is_alive(self):
         def alive(data):
             placed(data, "Marshal")["StartsDead"] = False
-        s = self.run_with(alive)
+        # Normal loaded-section setup now performs the one natural death transition.
+        self.assertEqual(summary(self.run_with(alive))["failed"], 0)
+        scripts = changed_scripts("Act1Walk.psc", "\t\t\tbody.Kill()\n",
+                                  "\t\t\t; mutant: omitted marshal death transition\n")
+        self.addCleanup(shutil.rmtree, scripts)
+        s = self.run_with(alive, scripts=scripts)
         self.assert_fails_on(s, "the marshal is dead")
-        # ... and the scenario kills him and goes on to the end.
+        # The audit detects the living marshal without issuing a second death transition.
         self.assertTrue(summary(s)["ends_by_itself"])
         self.assertEqual(summary(s)["failed"], 1, failures(s))
 
@@ -501,7 +523,7 @@ class TheOpeningCue(unittest.TestCase):
         aliases = {a["Name"]: a["Id"] for a in self.mq["Aliases"]}
         self.assertEqual(sorted(self.objectives), [10, 20])
         self.assertEqual(self.objectives[10]["TargetAliases"], [aliases["Marshal"]])
-        self.assertEqual(self.objectives[20]["Text"], "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing")
+        self.assertEqual(self.objectives[20]["Text"], "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing.")
         self.assertEqual(self.objectives[20]["TargetAliases"], [aliases["SheriffPritchard"]])
 
     def test_neither_text_says_more_than_the_first_chapter_knows(self):
@@ -844,6 +866,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p.press("Dispatch", events=["take_dispatch"])
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         said = p.press("Pritchard", {"PritchardCaseAndMore": [2], "PritchardReported": [0]}, ["sq_report"])
         self.assertEqual(said, ["PritchardCaseAndMore", "PritchardReported"])
@@ -855,6 +880,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Pritchard", {"PritchardNoCaseAndMore": [3], "PritchardReported": [0]}, ["sq_report"])
         self.assertEqual(p.g("TLM_G_SQ01_Outcome"), 1)
@@ -875,6 +903,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Vane", {"VaneOffer": [1]})
         self.assertEqual(p.g("TLM_G_SQ01_Outcome"), 0)
@@ -887,6 +918,9 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
         p = Person(self)
         self.with_the_ledger(p)
         p.press("Journal", events=["take_journal"])
+        self.assertNotIn(20, p.s.quests["TLM_SQ01"].done, "papers alone do not finish the wreck comparison")
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        self.assertIn(20, p.s.quests["TLM_SQ01"].done, "the actual physical comparison makes the case ready")
         p.to_town()
         p.press("Pike", {"PikeBook": [0]}, ["pike_parts_book"])
         p.press("NoticeBoard", boxes={"TLM_MSG_PublishChoice": [3]})
@@ -965,11 +999,46 @@ class WhatThePlayCatches(unittest.TestCase):
             p.press("Dunmore", {"DunmoreHold": ["risk"], "DunmoreTurns": [0]}, ["dunmore_speech_fail"])
 
     def test_walking_on_that_settles_something(self):
-        marker = '\t; "[Leave] I\'m walking away.": the same non-escalating exit.'
-        scripts = changed_scripts("Act1Walk.psc", marker, "\tIf answer == 3\n\t\tTLM_MQ01.SetStage(32)\n\tEndIf\n" + marker)
-        p = self.road(scripts)
-        with self.assertRaises(AssertionError):
+        from sim import parsed
+        # First prove and play the current peaceful button with unmodified scripts.
+        quiet = self.road(SCRIPTS)
+        quiet.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertEqual(quiet.g("TLM_G_CaravanOutcome"), 0)
+        self.assertNotIn(32, quiet.s.quests["TLM_MQ01"].done)
+        self.assertFalse(quiet.s.player.combat_target)
+        self.assertTrue(all(not quiet.s.placed[REF + name].combat_target
+                            for name in ("Dunmore", "Cutter1", "Cutter2", "Cutter3")))
+        marker = '\t; "[Leave the caravan] I\'m walking away.": the same non-escalating exit.'
+        scripts = changed_scripts("Act1Walk.psc", marker, "\tIf answer == 1\n\t\tTLM_MQ01.SetStage(32)\n\tEndIf\n" + marker)
+        self.addCleanup(shutil.rmtree, scripts)
+        p = self.road(SCRIPTS)
+        self.assertEqual(int(p.hold["leave"]), 1)
+        # Inject only into this test instance AFTER the real menu pairing is proven.
+        # Otherwise the pairing precheck, rather than actual play, rejects the fault.
+        walks = [i for i in p.s.quests["TLM_A1"].scripts if i.script.name.lower() == "tlm:act1walk"]
+        self.assertEqual(len(walks), 1)
+        walk = walks[0]
+        definitions_before = dict(p.s.scripts)
+        instances_before = [(i, i.script) for q in p.s.quests.values()
+                            for i in q.scripts + [s for a in q.aliases.values() for s in a.scripts]]
+        props_before, vars_before = walk.props, walk.vars
+        mutant = parsed(scripts)["tlm:act1walk"]
+        # Keep this session's identity-based casts consistent with its one replaced instance.
+        p.s.scripts = dict(p.s.scripts)
+        p.s.scripts["tlm:act1walk"] = mutant
+        walk.script = mutant
+        self.assertEqual([n for n, definition in definitions_before.items()
+                          if p.s.scripts[n] is not definition], ["tlm:act1walk"])
+        self.assertIs(parsed(SCRIPTS)["tlm:act1walk"], definitions_before["tlm:act1walk"])
+        self.assertTrue(all(i.script is definition for i, definition in instances_before if i is not walk))
+        self.assertIs(walk.script, p.s.scripts["tlm:act1walk"])
+        self.assertIs(walk.props, props_before)
+        self.assertIs(walk.vars, vars_before)
+        with self.assertRaisesRegex(AssertionError, "pressed Dunmore"):
             p.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertIn((MSG + "DunmoreHold", 1), p.s.boxes_answered, "the paired leave button must be answered")
+        self.assertIn(32, p.s.quests["TLM_MQ01"].done, "the fault must actually execute")
+        self.assertFalse([line for line in p.s.papyrus_log if line.startswith("error:")])
 
     def test_a_share_paid_whatever_became_of_the_deal(self):
         # The player says "Done.", and before the deal is struck the wagon is
@@ -1036,12 +1105,16 @@ class TheLinesAndTheScript(unittest.TestCase):
             self.assertIn(name, body, "%s is never shown" % name)
 
     def test_every_road_played_here_shows_every_line(self):
-        # Kept by hand: the lines no test above brings up. None.
+        # Ordinary lines stay here; only the staged warning has a dedicated owner.
         tests = Path(__file__).read_text()
         for m in self.data["Messages"]:
             if m["EditorId"].startswith(MSG):
                 name = m["EditorId"][len(MSG):]
-                self.assertIn('"%s"' % name, tests, "no test here brings up the line %s" % name)
+                if name == "SheriffWarning":
+                    owner = Path(__file__).with_name("test_dunmore_pairing.py").read_text()
+                    self.assertIn('"%s"' % name, owner, "no dedicated test brings up the line %s" % name)
+                else:
+                    self.assertIn('"%s"' % name, tests, "no test here brings up the line %s" % name)
 
     def test_the_two_scripts_agree_on_who_is_who(self):
         import re
@@ -1059,10 +1132,13 @@ class TheLinesAndTheScript(unittest.TestCase):
                 for word in ("Deep", "Meridian", "MERIDIAN", "Rider", "Charter", "Open Ledger", "vault", "Vault", "%"):
                     self.assertNotIn(word, m["Text"], m["EditorId"])
 
-    def test_the_boxes_have_no_more_than_four_buttons(self):
+    def test_box_limits_allow_only_the_reviewed_five_choice_dunmore_menu(self):
         for m in self.data["Messages"]:
             if m["EditorId"].startswith(MSG) and m["Box"]:
-                self.assertTrue(1 <= len(m["Buttons"]) <= 4, m["EditorId"])
+                if m["EditorId"] == MSG + "DunmoreHold":
+                    self.assertEqual(len(m["Buttons"]), 5, m["EditorId"])
+                else:
+                    self.assertTrue(1 <= len(m["Buttons"]) <= 4, m["EditorId"])
                 self.assertTrue(all(not b["Conditions"] for b in m["Buttons"]), m["EditorId"])
 
     def test_dunmore_buttons_disclose_combat_and_leave_routes(self):
@@ -1071,8 +1147,9 @@ class TheLinesAndTheScript(unittest.TestCase):
         share = messages[MSG + "DunmoreShare"]["Buttons"]
         self.assertEqual([b["Text"] for b in hold], [
             "[Risk combat] Pritchard hangs road-takers. Leave.",
-            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away."])
-        self.assertEqual([b["Text"] for b in share], ["Take the share.", "[Leave] No deal. I'm leaving."])
+            "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.",
+            "[Call for help] Sheriff! Over here!"])
+        self.assertEqual([b["Text"] for b in share], ["[Help rob the wagon] Take the share.", "[Leave] No deal. I'm leaving."])
 
     def test_handoff_and_repeat_talk_explain_the_demo_boundary(self):
         messages = {m["EditorId"]: m for m in self.data["Messages"]}
@@ -1080,11 +1157,176 @@ class TheLinesAndTheScript(unittest.TestCase):
             message = messages[MSG + name]
             # GREENWATER-STORY-001 (order, item 1): in this candidate one later road is playable, and the
             # first section's own ending says so instead of saying that none is.
-            self.assertTrue(message["Text"].endswith('"\n\n[Opening complete. Three roads and Four Flags entry are available.]'), message["Text"])
+            self.assertTrue(message["Text"].endswith('"\n\n[Speak to Pritchard again for directions to the three roads.]'), message["Text"])
             self.assertNotIn('Later routes are not playable', message["Text"])
             self.assertLessEqual(len(message["Text"].encode('ascii')), 240, name)
-            expected = ["Continue"] + (["There's something else from that train."] if name.endswith("AndMore") else [])
+            expected = ["Continue"] + (["[Optional] Report the maintenance ledger."] if name.endswith("AndMore") else [])
             self.assertEqual([b["Text"] for b in message["Buttons"]], expected)
+
+
+
+
+class OptionalOpeningGreetingRecordings(unittest.TestCase):
+    """Real controller/activation paths with synthetic optional Sound/native outcomes.
+
+    Role-matched original bindings are component data in the normal Person fixture;
+    these checks do not reproduce the private world layout or native audio output.
+    """
+
+    def setUp(self):
+        need_act1_build(self)
+
+    def greeting_case(self, actor_name, mode="normal"):
+        import sim
+        p = Person(self, coin=1, scripts=SCRIPTS)
+        s = p.s
+        walk = s.quests["TLM_A1"].scripts[0]
+        actor = s.placed[REF + actor_name]
+        other = s.placed[REF + "Abel"]
+        listener = s.player
+        ada = actor_name == "Pike"
+        message = MSG + ("PikeHello" if ada else "NellLive")
+        sound_name = "OptionalGreetingTest" + actor_name
+        sound_property = "recordedpikehello" if ada else "nelllivesound"
+        original_property = "openingoriginalpike" if ada else "openingoriginalnell"
+        alias_property = "alias_pike" if ada else "alias_nell"
+        walk.props[sound_property] = None if mode == "absent" else sim.Sound(sound_name)
+        walk.props[original_property] = actor
+        if ada:
+            walk.props["recordedpikehelloseconds"] = 0.0 if mode == "invalid" else 10.96
+        if mode == "book":
+            s.quests["TLM_SQ01"].done = [5, 10]
+        elif mode == "after":
+            s.quests["TLM_SQ01"].done = [5, 10, 14]
+        elif mode == "haskell":
+            s.set_global("TLM_G_SQ01_HaskellScapegoated", 1)
+        s.answers = {message: [0], MSG + "PikeBook": [0],
+                     MSG + "PikeAfter": [0], MSG + "PikeHaskell": [0]}
+        s.walk_to(REF + actor_name)
+        before = (p.has(p.caps), list(s.quests["TLM_MQ01"].done),
+                  list(s.quests["TLM_SQ01"].done), walk.vars.get("inquirystate"),
+                  walk.vars.get("nellthanked"))
+        native = s.native
+        shown = []
+
+        def outcomes(gs, obj, ctx, name, args, frame, line):
+            key = name.lower()
+            if key == "play" and getattr(obj, "editor_id", None) == sound_name:
+                if mode == "nohandle":
+                    return -1
+                if mode == "latehandle":
+                    result = yield from native(gs, obj, ctx, name, args, frame, line)
+                    s.remote_event(listener, "OnPlayerLoadGame", [])
+                    yield ("sleep", 0.1)
+                    return result
+            if key == "show" and getattr(obj, "editor_id", None) == message:
+                shown.append(name)
+                if mode == "cancel":
+                    return -1
+                if mode == "combat":
+                    actor.combat_target = listener
+                if mode == "actor":
+                    walk.props[original_property] = other
+                if mode == "alias":
+                    walk.props[alias_property].ref = other
+                if mode == "player":
+                    replacement = sim.Actor(sim.Form("ReplacementGreetingTest", "ActorBase", True))
+                    replacement.cell, replacement.pos = listener.cell, listener.pos
+                    s.player = replacement
+                if mode == "load":
+                    s.remote_event(listener, "OnPlayerLoadGame", [])
+                    yield ("sleep", 0.1)
+            return (yield from native(gs, obj, ctx, name, args, frame, line))
+
+        s.native = outcomes
+        s.press_activate(REF + actor_name)
+        s.run(s.now + 3)
+        self.assertFalse([line for line in s.papyrus_log if line.startswith("error:")])
+        self.assertEqual(p.has(p.caps), before[0])
+        self.assertEqual(s.quests["TLM_MQ01"].done, before[1])
+        if mode != "book":
+            self.assertEqual(s.quests["TLM_SQ01"].done, before[2])
+        self.assertEqual(walk.vars.get("inquirystate"), before[3])
+        self.assertEqual(walk.vars.get("nellthanked"), before[4])
+        instances = [v for v in s.sound_instances.values()
+                     if v["sound"].editor_id == sound_name]
+        return p, walk, actor, shown, instances
+
+    def test_unresolved_nell_greeting_plays_once_from_the_original(self):
+        p, walk, actor, shown, instances = self.greeting_case("Nell")
+        self.assertEqual(len(instances), 1)
+        self.assertIs(instances[0]["source"], actor)
+        self.assertEqual(len(shown), 1)
+
+    def test_fresh_ada_greeting_plays_once_without_advancing_the_book(self):
+        p, walk, actor, shown, instances = self.greeting_case("Pike")
+        self.assertEqual(len(instances), 1)
+        self.assertIs(instances[0]["source"], actor)
+        self.assertEqual(len(shown), 1)
+        self.assertNotIn(14, p.s.quests["TLM_SQ01"].done)
+
+    def test_missing_optional_or_invalid_duration_keeps_the_old_caption(self):
+        for actor, mode in [("Nell", "absent"), ("Pike", "absent"), ("Pike", "invalid")]:
+            with self.subTest(actor=actor, mode=mode):
+                p, walk, original, shown, instances = self.greeting_case(actor, mode)
+                self.assertEqual(len(shown), 1)
+                self.assertFalse(instances)
+
+    def test_refused_or_interrupted_recordings_release_only_their_owner(self):
+        for actor in ["Nell", "Pike"]:
+            for mode in ["nohandle", "load", "latehandle", "cancel", "combat",
+                         "actor", "alias", "player"]:
+                with self.subTest(actor=actor, mode=mode):
+                    p, walk, original, shown, instances = self.greeting_case(actor, mode)
+                    if mode in ["nohandle", "latehandle"]:
+                        self.assertFalse(shown)
+                    self.assertFalse(walk.vars.get("openingvoicepending"))
+                    self.assertLess(walk.vars.get("openingvoiceinstance"), 0)
+
+    def test_ada_book_aftermath_and_haskell_still_precede_the_greeting(self):
+        for mode, name in [("book", "PikeBook"), ("after", "PikeAfter"),
+                           ("haskell", "PikeHaskell")]:
+            with self.subTest(mode=mode):
+                p, walk, original, shown, instances = self.greeting_case("Pike", mode)
+                self.assertFalse(shown)
+                self.assertFalse(instances)
+                self.assertIn(MSG + name, p.s.messages_shown)
+
+    def test_greeting_only_reservation_rejects_foreign_or_dead_aliases(self):
+        import sim
+        for actor_name in ["Nell", "Pike"]:
+            for mode in ["greeting", "none", "foreign", "dead"]:
+                with self.subTest(actor=actor_name, mode=mode):
+                    p = Person(self, coin=1, scripts=SCRIPTS)
+                    s = p.s
+                    walk = s.quests["TLM_A1"].scripts[0]
+                    actor = s.placed[REF + actor_name]
+                    other = s.placed[REF + "Abel"]
+                    ada = actor_name == "Pike"
+                    prefix = "pike" if ada else "nell"
+                    sound = sim.Sound("ReservationGreetingTest") if mode != "none" else None
+                    voice = sim.VoiceType("ExistingGreetingIdentityTest")
+                    if ada:
+                        walk.props.update(recordedpikebook=None, recordedpikehello=sound,
+                                          openingoriginalpike=actor, pikerecordedvoice=voice)
+                    else:
+                        walk.props.update(nellsavedsound=None, nelllivesound=sound,
+                                          openingoriginalnell=actor, nellrecordedvoice=voice)
+                    if mode == "foreign":
+                        walk.props["alias_" + prefix].ref = other
+                    if mode == "dead":
+                        actor.dead = True
+                    before = (actor.activation_blocked, actor.voice_override,
+                              other.activation_blocked, other.voice_override)
+                    method = "ConfigurePikeActivation" if ada else "ConfigureNellActivation"
+                    s.invoke("TLM_A1", method, [], until=s.now + 3)
+                    self.assertFalse([line for line in s.papyrus_log if line.startswith("error:")])
+                    if mode == "greeting":
+                        self.assertTrue(actor.activation_blocked)
+                        self.assertIs(actor.voice_override, voice)
+                    else:
+                        self.assertEqual((actor.activation_blocked, actor.voice_override,
+                                          other.activation_blocked, other.voice_override), before)
 
 
 if __name__ == "__main__":

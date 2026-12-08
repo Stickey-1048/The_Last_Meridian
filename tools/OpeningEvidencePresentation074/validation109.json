@@ -1,0 +1,35 @@
+{
+  "scope": "Bounded exact owned-pose source reproduction; no install/native test",
+  "parent095SHA256": "A7557399DD1325DE9F84580A5D0193F9274C5E27F62481AE57AFFB72B8698A1A",
+  "candidate106SHA256": "D18A69CFBFC07C18826E349C8AE8C6E3B27BB86E04839FD0BDFE8B862BCEB600",
+  "beforeBytes": 676220,
+  "afterBytes": 676843,
+  "forwardExact": true,
+  "completeInverseExact": true,
+  "oldRecordsAndPathsLiteral": true,
+  "newOwnReferences": 6,
+  "priorChainReproductionsRetained": true,
+  "sourceFixturesUnchanged": true,
+  "cliChecks": [
+    {
+      "optimization": false,
+      "reproduce": 0,
+      "wrongParent": 2,
+      "tamperedSameSizeInput": 2,
+      "existingOutput": 2
+    },
+    {
+      "optimization": true,
+      "reproduce": 0,
+      "wrongParent": 2,
+      "tamperedSameSizeInput": 2,
+      "existingOutput": 2
+    }
+  ],
+  "manifestTamperRefusedNormalAndOptimized": true,
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_verge106.py": "43DDF8F7030FF0B37ED26AB9EB75F581A3E6CC972BF452BF5E972E18418E2B84",
+    "verge106.json": "56787BB060F8B9A39473D7FE67C0B1E0859461E247493875B01C2A8C92F66E12"
+  }
+}

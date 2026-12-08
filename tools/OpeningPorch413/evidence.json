@@ -1,0 +1,105 @@
+{
+  "status": "HISTORICAL_RETAINED419_SOURCE_REPRODUCER_LIMITED420_VISUAL_ONLY",
+  "parentAddonSHA256": "3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E1341",
+  "outputAddonSHA256": "405DA7217ABA18DBA5031E597966A6D00D4874FBEE8DE4EEF4F5DA846D93D5A5",
+  "wholeInverseByteExact": true,
+  "publicParserSHA256": "85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C",
+  "sourceOrdered413ReviewSHA256": "83ACE32D1A6692964F4AEF44DC2C9F179B87FAD6B9CAB7B20C930490F3C34FB2",
+  "sourceOrdered413ReceiptSHA256": "C521E94A6395EE72C62DE616CB50D07381542C1034C4483DAA32EF98497BB59D",
+  "dataScope": {
+    "newPassiveRefs": [
+      "030008B3",
+      "030008B4"
+    ],
+    "nativeSTATBases": [
+      "0006F9DA",
+      "000211F7"
+    ],
+    "existingLanternDATAOnly": "03000892",
+    "headerCount": [
+      190,
+      192
+    ],
+    "nextLocalID": [
+      "8B1",
+      "8B5"
+    ],
+    "reservedAbsent": [
+      "030008B1",
+      "030008B2"
+    ],
+    "otherOldRecordsPathsAndGroupMetadataLiteral": true,
+    "actorControlWorldTerrainCellPrecombineScriptsVoicesUntouched": true
+  },
+  "savedSourceGeometryNotRerun": {
+    "tableFootVerticesSupported": 28,
+    "tableFootFloorOffsetRange": [
+      -0.464,
+      -0.05
+    ],
+    "crateLowVerticesSupported": 12,
+    "crateGapApprox": 0.0498,
+    "lanternTabletopSamplesSupported": 81,
+    "lanternGapApprox": 0.0498,
+    "newPairCabinShellBenchRenderContacts": 0,
+    "centrelineRadius36ExtraGap": 20.07,
+    "minimumActorPointToBoxGap": 47.26,
+    "limits": "Finite render/source proxies, not native physics/nav/walk."
+  },
+  "historical419Retention": {
+    "manifestSHA256": "78ED0D48FB585F08E4D8795EDFD9E734BD530E803D0E9891355203C3EC4E7D0E",
+    "changedProductFiles": {
+      "TLMCommonwealthOpening141.esp": "405DA7217ABA18DBA5031E597966A6D00D4874FBEE8DE4EEF4F5DA846D93D5A5"
+    },
+    "other74Unchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "recordedRegular556Unchanged": true,
+    "resultReceiptSHA256": "E770F19A97D1F122EA72B80218252C5D39951F2422858227728378517132EC78",
+    "laterBuildsNotClaimedIdentical": true
+  },
+  "actual420": {
+    "imageSHA256": "DFFEC283D48581C3B815A4540E4127ED3460EF8D516C50FBCDFD414FDAC3FA37",
+    "imageBundled": false,
+    "independentReviewSHA256": "D0F2C71895BB70162A62A96E0FC616C9EEDF60A8C2CA289E039036AF00C05FE0",
+    "recordedCleanupSHA256": "06641F62126FBF530962C51D43123ED349BDDC2BEBD3268679482D408C83AF5F",
+    "visibleTabletopAndRelocatedLanternAccepted": true,
+    "nativeFeetGroundingVerified": false,
+    "nativeUnderTableCrateVisibilityFitVerified": false,
+    "roofGapUnchangedAndExcluded": true,
+    "weatherLightingDifferencesExcluded": true,
+    "nativePassageAIInteractionCollisionHavokAudioOldSaveFullOpeningVerified": false
+  },
+  "actualOptimizedCLI": {
+    "checks": [
+      {
+        "name": "forward",
+        "exitCode": 0,
+        "matchedExpectation": true,
+        "error": ""
+      },
+      {
+        "name": "inverse",
+        "exitCode": 0,
+        "matchedExpectation": true,
+        "error": ""
+      },
+      {
+        "name": "wrongparent",
+        "exitCode": 2,
+        "matchedExpectation": true,
+        "error": "porch413.py: error: Wrong addon input hash"
+      },
+      {
+        "name": "occupiedoutput",
+        "exitCode": 2,
+        "matchedExpectation": true,
+        "error": "porch413.py: error: Occupied output"
+      }
+    ],
+    "forwardSHA256": "405DA7217ABA18DBA5031E597966A6D00D4874FBEE8DE4EEF4F5DA846D93D5A5",
+    "inverseSHA256": "3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E1341",
+    "inverseBytesEqualHistorical410Parent": true
+  },
+  "noRawNativeAssetsCompiledCodePrivateLogsPathsKeysSavesInPacket": true,
+  "fedora402RebaseIncludedOrInstalled": false
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "scope": "Only originaldispatch8FF DATA; addon-only from269B4; allother74runtimefiles untouched",
+  "parent": "B4B590DB55AAF32243AABBE53DC806FC0A0E88524239D9EA480D3D7D6F3B1B22",
+  "candidate": "825D7F9E05568C10C2DD7B1FC77B1E19BF2011C9098A856438994EFED01C2FE5",
+  "formID": "020008FF",
+  "base": "01000815",
+  "oldPose": [
+    -89227.875,
+    71355.484375,
+    7470.42138671875,
+    -0.11809251457452774,
+    0.11222288757562637,
+    5.426329524604867e-12
+  ],
+  "newPose": [
+    -89300.0,
+    71440.0,
+    7480.30810546875,
+    0.0,
+    0.0,
+    -0.3499999940395355
+  ],
+  "originalScale": 0.6499999761581421
+}

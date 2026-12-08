@@ -45,6 +45,7 @@ reached the game.}
 bool marshalDeathIssued = false
 VoiceType Property PritchardOriginalVoice Auto Const
 VoiceType Property DunmoreRecordedVoice Auto Const
+VoiceType Property PikeRecordedVoice Auto Const
 ReferenceAlias[] Property HelpCast Auto Const
 ReferenceAlias[] Property HelpAnchors Auto Const
 Message Property SaySheriffWarning Auto Const
@@ -52,9 +53,17 @@ Sound Property RecordedSheriffWarning Auto Const
 Sound Property RecordedDispatchCase Auto Const
 Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
+Sound Property RecordedDebriefSaved450 Auto Const
+Sound Property NellSavedSound Auto Const
+Sound Property NellLiveSound Auto Const
+Sound Property NellRepeatSound Auto Const
+ObjectReference Property OpeningOriginalNell Auto Const
+VoiceType Property NellRecordedVoice Auto Const
 Sound Property RecordedInquiryOffer Auto Const
 Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
+Sound Property RecordedPikeHello Auto Const
+float Property RecordedPikeHelloSeconds = 0.0 Auto Const
 Sound Property RecordedAdaInquiryHistory Auto Const
 float Property RecordedAdaInquirySeconds Auto Const
 Sound Property RecordedDunmoreHold Auto Const
@@ -309,10 +318,10 @@ Function Begin()
 	ConfigurePritchardActivation()
 	ConfigurePikeActivation()
  ConfigureRoadVoiceActivation()
+	PreservePritchardVoice()
 	SwitchOn()
 	int missing = WaitForPeople(PEOPLE_SECONDS, None)
 	SettleMarshal()
-	PreservePritchardVoice()
 	OpenTheRoad()
 	WearPipBoy()
 	OpenGreenwater()
@@ -362,9 +371,9 @@ Function ConfigurePritchardActivation()
  Debug.Trace("TLM_A1: Pritchard custom activation blocked=" + sheriff.IsActivationBlocked() + "; prompt and OnActivate retained")
 EndFunction
 
-; Optional book recording: reserve only the original Ada's custom activation.
+; Optional Ada recordings: reserve only the original Ada's custom activation.
 Function ConfigurePikeActivation()
- If !RecordedPikeBook || !Alias_Pike || !OpeningOriginalPike
+ If (!RecordedPikeBook && !RecordedPikeHello) || !Alias_Pike || !OpeningOriginalPike
   Return
  EndIf
  Actor pike = Alias_Pike.GetActorReference()
@@ -374,6 +383,16 @@ Function ConfigurePikeActivation()
  EndIf
  pike.BlockActivation(true,false)
  Debug.Trace("TLM_A1: Pike custom activation blocked=" + pike.IsActivationBlocked() + "; prompt and OnActivate retained")
+ ; Optional Ada-only identity: keep authored FX paths; suppress default-voice eligibility.
+ If PikeRecordedVoice && Alias_Pike.GetActorReference() == pike && pike == OpeningOriginalPike && !pike.IsDead()
+  pike.SetOverrideVoiceType(PikeRecordedVoice)
+  VoiceType actualVoice = pike.GetVoiceType()
+  Debug.Trace("TLM_A1: Pike recorded voice actual=" + actualVoice + " expected=" + PikeRecordedVoice + " match=" + (actualVoice == PikeRecordedVoice))
+ EndIf
+ ; Only the explicit missing optional binding uses the current addon identity.
+ If !PikeRecordedVoice
+  ResolveMissingPikeVoice185(pike)
+ EndIf
 EndFunction
 
 int Function CastAll()
@@ -521,7 +540,7 @@ Function Spoken(int aiWho, Actor akWho)
 		If aiWho == WHO_DUNMORE
 			TalkDunmore(akWho)
 		ElseIf aiWho == WHO_NELL
-			TalkNell()
+			TalkNell(akWho)
 		ElseIf aiWho == WHO_ABEL
 			TalkAbel()
 		ElseIf aiWho == WHO_CUTTER
@@ -639,16 +658,32 @@ EndFunction
 
 ; ------------------------------------------------- the caravan and the gang
 
-Function TalkNell()
+Function TalkNell(Actor speakerActor = None)
 	{Design 8.2.}
 	int result = Outcome()
 	If result == OUT_NONE
-		ShowLine(SayNellLive)
+  If NellLiveSound && OpeningOriginalNell
+   ; Same reserved original and strict handle/load owner as initial saved-Nell.
+   ShowOpeningRecording(SayNellLive,speakerActor,NellLiveSound,10.56,WHO_NELL,-1,true)
+  Else
+   ShowLine(SayNellLive)
+  EndIf
 	ElseIf result == OUT_SAVED
 		If nellThanked
-			ShowLine(SayNellSavedAfter)
+   If NellRepeatSound && OpeningOriginalNell
+    ; Repeat thanks only: same original/owner/load guards, no reward or state write.
+    ShowOpeningRecording(SayNellSavedAfter,speakerActor,NellRepeatSound,8.16,WHO_NELL,-1,true)
+   Else
+    ShowLine(SayNellSavedAfter)
+   EndIf
 		Else
-			int answer = ShowLine(SayNellSaved)
+			int answer = -1
+   If NellSavedSound && OpeningOriginalNell
+    ; Initial saved account only; existing Who/Offer tail below remains legacy.
+    answer = ShowOpeningRecording(SayNellSaved,speakerActor,NellSavedSound,9.36,WHO_NELL,-1,true)
+   Else
+    answer = ShowLine(SayNellSaved)
+   EndIf
 			If answer == 2
 				; "Who hit you?"
 				ShowLine(SayNellWho)
@@ -739,14 +774,20 @@ Function TalkPritchard(Actor akWho = None)
 		TLM_MQ01.SetStage(50)
 	EndIf
 	If !mainScript || !mainScript.WaitForDeliveryAcknowledgment()
-		Debug.Notification("The caravan handover has not finished. Try again shortly; if it persists, restart this demo.")
+		Debug.Notification("The dispatch handover has not finished. Wait a moment, then speak to Pritchard again.")
 		Return
 	EndIf
 	If !TLM_MQ01.GetStageDone(50)
 		Return
 	EndIf
 	If !TLM_MQ01.GetStageDone(60)
-		Debrief()
+  If RecordedDebriefSaved450 && TLM_G_MQ01_DebriefVariant.GetValueInt() == V_SAVED
+   If !AcknowledgeSavedDebrief450(akWho)
+    Return
+   EndIf
+  Else
+   Debrief()
+  EndIf
   If !OfferFirstBrakeInquiry(akWho,true)
    ShowOpeningRecording(HandOffLine(),akWho,RecordedRoadHandOff,10.16)
   EndIf
@@ -1027,7 +1068,11 @@ Function TalkPikeExisting(Actor speakerActor = None)
 			TLM_SQ01.SetStage(14)
 		EndIf
 	Else
-		ShowLine(SayPikeHello)
+  If RecordedPikeHello && RecordedPikeHelloSeconds > 0.0 && RecordedPikeHelloSeconds <= 35.0 && OpeningOriginalPike
+   ShowOpeningRecording(SayPikeHello,speakerActor,RecordedPikeHello,RecordedPikeHelloSeconds,WHO_PIKE,-1,true)
+  Else
+   ShowLine(SayPikeHello)
+  EndIf
 	EndIf
 EndFunction
 
@@ -1609,6 +1654,7 @@ Function CallSheriffHelp()
  EndIf
 
  If !PlayDunmoreYield263(capturedEpoch)
+  NotifySheriffHelpRetry186(capturedEpoch)
   Return
  EndIf
  HelpFade(true)
@@ -1688,6 +1734,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
  ElseIf voiceWho == WHO_TALBOT && Alias_Talbot
   currentSpeaker = Alias_Talbot.GetActorReference()
   originalSpeaker = OpeningOriginalTalbot
+ ElseIf voiceWho == WHO_NELL && Alias_Nell
+  currentSpeaker = Alias_Nell.GetActorReference()
+  originalSpeaker = OpeningOriginalNell
  EndIf
  If !currentSpeaker || !originalSpeaker
   Debug.Trace("TLM_OPENVOICE REFUSED missing actor/binding")
@@ -1701,9 +1750,21 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
   Debug.Trace("TLM_OPENVOICE REFUSED cell/range")
   Return false
  EndIf
- If playerActor.IsInScene() || speakerActor.IsInScene() || speakerActor.IsTalking() || speakerActor.IsInDialogueWithPlayer()
-  Debug.Trace("TLM_OPENVOICE REFUSED native scene/talking/dialogue busy")
-  Return false
+ If voiceWho == WHO_NELL
+  ; Separate sequential observations, not an atomic first-cause assertion.
+  bool nellPlayerScene482 = playerActor.IsInScene()
+  bool nellSpeakerScene482 = speakerActor.IsInScene()
+  bool nellSpeakerTalking482 = speakerActor.IsTalking()
+  bool nellSpeakerDialogue482 = speakerActor.IsInDialogueWithPlayer()
+  If nellPlayerScene482 || nellSpeakerScene482 || nellSpeakerTalking482 || nellSpeakerDialogue482
+   Debug.Trace("TLM_NELL482 REFUSED native busy playerScene=" + nellPlayerScene482 + " speakerScene=" + nellSpeakerScene482 + " speakerTalking=" + nellSpeakerTalking482 + " speakerDialogue=" + nellSpeakerDialogue482)
+   Return false
+  EndIf
+ Else
+  If playerActor.IsInScene() || speakerActor.IsInScene() || speakerActor.IsTalking() || speakerActor.IsInDialogueWithPlayer()
+   Debug.Trace("TLM_OPENVOICE REFUSED native scene/talking/dialogue busy")
+   Return false
+  EndIf
  EndIf
  If playerActor.IsDead() || playerActor.IsDisabled() || !playerActor.Is3DLoaded() || playerActor.IsInCombat() || speakerActor.IsDead() || speakerActor.IsDisabled() || !speakerActor.Is3DLoaded() || speakerActor.IsInCombat()
   Debug.Trace("TLM_OPENVOICE REFUSED dead/disabled/unloaded/combat")
@@ -1715,6 +1776,9 @@ bool Function OpeningVoiceContext(Actor speakerActor, Actor playerActor, int gen
   currentPlayer = Game.GetPlayer()
  ElseIf voiceWho == WHO_TALBOT
   currentSpeaker = Alias_Talbot.GetActorReference()
+  currentPlayer = Game.GetPlayer()
+ ElseIf voiceWho == WHO_NELL
+  currentSpeaker = Alias_Nell.GetActorReference()
   currentPlayer = Game.GetPlayer()
  EndIf
  Return generation == openingVoiceEpoch && playerActor == currentPlayer && speakerActor == currentSpeaker && speakerActor == originalSpeaker
@@ -1741,7 +1805,7 @@ bool Function OpeningInquiryCurrent(Actor speakerActor, Actor listener, int gene
  Return inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor
 EndFunction
 
-int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5, int borrowedInquiryGeneration = -1)
+int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound recording, float duration, int voiceWho = 5, int borrowedInquiryGeneration = -1, bool requireHandle450 = false)
  If !lineMessage
   Return -1
  EndIf
@@ -1801,6 +1865,12 @@ int Function ShowOpeningRecording(Message lineMessage, Actor speakerActor, Sound
   Return -1
  EndIf
  If instance >= 0 && !OpeningVoiceContext(speakerActor,playerActor,generation,voiceWho)
+  StopOpeningRecording(instance,generation)
+  FinishOpeningVoiceRequest(generation)
+  Return -1
+ EndIf
+ ; Configured saved debrief must not fall through to a silent caption after Play refusal.
+ If requireHandle450 && instance < 0
   StopOpeningRecording(instance,generation)
   FinishOpeningVoiceRequest(generation)
   Return -1
@@ -2190,12 +2260,26 @@ bool Function OfferFirstBrakeInquiry(Actor speakerActor, bool initial = false)
   EndIf
  EndIf
  Actor listener = inquiryPlayer
+ int roadsVoiceEpoch221 = openingVoiceEpoch
+ If roads
+  ; Keep this inquiry's existing load owner through the optional-sound handoff too.
+  If InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+   int roadsContinue221 = ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16,WHO_PRITCHARD,generation)
+   roads = roadsContinue221 == 0 && InquiryRoadHandoffOwned221(speakerActor,listener,generation,roadsVoiceEpoch221)
+  Else
+   roads = false
+  EndIf
+ EndIf
+ ; A load can finish the old inquiry too: prove this owner before normal cleanup claims it.
+ If roads && (!inquiryBusy || inquiryEpoch != generation || inquiryRegisterEpoch >= 0 || inquiryPlayer != listener || inquirySpeaker != speakerActor || openingVoiceEpoch != roadsVoiceEpoch221 || openingVoicePending || openingVoiceInstance >= 0)
+  roads = false
+ EndIf
  FinishInquiry(generation)
  bool current = inquiryEpoch == generation + 1 && InquiryParticipants(speakerActor,0,listener) && inquiryEpoch == generation + 1
  If reportOldLedger && current
   Report()
- ElseIf roads && current
-  ShowOpeningRecording(HandOffLine(),speakerActor,RecordedRoadHandOff,10.16)
+ ElseIf roads && current && FinishedInquiryRoadsContext221(speakerActor,listener,generation + 1,roadsVoiceEpoch221)
+  OfferBriefing(speakerActor)
  EndIf
  Return true
 EndFunction
@@ -2276,6 +2360,26 @@ Function ConfigureRoadVoiceActivation()
   If talbot && talbot == OpeningOriginalTalbot && !talbot.IsDead()
    talbot.BlockActivation(true,false)
   EndIf
+ EndIf
+ ; The normal Begin caller reaches this before SwitchOn/first activation.
+ ConfigureNellActivation()
+EndFunction
+
+; Optional current Nell recordings only; never modify a foreign alias/base or older layout.
+Function ConfigureNellActivation()
+ If (!NellSavedSound && !NellLiveSound && !NellRepeatSound) || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
+  Return
+ EndIf
+ Actor nell = Alias_Nell.GetActorReference()
+ If !nell || nell != OpeningOriginalNell || nell.IsDead()
+  Debug.Trace("TLM_NELL482 reservation unchanged: original alias/living check failed")
+  Return
+ EndIf
+ nell.BlockActivation(true,false)
+ If Alias_Nell.GetActorReference() == nell && nell == OpeningOriginalNell && !nell.IsDead()
+  nell.SetOverrideVoiceType(NellRecordedVoice)
+  VoiceType actualVoice = nell.GetVoiceType()
+  Debug.Trace("TLM_NELL482 reserved original=" + nell + " blocked=" + nell.IsActivationBlocked() + " actualVoice=" + actualVoice + " expected=" + NellRecordedVoice + " match=" + (actualVoice == NellRecordedVoice))
  EndIf
 EndFunction
 
@@ -2564,4 +2668,109 @@ bool Function PlayDunmoreYield263(int capturedEpoch)
  bool finalContext = OpeningVoiceContext(speakerActor,listener,generation,WHO_DUNMORE) && HelpContext(capturedEpoch)
  int finalRoadEpoch = HelpRoad().SheriffHelpEpoch
  Return elapsed && current && finalContext && finalRoadEpoch == capturedEpoch && generation == openingVoiceEpoch && helpEpoch == capturedEpoch && helpPlayer == listener && !openingVoicePending && openingVoiceInstance < 0 && !inquiryBusy && inquiryRegisterEpoch < 0
+EndFunction
+
+; Current authored addon owns private Ada VoiceType894; never substitute a stock
+; voice or change the already-bound property path. This local lookup handles only
+; an unfilled optional property. Missing addon/wrong record type is no change.
+Function ResolveMissingPikeVoice185(Actor pike)
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || !pike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike.IsDead()
+  Return
+ EndIf
+ VoiceType resolvedPikeVoice185 = Game.GetFormFromFile(0x00000894,"TLMCommonwealthOpening141.esp") as VoiceType
+ If !resolvedPikeVoice185
+  Debug.Trace("TLM_A1: Pike private voice fallback unavailable; no override")
+  Return
+ EndIf
+ If Alias_Pike.GetActorReference() != pike || pike != OpeningOriginalPike || pike.IsDead()
+  Return
+ EndIf
+ ; Final pure identity/property check after yielding actor context queries.
+ If PikeRecordedVoice || !Alias_Pike || !OpeningOriginalPike || pike != OpeningOriginalPike
+  Return
+ EndIf
+ pike.SetOverrideVoiceType(resolvedPikeVoice185)
+ VoiceType actualPikeVoice185 = pike.GetVoiceType()
+ Debug.Trace("TLM_A1: Pike private voice fallback actual=" + actualPikeVoice185 + " resolved=" + resolvedPikeVoice185 + " match=" + (actualPikeVoice185 == resolvedPikeVoice185))
+EndFunction
+
+; Only the completed inquiry's explicit roads choice borrows its already-registered load owner.
+bool Function InquiryRoadHandoffOwned221(Actor speakerActor,Actor listener,int generation,int voiceGeneration)
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !OpeningInquiryCurrent(speakerActor,listener,generation)
+  Return false
+ EndIf
+ Return inquiryState == 4 && inquiryBusy && inquiryEpoch == generation && inquiryRegisterEpoch < 0 && inquiryPlayer == listener && inquirySpeaker == speakerActor && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
+EndFunction
+
+; Revalidate after the handoff and yielding inquiry cleanup, before handing to the existing hub.
+bool Function FinishedInquiryRoadsContext221(Actor speakerActor,Actor listener,int finishedEpoch,int voiceGeneration)
+ If inquiryBusy || inquiryRegisterEpoch >= 0 || inquiryEpoch != finishedEpoch || openingVoicePending || openingVoiceInstance >= 0 || openingVoiceEpoch != voiceGeneration || inquiryState != 4
+  Return false
+ EndIf
+ If !FirstBrakeInquiry || !FirstBrakeInquiry.IsCompleted() || !InquiryParticipants(speakerActor,0,listener)
+  Return false
+ EndIf
+ Return !inquiryBusy && inquiryRegisterEpoch < 0 && inquiryEpoch == finishedEpoch && !openingVoicePending && openingVoiceInstance < 0 && openingVoiceEpoch == voiceGeneration && inquiryState == 4
+EndFunction
+
+; Deliberate retry only: no voice replay, movement or outcome authority here.
+Function NotifySheriffHelpRetry186(int capturedEpoch)
+ If !helpReturnDue || !HelpRoad() || !HelpRoad().SheriffHelpPending
+  Return
+ EndIf
+ ; Existing full context rejects dead/combat/scene, wrong actors, load epoch,
+ ; resolved outcome, range/cell change and armed confrontation.
+ If !HelpContext(capturedEpoch)
+  Return
+ EndIf
+ int currentOutcome186 = Outcome()
+ bool fighting186 = TLM_MQ01.GetStageDone(37)
+ int currentEpoch186 = HelpRoad().SheriffHelpEpoch
+ bool stillPending186 = HelpRoad().SheriffHelpPending
+ If currentOutcome186 != OUT_NONE || fighting186 || currentEpoch186 != capturedEpoch || helpEpoch != capturedEpoch || !stillPending186 || !helpReturnDue
+  Return
+ EndIf
+ Debug.Notification("The wagon is still held. When everyone is quiet and safe, speak to Dunmore and choose [Call for help] again.")
+EndFunction
+
+
+; Only the optional saved-wagon recording uses this acknowledged boundary.
+bool Function SavedDebriefContext450(Actor speakerActor, Actor listener, int generation)
+ If !TLM_MQ01 || !TLM_G_MQ01_DebriefVariant || helpReturnDue || Utility.IsInMenuMode()
+  Return false
+ EndIf
+ If !TLM_MQ01.GetStageDone(50) || TLM_MQ01.GetStageDone(60) || TLM_G_MQ01_DebriefVariant.GetValueInt() != V_SAVED || !NellLives()
+  Return false
+ EndIf
+ Return InquiryContext(speakerActor,0,generation)
+EndFunction
+
+bool Function AcknowledgeSavedDebrief450(Actor speakerActor)
+ If !RecordedDebriefSaved450 || !SayDebriefSaved || openingVoicePending || openingVoiceInstance >= 0
+  Return false
+ EndIf
+ int generation = BeginInquiry(speakerActor,0)
+ If generation < 0
+  Return false
+ EndIf
+ Actor listener = inquiryPlayer
+ int voiceGeneration = openingVoiceEpoch
+ If !SavedDebriefContext450(speakerActor,listener,generation)
+  FinishInquiry(generation)
+  Return false
+ EndIf
+ int answer = ShowOpeningRecording(SayDebriefSaved,speakerActor,RecordedDebriefSaved450,8.4,WHO_PRITCHARD,generation,true)
+ bool acknowledged = answer == 0 && SavedDebriefContext450(speakerActor,listener,generation) && openingVoiceEpoch == voiceGeneration
+ FinishInquiry(generation)
+ If !acknowledged || inquiryEpoch != generation + 1 || inquiryBusy || inquiryRegisterEpoch >= 0 || openingVoicePending || openingVoiceInstance >= 0 || openingVoiceEpoch != voiceGeneration
+  Return false
+ EndIf
+ ; Cleanup and participant natives yield: re-observe story then original identities before pure owner tail.
+ If helpReturnDue || Utility.IsInMenuMode() || !TLM_MQ01.GetStageDone(50) || TLM_MQ01.GetStageDone(60) || TLM_G_MQ01_DebriefVariant.GetValueInt() != V_SAVED || !NellLives() || !InquiryParticipants(speakerActor,0,listener)
+  Return false
+ EndIf
+ Return inquiryEpoch == generation + 1 && !inquiryBusy && inquiryRegisterEpoch < 0 && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
 EndFunction

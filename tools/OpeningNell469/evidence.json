@@ -1,0 +1,42 @@
+{
+  "scope": "source-only one existing NellSaved MESG DESC override",
+  "message": "01000850",
+  "oldClause": "You kept the Cutters off my wagon",
+  "newClause": "The wagon got through",
+  "captionASCIICharacters": 153,
+  "buttonOrder": [
+    "Take it.",
+    "Keep it.",
+    "Who hit you?"
+  ],
+  "inputs": {
+    "parentAddon": "61B6E1A223668EB4BF9C8A330054F94CEFFC14E9293D956A44AD8ED20A2F60E7",
+    "main": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "world": "E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423"
+  },
+  "outputAddon": "9072D07BDFF385D81272C0D47C3A8A70C7544391C4E0D89288ABC0BD8D9B72EB",
+  "sourceReviewSHA256": "1D5BAE52BBBDB5606DF4C2190CC69770064BF243D970A5BCA42458DA0E9E2AB2",
+  "validation": {
+    "optimizedCLI": true,
+    "parserRepresentation": "LF7B8B",
+    "forwardExact": true,
+    "inverseWholeParentExact": true,
+    "wrongParentRefused": true,
+    "wrongMainRefused": true,
+    "occupiedOutputRefusedUntouched": true
+  },
+  "historicalRetention470": {
+    "resultReceiptSHA256": "8664A2943BF579F780D90289E55AF62979009C8E3E76BAAB1A691E7C4433A926",
+    "manifestSHA256": "77EEDACA35719EE71A9918225088B60BDD7C6D5F8C51DA50259EECCFCCD0AB22",
+    "files": 76,
+    "other75Unchanged": true,
+    "primaryAll10ConfigurationsAndAllSavesUnchanged": true,
+    "regularProtectedFiles": 556,
+    "noGameLaunched": true
+  },
+  "nativeCaptionVerified": false,
+  "fullOpeningVerified": false,
+  "newAudioGenerated": false,
+  "oldSavedAudioMatchesNewCaption": false,
+  "completeStackRebuild": false
+}

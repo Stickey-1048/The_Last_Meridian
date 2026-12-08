@@ -146,7 +146,7 @@ public static class Act1
 
     const string GoOn = "Continue";
     const string Silent = "(Say nothing)";
-    const string More = "There's something else from that train.";      // design (TLM_SQ01 section 6, A)
+    const string More = "[Optional] Report the maintenance ledger.";      // design (TLM_SQ01 section 6, A)
     const string Marshals = "The line keeps losing marshals. ";         // design: how every debrief begins
 
     static MessageSpec Says(string id, string who, string line, params string[] buttons) =>
@@ -181,7 +181,7 @@ public static class Act1
         // the contract with TLM:Act1Walk.TalkDunmore.
         Says("DunmoreHold", Dunmore, "Keep walking. Or stay and pick up a share.",
             "[Risk combat] Pritchard hangs road-takers. Leave.", "[Fight] Let them go.", "What kind of share?", "[Leave] I'm walking away.", "[Call for help] Sheriff! Over here!"),
-        Says("DunmoreShare", Dunmore, "Half the cargo. The drover won't be a problem.", "Take the share.", "[Leave] No deal. I'm leaving."),
+        Says("DunmoreShare", Dunmore, "Half the cargo. The drover won't be a problem.", "[Help rob the wagon] Take the share.", "[Leave] No deal. I'm leaving."),
         Says("DunmoreBreaks", Dunmore, "Not for one wagon. We're gone."),                           // NEW
         Says("DunmoreTurns", Dunmore, "Then you're in the way."),                                   // NEW
         Says("DunmoreDeal", Dunmore, "Smart. Stand clear."),                                        // NEW
@@ -193,7 +193,7 @@ public static class Act1
             "Take it.", "Keep it.", "Who hit you?"),
         Says("NellWho", Nell, "Tellico Cutters. Reese Dunmore's lot."),                             // NEW
         Says("NellOffer", Nell, "Thirty caps. That's what I can spare and still put a load over the next ridge. Take them, or tell me to keep them.", "Take it.", "Keep it."),       // NEW
-        Says("NellSavedAfter", Nell, "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard. I won't forget your part."), // NEW
+        Says("NellSavedAfter", Nell, "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard."), // NEW
         Says("NellEvaded", Nell, "You watched. You kept walking.", "I couldn't.", "Not my fight.", Silent),   // design
         // She refuses to talk (design). Not a box: there is nothing to answer.
         new("TLM_MSG_A1_NellSilent", Nell, "Nell Fenwick looks through you and says nothing.", Box: false),
@@ -201,7 +201,7 @@ public static class Act1
 
         // ---- Abel Rudd and the three Cutters.
         Says("AbelLive", Abel, "I'm the drover, not a gunfighter. Dunmore's the one speaking for them. Talk to him if you've a way out of this; I still want to drive this wagon home."),                                  // NEW
-        Says("AbelSaved", Abel, "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. Thank you for giving me the road again."),                        // NEW
+        Says("AbelSaved", Abel, "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. I'd sooner be back at the reins."),                        // NEW
         Says("CutterLive", Cutter, "Talk to Dunmore."),                                             // NEW
 
         Says("SheriffWarning", Pritchard, "That's enough, Dunmore. Take your people and leave the wagon."),

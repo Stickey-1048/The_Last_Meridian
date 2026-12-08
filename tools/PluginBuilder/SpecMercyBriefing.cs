@@ -37,6 +37,7 @@ public static class MercyBriefing
     // GREENWATER-STORY-001 (order, item 1): in this candidate Greenwater is playable, so the three strings below
     // no longer say that no destination is. The a8 source and its package keep the earlier wording.
     public const string UiBriefingOnly = "Mercy briefing. Three roads and the qualified Four Flags entry are available.";
+    public const string UiHubFooter = "Asking does not start travel. Not now closes this menu.";
     public const string UiHandOffFooter = "Speak to Pritchard again for directions to the three roads.";
     public const string UiJournalComplete = "Mercy briefing complete. Three roads and qualified Four Flags entry remain available.";
     public const string UiObjective = "Ask Pritchard about the three roads.";
@@ -98,7 +99,7 @@ public static class MercyBriefing
     // tools/logic_model/mercy_briefing_model.py.
     public static readonly MessageSpec[] Messages =
     {
-        Ui(Says("Hub", HubText, HubLabels), UiBriefingOnly),
+        Ui(Says("Hub", HubText, HubLabels), UiHubFooter),
         Says("Rail", RailText, GoOn),
         Says("River", RiverText, GoOn),
         Says("Pike", PikeText, PikeLabels),

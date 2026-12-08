@@ -119,7 +119,7 @@ Activator (122)
   000898  TLM_ACTI_GuideWreck  "Demo guide - Wreck directions"
   000899  TLM_ACTI_GuideRoad  "Demo guide - Caravan road directions"
   00089A  TLM_ACTI_GuideMercy  "Demo guide - Mercy Crossing directions"
-  0008B7  TLM_ACTI_GW_Travel  "Greenwater story test"
+  0008B7  TLM_ACTI_GW_Travel  "Road to Greenwater"
   0008B8  TLM_ACTI_GW_LabelChute  "Greybox: Hangman's Chute"
   0008B9  TLM_TRIG_GW_ReturnDock
   0008BA  TLM_ACTI_GW_Exit  "Skiff to Mercy"
@@ -260,7 +260,7 @@ Message (640)
           button 3: "[Leave] I'm walking away."
           button 4: "[Call for help] Sheriff! Over here!"
   00084A  TLM_MSG_A1_DunmoreShare  [box]  "Reese Dunmore: "Half the cargo. The drover won't be a problem.""  title: "Reese Dunmore"
-          button 0: "Take the share."
+          button 0: "[Help rob the wagon] Take the share."
           button 1: "[Leave] No deal. I'm leaving."
   00084B  TLM_MSG_A1_DunmoreBreaks  [box]  "Reese Dunmore: "Not for one wagon. We're gone.""  title: "Reese Dunmore"
           button 0: "Continue"
@@ -281,7 +281,7 @@ Message (640)
   000852  TLM_MSG_A1_NellOffer  [box]  "Nell Fenwick: "Thirty caps. That's what I can spare and still put a load over the next ridge. Take them, or tell me to keep them.""  title: "Nell Fenwick"
           button 0: "Take it."
           button 1: "Keep it."
-  000853  TLM_MSG_A1_NellSavedAfter  [box]  "Nell Fenwick: "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard. I won't forget your part.""  title: "Nell Fenwick"
+  000853  TLM_MSG_A1_NellSavedAfter  [box]  "Nell Fenwick: "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard.""  title: "Nell Fenwick"
           button 0: "Continue"
   000854  TLM_MSG_A1_NellEvaded  [box]  "Nell Fenwick: "You watched. You kept walking.""  title: "Nell Fenwick"
           button 0: "I couldn't."
@@ -292,7 +292,7 @@ Message (640)
           button 0: "Continue"
   000857  TLM_MSG_A1_AbelLive  [box]  "Abel Rudd: "I'm the drover, not a gunfighter. Dunmore's the one speaking for them. Talk to him if you've a way out of this; I still want to drive this wagon home.""  title: "Abel Rudd"
           button 0: "Continue"
-  000858  TLM_MSG_A1_AbelSaved  [box]  "Abel Rudd: "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. Thank you for giving me the road again.""  title: "Abel Rudd"
+  000858  TLM_MSG_A1_AbelSaved  [box]  "Abel Rudd: "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. I'd sooner be back at the reins.""  title: "Abel Rudd"
           button 0: "Continue"
   000859  TLM_MSG_A1_CutterLive  [box]  "Tellico Cutter: "Talk to Dunmore.""  title: "Tellico Cutter"
           button 0: "Continue"
@@ -306,7 +306,7 @@ Message (640)
           button 0: "I haven't looked."
           button 1: "Lost it."
           button 2: "I'll go back for it."
-          button 3: "There's something else from that train."
+          button 3: "[Optional] Report the maintenance ledger."
   00085C  TLM_MSG_A1_PritchardMark  [box]  "Owen Pritchard: "Search beside Gantt at the wreck for the sealed dispatch. The road brings you back to Mercy and this cabin.""  title: "Owen Pritchard"
           button 0: "Continue"
   00085D  TLM_MSG_A1_PritchardCase  [box]  "Owen Pritchard: "That's Gantt's case. I need the dispatch inside it before I can send word up the line. Hand it over, or tell me you're keeping it for now.""  title: "Owen Pritchard"
@@ -315,7 +315,7 @@ Message (640)
   00085E  TLM_MSG_A1_PritchardCaseAndMore  [box]  "Owen Pritchard: "That's Gantt's case. I need the dispatch inside it before I can send word up the line. Hand it over, or tell me you're keeping it for now.""  title: "Owen Pritchard"
           button 0: "Hand over the dispatch"
           button 1: "Not yet."
-          button 2: "There's something else from that train."
+          button 2: "[Optional] Report the maintenance ledger."
   00085F  TLM_MSG_A1_PritchardReported  [box]  "Owen Pritchard: "Show me. I'll take copies and send word up the line.""  title: "Owen Pritchard"
           button 0: "Continue"
   000860  TLM_MSG_A1_DebriefSaved  [box]  "Owen Pritchard: "The line keeps losing marshals. Word is Nell Fenwick's wagon got through. Obliged.""  title: "Owen Pritchard"
@@ -352,7 +352,7 @@ Message (640)
 
 [Speak to Pritchard again for directions to the three roads.]"  title: "Owen Pritchard"
           button 0: "Continue"
-          button 1: "There's something else from that train."
+          button 1: "[Optional] Report the maintenance ledger."
   00086A  TLM_MSG_A1_PikeHello  [box]  "Ada Pike: "Ada Pike. I fix guns; I don't make powder appear. Forty-fours are scarce. Past the next ridge, a wasted shot's a long walk back.""  title: "Ada Pike"
           button 0: "Continue"
   00086B  TLM_MSG_A1_PikeBook  [box]  "Ada Pike: "They used to buy shoes off me every season. Haven't taken a pair since spring. I kept the count. Here, look.""  title: "Ada Pike"
@@ -383,7 +383,7 @@ Message (640)
           button 0: "Continue"
   0008A0  TLM_MSG_MB_Hub  [box]  "Owen Pritchard: "Which road do you want to ask about? Tell me what you know, or ask what to look for."
 
-[Mercy briefing. Three roads and the qualified Four Flags entry are available.]"  title: "Owen Pritchard"
+[Asking does not start travel. Not now closes this menu.]"  title: "Owen Pritchard"
           button 0: "The rail."
           button 1: "The river."
           button 2: "Red Hollow."
@@ -2896,7 +2896,7 @@ Quest TLM_MQ01  00081A  "Six Rounds to Mercy"  type=MainQuest priority=60 flags=
            TutSixRounds = TLM_MSG_Tut_SixRounds
            MovePlayerOnStart = False
   structure: 20 of 20 stages have one item with its flags subrecord; 2 of 2 objectives have flags; condition marker present
-  stage   10  "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it."
+  stage   10  "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence."
   stage   15  "Six rounds in the cylinder. Count them."
   stage   20  "The marshal's dispatch is sealed to the Sheriff of Mercy Crossing."
   stage   30  (Ambush live)
@@ -2917,7 +2917,7 @@ Quest TLM_MQ01  00081A  "Six Rounds to Mercy"  type=MainQuest priority=60 flags=
   stage  100 [complete]  (Completed)
   stage  900  (Recovery)
   objective 10: "Investigate the wreck: search the ground for the marshal's dispatch case"  -> alias 1
-  objective 20: "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing"  -> alias 4
+  objective 20: "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing."  -> alias 4
   alias  0 Player  (reference) [Optional]
            script TLM:MQ01PlayerAlias
                     SideQuest = TLM_SQ01
@@ -2978,7 +2978,7 @@ Quest TLM_SQ01  00081B  "Signed Clean"  type=SideQuests priority=40 flags=[RunOn
   stage   12  (E2 draw-bar examined)
   stage   13  (E3 marshal's journal taken)
   stage   14  (E4 Ada Pike's parts book seen)
-  stage   20  "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence."
+  stage   20  "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence. I could report what I found to Pritchard in Mercy Crossing, or choose another use for the ledger."
   stage   25  "Whoever kept this ledger wrote down work that was never done."
   stage   41  (Reported to Pritchard)
   stage   42  (Posted, no name)

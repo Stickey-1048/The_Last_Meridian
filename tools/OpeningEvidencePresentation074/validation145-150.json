@@ -1,0 +1,67 @@
+{
+  "scope": "Source-only145+150 exact composition; no install/game/newcapture",
+  "base143Commit": "b46a1f0445d8a128f2c125151aa92d4af90e16e3",
+  "parent142SHA256": "DD9249059272537CC03A7D19FA959504E0BD6D04A2ABD287F422D5A5CBE2754B",
+  "voice145SHA256": "FE75B2CF21E071516B66878273D222B36C8E5556EBF844CE7BCE5CB8E80979DD",
+  "combined150SHA256": "D0BD8B867BC675FF4C75AF96879E2E5EEF418CE0A69740C0DFDB87C2A41588DB",
+  "steps": [
+    {
+      "step": "145",
+      "forward": 0,
+      "inverse": 0,
+      "wrongInput": 2,
+      "existingOutput": 2,
+      "forwardExact": true,
+      "inverseExact": true
+    },
+    {
+      "step": "150",
+      "forward": 0,
+      "inverse": 0,
+      "wrongInput": 2,
+      "existingOutput": 2,
+      "forwardExact": true,
+      "inverseExact": true
+    }
+  ],
+  "current142ShelfAndOtherRecordsLiteral": true,
+  "publicPSCExactReviewed145AfterLFFolding": true,
+  "publicPSCCanonicalSHA256": "228911C723700E53340E87071E061BA82D2530B1DF7B08512D3E1DD75554954A",
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_ada_voice145.py": "0249B8040699647D8652357A9CE9FE1EFA1A97B31E37848411C926C8FE7650A7",
+    "ada_voice145.json": "948B1254639432374B1FF221C15E115FFDBB882BA2604C633EA6761D6EDF6B91",
+    "apply_compose150.py": "585F1324C1623E77124EC8CCA3DEC67745A71DF833CEE21C7415E9A076F917B1",
+    "compose150.json": "BA2746B13976E8B6197A365947B6B89E77F23D41A033E46424640210F66A8600"
+  },
+  "noAudioOrBinaryAssetsBundled": true,
+  "installedDevelopment152ManifestSHA256": "169D15B75029843B01CE20C4E37C3EA88E732AF2AB15FD280C1983477F372714",
+  "actual148AudioEvidence": {
+    "speechBandAccepted": true,
+    "strictBlind34WordAccountAcceptedChannel": 1,
+    "wholeBandAccepted": false,
+    "resultSHA256": "8962CD6BA8BE4B75697DDDB849F79BD346A6BB579DC70C9B48B58ADEFF6F602A",
+    "noHumanAccentLipSyncWalkingClaim": true
+  },
+  "actual151Image": {
+    "path": "docs/development/images/meridian-broken-rail-151.jpg",
+    "sha256": "6225B40501AE030D259E113E5846CA4F0FDB5A2C5B181622A27638F1045E6C0B",
+    "bytes": 939905,
+    "singleViewOnly": true
+  },
+  "requiredPortableCheck": {
+    "command": "tools/run_checks.sh",
+    "initialExitCode": 1,
+    "initialBlocker": "Report line endings only; bytes equal after CRLF-to-LF folding",
+    "localRerunAccommodation": "GNU diff --strip-trailing-cr via exported local function; no versioned framework or baseline changes",
+    "rerunStatus": "FAILED at step3 source consistency: four unresolved/ambiguous receiver reports",
+    "rerunExitCode": 1,
+    "unchangedBaseCallSitesVerified": [
+      "speakerActor.GetRace(",
+      "FirstBrakeInquiry.SetActive(",
+      "FirstBrakeInquiry.IsActive(",
+      "speakerActor.Say("
+    ],
+    "aggregatePassed": false
+  }
+}
