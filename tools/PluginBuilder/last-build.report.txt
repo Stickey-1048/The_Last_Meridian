@@ -281,7 +281,7 @@ Message (640)
   000852  TLM_MSG_A1_NellOffer  [box]  "Nell Fenwick: "Thirty caps. That's what I can spare and still put a load over the next ridge. Take them, or tell me to keep them.""  title: "Nell Fenwick"
           button 0: "Take it."
           button 1: "Keep it."
-  000853  TLM_MSG_A1_NellSavedAfter  [box]  "Nell Fenwick: "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard. I won't forget your part.""  title: "Nell Fenwick"
+  000853  TLM_MSG_A1_NellSavedAfter  [box]  "Nell Fenwick: "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard.""  title: "Nell Fenwick"
           button 0: "Continue"
   000854  TLM_MSG_A1_NellEvaded  [box]  "Nell Fenwick: "You watched. You kept walking.""  title: "Nell Fenwick"
           button 0: "I couldn't."

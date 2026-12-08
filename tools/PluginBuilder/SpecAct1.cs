@@ -193,7 +193,7 @@ public static class Act1
             "Take it.", "Keep it.", "Who hit you?"),
         Says("NellWho", Nell, "Tellico Cutters. Reese Dunmore's lot."),                             // NEW
         Says("NellOffer", Nell, "Thirty caps. That's what I can spare and still put a load over the next ridge. Take them, or tell me to keep them.", "Take it.", "Keep it."),       // NEW
-        Says("NellSavedAfter", Nell, "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard. I won't forget your part."), // NEW
+        Says("NellSavedAfter", Nell, "I'd like one trip where the climb takes more out of me than the men beside the road. I'll do my reckoning at Mercy's yard."), // NEW
         Says("NellEvaded", Nell, "You watched. You kept walking.", "I couldn't.", "Not my fight.", Silent),   // design
         // She refuses to talk (design). Not a box: there is nothing to answer.
         new("TLM_MSG_A1_NellSilent", Nell, "Nell Fenwick looks through you and says nothing.", Box: false),
