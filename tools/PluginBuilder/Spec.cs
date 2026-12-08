@@ -594,7 +594,7 @@ public static class Spec
             new(12, Note: "E2 draw-bar examined"),
             new(13, Note: "E3 marshal's journal taken"),
             new(14, Note: "E4 Ada Pike's parts book seen"),
-            new(20, "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence."),
+            new(20, "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence. I could report what I found to Pritchard in Mercy Crossing, or choose another use for the ledger."),
             new(25, "Whoever kept this ledger wrote down work that was never done."),
             new(41, Note: "Reported to Pritchard"),
             new(42, Note: "Posted, no name"),

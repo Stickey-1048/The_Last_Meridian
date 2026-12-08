@@ -2978,7 +2978,7 @@ Quest TLM_SQ01  00081B  "Signed Clean"  type=SideQuests priority=40 flags=[RunOn
   stage   12  (E2 draw-bar examined)
   stage   13  (E3 marshal's journal taken)
   stage   14  (E4 Ada Pike's parts book seen)
-  stage   20  "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence."
+  stage   20  "The damaged part I examined contradicts the maintenance ledger. I can now decide what to do with the evidence. I could report what I found to Pritchard in Mercy Crossing, or choose another use for the ledger."
   stage   25  "Whoever kept this ledger wrote down work that was never done."
   stage   41  (Reported to Pritchard)
   stage   42  (Posted, no name)
