@@ -523,7 +523,7 @@ class TheOpeningCue(unittest.TestCase):
         aliases = {a["Name"]: a["Id"] for a in self.mq["Aliases"]}
         self.assertEqual(sorted(self.objectives), [10, 20])
         self.assertEqual(self.objectives[10]["TargetAliases"], [aliases["Marshal"]])
-        self.assertEqual(self.objectives[20]["Text"], "Take the dispatch to Sheriff Owen Pritchard in Mercy Crossing")
+        self.assertEqual(self.objectives[20]["Text"], "Take the dispatch uphill to Sheriff Owen Pritchard's cabin in Mercy Crossing.")
         self.assertEqual(self.objectives[20]["TargetAliases"], [aliases["SheriffPritchard"]])
 
     def test_neither_text_says_more_than_the_first_chapter_knows(self):
