@@ -201,7 +201,7 @@ public static class Act1
 
         // ---- Abel Rudd and the three Cutters.
         Says("AbelLive", Abel, "I'm the drover, not a gunfighter. Dunmore's the one speaking for them. Talk to him if you've a way out of this; I still want to drive this wagon home."),                                  // NEW
-        Says("AbelSaved", Abel, "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. Thank you for giving me the road again."),                        // NEW
+        Says("AbelSaved", Abel, "A steep climb I can work with. Waiting for a man to decide whether I'm worth a bullet is different. I'd sooner be back at the reins."),                        // NEW
         Says("CutterLive", Cutter, "Talk to Dunmore."),                                             // NEW
 
         Says("SheriffWarning", Pritchard, "That's enough, Dunmore. Take your people and leave the wagon."),
