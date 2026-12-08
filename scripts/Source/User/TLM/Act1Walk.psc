@@ -55,11 +55,14 @@ Topic Property NativePritchardDispatchTopic195 Auto Const
 Sound Property RecordedRoadHandOff Auto Const
 Sound Property RecordedDebriefSaved450 Auto Const
 Sound Property NellSavedSound Auto Const
+Sound Property NellLiveSound Auto Const
 ObjectReference Property OpeningOriginalNell Auto Const
 VoiceType Property NellRecordedVoice Auto Const
 Sound Property RecordedInquiryOffer Auto Const
 Sound Property RecordedInquiryOfferDead Auto Const
 Sound Property RecordedPikeBook Auto Const
+Sound Property RecordedPikeHello Auto Const
+float Property RecordedPikeHelloSeconds = 0.0 Auto Const
 Sound Property RecordedAdaInquiryHistory Auto Const
 float Property RecordedAdaInquirySeconds Auto Const
 Sound Property RecordedDunmoreHold Auto Const
@@ -367,9 +370,9 @@ Function ConfigurePritchardActivation()
  Debug.Trace("TLM_A1: Pritchard custom activation blocked=" + sheriff.IsActivationBlocked() + "; prompt and OnActivate retained")
 EndFunction
 
-; Optional book recording: reserve only the original Ada's custom activation.
+; Optional Ada recordings: reserve only the original Ada's custom activation.
 Function ConfigurePikeActivation()
- If !RecordedPikeBook || !Alias_Pike || !OpeningOriginalPike
+ If (!RecordedPikeBook && !RecordedPikeHello) || !Alias_Pike || !OpeningOriginalPike
   Return
  EndIf
  Actor pike = Alias_Pike.GetActorReference()
@@ -658,7 +661,12 @@ Function TalkNell(Actor speakerActor = None)
 	{Design 8.2.}
 	int result = Outcome()
 	If result == OUT_NONE
-		ShowLine(SayNellLive)
+  If NellLiveSound && OpeningOriginalNell
+   ; Same reserved original and strict handle/load owner as initial saved-Nell.
+   ShowOpeningRecording(SayNellLive,speakerActor,NellLiveSound,10.56,WHO_NELL,-1,true)
+  Else
+   ShowLine(SayNellLive)
+  EndIf
 	ElseIf result == OUT_SAVED
 		If nellThanked
 			ShowLine(SayNellSavedAfter)
@@ -1054,7 +1062,11 @@ Function TalkPikeExisting(Actor speakerActor = None)
 			TLM_SQ01.SetStage(14)
 		EndIf
 	Else
-		ShowLine(SayPikeHello)
+  If RecordedPikeHello && RecordedPikeHelloSeconds > 0.0 && RecordedPikeHelloSeconds <= 35.0 && OpeningOriginalPike
+   ShowOpeningRecording(SayPikeHello,speakerActor,RecordedPikeHello,RecordedPikeHelloSeconds,WHO_PIKE,-1,true)
+  Else
+   ShowLine(SayPikeHello)
+  EndIf
 	EndIf
 EndFunction
 
@@ -2347,9 +2359,9 @@ Function ConfigureRoadVoiceActivation()
  ConfigureNellActivation()
 EndFunction
 
-; Optional current saved-Nell family only; never modify a foreign alias/base or older layout.
+; Optional current Nell recordings only; never modify a foreign alias/base or older layout.
 Function ConfigureNellActivation()
- If !NellSavedSound || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
+ If (!NellSavedSound && !NellLiveSound) || !NellRecordedVoice || !Alias_Nell || !OpeningOriginalNell
   Return
  EndIf
  Actor nell = Alias_Nell.GetActorReference()
