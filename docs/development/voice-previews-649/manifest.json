@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "kind": "original_synthetic_voice_auditions",
+  "batch": 649,
+  "prepared_utc": "2026-12-10T20:02:40.846696+00:00",
+  "character": {
+    "name": "Owen Pritchard",
+    "role": "Mercy Crossing sheriff",
+    "fictional": true
+  },
+  "status": {
+    "installed": false,
+    "human_heard": false,
+    "native_approved": false,
+    "integration_approved": false,
+    "playable_demo": false,
+    "game_pass": false,
+    "all_asr_exact_words": false
+  },
+  "source_context": "Exact captions audited in the private opening Development636. Inspected form IDs are provenance, not portable runtime bindings. Publication adds no dialogue route, quest stage or canon revision.",
+  "publication_base_commit": "7c6594de557b84f561ad812be010974469884160",
+  "provenance": {
+    "reference_kind": "project-owned original synthetic reference",
+    "reference_anchor_sha256": "3F3797CC492365129B4748C4D9C178AC507645D004FA794CDD9E3EA8DA3298BD",
+    "real_person_reference_or_imitation": false,
+    "tts_model": "Qwen/Qwen3-TTS-12Hz-0.6B-Base",
+    "tts_revision": "5d83992436eae1d760afd27aff78a71d676296fc",
+    "generation": "Local cached offline model; one fixed-seed take per clip; no retakes or paid voice API.",
+    "prompt_embedding_sha256": "C068C1E2B9B0C051078BEFAC9FC72D8DCBF5DA63BB6337EFC5E17AEBE4E569D9",
+    "prompt_codes_sha256": "0FB05811492285713F3A510122BD5A47E70A7BCF5CEE8A9E49CEBCA72CCF036D",
+    "generation_parameters": {
+      "language": "English",
+      "max_new_tokens": 640,
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 50
+    },
+    "generation_receipt_sha256": "B914DD2179631C708A8FA182895B4A0AF14DDE4D485BD3083AC2991E7DA7A067",
+    "asr_result_sha256": "49A9FCB7A950A7DEA1FD15670EB14201E00D45BB11E0B5E10D2601C6B9648BAB",
+    "independent_technical_review_sha256": "9814F53833B65348E8703F0CC1B09EBE62BF4AF597346655D30252F0A8A0996B"
+  },
+  "clips": [
+    {
+      "id": "NoCaseGreeting",
+      "file": "pritchard_nocase649.wav",
+      "sha256": "CBCD6106B7C56175260715A8BAFB95A8E4929ABD2B63C8EB6B296E8F42ACEE6C",
+      "bytes": 353324,
+      "seconds": 7.36,
+      "frames": 176640,
+      "sample_rate_hz": 24000,
+      "channels": 1,
+      "sample_format": "PCM_16",
+      "bits_per_sample": 16,
+      "seed": 64901,
+      "source_mesg": {
+        "plugin": "TheLastMeridian.esp",
+        "local_form_id": "00085A",
+        "inspected_form_id": "0100085A",
+        "same_caption_alternate_local_form_id": "00085B",
+        "same_caption_alternate_inspected_form_id": "0100085B"
+      },
+      "source_caption": "Owen Pritchard: \"Gantt's train never reached us. I need his dispatch, not another guess about the wreck. Did you find his case?\"",
+      "spoken_text": "Gantt's train never reached us. I need his dispatch, not another guess about the wreck. Did you find his case?",
+      "text_transformation": "Remove only the literal Owen Pritchard speaker prefix and outer quotation markup; no word changes.",
+      "asr": {
+        "model": "openai/whisper-tiny.en",
+        "local_offline_unprompted_passes": 1,
+        "expected_word_count": 20,
+        "hypothesis": "Gant's train never reached us. I need his dispatch, not another guess about the wreck. Did you find his case?",
+        "exact_normalized_words": false,
+        "normalization": "Lowercase letter words; preserve apostrophes; normalize curly apostrophe; ignore punctuation. No name substitution.",
+        "proper_name_waiver": false,
+        "limit": "Greeting is strict-false solely for Gant's versus Gantt's spelling; this does not establish a spoken pronunciation defect."
+      }
+    },
+    {
+      "id": "LedgerReport",
+      "file": "pritchard_ledger_report649.wav",
+      "sha256": "B960E705F538D22CEB3F6F3321D5FF0967A8ED9CCC444393F36FC48013FEA162",
+      "bytes": 241964,
+      "seconds": 5.04,
+      "frames": 120960,
+      "sample_rate_hz": 24000,
+      "channels": 1,
+      "sample_format": "PCM_16",
+      "bits_per_sample": 16,
+      "seed": 64902,
+      "source_mesg": {
+        "plugin": "TheLastMeridian.esp",
+        "local_form_id": "00085F",
+        "inspected_form_id": "0100085F"
+      },
+      "source_caption": "Owen Pritchard: \"Show me. I'll take copies and send word up the line.\"",
+      "spoken_text": "Show me. I'll take copies and send word up the line.",
+      "text_transformation": "Remove only the literal Owen Pritchard speaker prefix and outer quotation markup; no word changes.",
+      "asr": {
+        "model": "openai/whisper-tiny.en",
+        "local_offline_unprompted_passes": 1,
+        "expected_word_count": 11,
+        "hypothesis": "Show me? I'll take copies and send word up the line.",
+        "exact_normalized_words": true,
+        "normalization": "Lowercase letter words; preserve apostrophes; normalize curly apostrophe; ignore punctuation. No name substitution.",
+        "proper_name_waiver": false,
+        "limit": "All 11 normalized words match; the question mark after Show me does not establish prosody or acting quality."
+      }
+    }
+  ],
+  "limits": [
+    "Same reference and prompt hashes do not prove perceived speaker consistency or an old, grizzled Appalachian performance.",
+    "PCM/header/hash and automated lexical checks are not human hearing, accent, acting, general understandability, lip-sync or in-game playback approval.",
+    "The greeting strict-name mismatch is not waived; the ledger lexical match is not a prosody verdict.",
+    "Earlier Pritchard568 audio-quality HOLD is unchanged.",
+    "No installation or runtime binding is supplied. Later conversion, routing and native testing require separate review."
+  ],
+  "excluded_material": [
+    "model weights",
+    "reference audio",
+    "FUZ/LIP",
+    "ESP/ESM/PEX",
+    "Bethesda audio or assets",
+    "machine inventory",
+    "credentials"
+  ]
+}
