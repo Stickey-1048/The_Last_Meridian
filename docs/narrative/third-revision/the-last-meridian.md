@@ -4,7 +4,7 @@
 
 ## One — Six Rounds to Mercy
 
-The first thing Nathan knew was rain, falling on his face through a window that ought to have been beside him. The next was his name, which he said aloud because there was nobody to hear it. The third was that the man across from him had been dead long enough for the rain to wash one cheek clean.
+The first thing Nathan knew was rain, falling on his face through a window that ought to have been beside him. The next was his name. Nathan Hale. He said it aloud because there was nobody to hear it. The third was that the man across from him had been dead long enough for the rain to wash one cheek clean.
 
 He lay where the freight car had put him, between a bench and a stove that had torn free of the wall. Somebody's dinner tin kept opening and shutting an inch from his nose. He could remember his mother's trick for getting the last biscuit out of a pan without breaking it. He could remember building a whole winter's worth of bad furniture with a saw that pulled to the left. He could not remember getting on the train.
 
@@ -62,7 +62,7 @@ The first sheet was a field report signed by the dead marshal. It named three ro
 
 “Just got here.”
 
-“I've been here all week and I haven't seen him either. But we got forty boxes Tuesday. The man who checked them went under the ground last winter.” He moved his lamp nearer. “His widow gave us a fiddle for the burying. Asked the fellow playing it to face the other way, so she wouldn't have to see him use it.”
+“I've been here all week and I haven't seen him either. But we got forty boxes Tuesday. The man whose stamp says he checked them went under the ground last winter.” He moved his lamp nearer. “His widow gave us a fiddle for the burying. Asked the fellow playing it to face the other way, so she wouldn't have to see him use it.”
 
 “Who brought the receipt?”
 
@@ -71,6 +71,12 @@ The first sheet was a field report signed by the dead marshal. It named three ro
 Nathan put the piece of red wax on the receipt. He had carried it loose in his pocket. Its edge had gone soft. Pritchard looked at the number on the seal and took out a pencil.
 
 “Gantt keeps the downline book. He can match the seal. Will you take me to the man you found?”
+
+Nathan turned the copy over. Pritchard's initials were on the back, under the red number. When Nathan tapped them, Pritchard took the other copy down from the clip again and showed him where the initials had come through from the request underneath. He had signed the request before the goods came, and let the completed page stand when Iron Junction returned it. The ridge road was washed out. They'd been eating seed corn at Mercy. He'd thought if he questioned the receipt the line would have an excuse to hold the next train.
+
+“Where are you putting this one?” Nathan asked.
+
+Pritchard turned the receipt back over, wrote that the request had gone in before the freight and nothing had been received, then put it up on the clip where the first copy had been. Below his correction he put his full name. “There's a woman coming by at seven for machine bearings. I'll be here.”
 
 They went in the morning with a handcart and a quilt. At the wreck Pritchard called down to the river twice before he began searching, a habit left over from other wrecks. The man in the car was Marshal Hester. The sheriff took the tin, the belt and the coat. Nathan showed him where the marks on the ties began, and together they found the stamped inspection tag on the underside of a bent step. The inspection and the supposed delivery had the same date. On the return Pritchard walked behind the cart through the narrow stretches so Nathan would not have to look at the covered shape coming toward him.
 
@@ -278,7 +284,7 @@ A clerk refused to open a household inquiry on the mark Mara brought. His termin
 
 In Archives, Lena Orr showed them a bound list of school dinners. On the back of every leaf the kitchen had copied the names of the children who did not turn up for food. No one could have taken out a household without altering the marked head counts of every kitchen. Three books put an Arden family in the East Galleries. Three civil registers put a boiler store on the same patch of concrete. In a freight book a family with the same number had drawn four blankets. Nathan laid Mara's rubbing on the number. The code on the mark was a workshop pattern, passed on long after the family took another surname. It looked less like proof of who should inherit the city than like proof somebody had expected a child to carry their bread away warm.
 
-They had to wait to see the Steward. In a canteen almost too narrow for chairs, Nathan tried to take a bowl of onions out of Mara's hands. She was watching the door while she ate.
+They had to wait to see the Steward. If the city counted Arden as a dead household, the clerk could file Nathan Hale under a dead number. If he filed Hale as a living visitor, the machine wanted permission from the household to receive him. The clerk drew the two boxes on a scrap of paper so that a person could see what he was being asked to choose. Then he wrote his own name beside the second box, handed the scrap to Nathan, and said to keep it in case somebody made him wait in a different room. In a canteen almost too narrow for chairs, Nathan tried to take a bowl of onions out of Mara's hands. She was watching the door while she ate.
 
 “Let me ask you something I can stand to hear the answer to,” he said. “How long had we known one another?”
 
@@ -329,6 +335,8 @@ Leora Arden's report was in a doctor's case beneath a set of splints. She had ac
 Irena Sable had signed a transfer of power off the Galleries during the water crisis to preserve the main pumps. It was the second transfer that put the punishment in writing. When a maintenance clerk requested temporary relief for the clinic she made its approval conditional on the households withdrawing their names from the Open Ledger Charter. In a private letter she had pointed out, accurately, that the main pump fed people who had never heard of Tomas Arden. The dispatch below the letter ordered a clean count after the ward deaths; the clerk who queried it lost his job. Director Haldane ratified both the expulsion and the deletion of the households. Leora's clerks got four people out on flour vouchers and took the records to an abandoned spur. There were books enough here to account for at least four households. Someone had thought it safer not to carry all the evidence in one place.
 
 “This goes to Haven Nine,” Lena said. She touched the line about the abandoned spur. “I know the people there. You ask for a plate when they open the door. They'll think you're there to eat and have time to look at you.”
+
+A boy brought a second ledger in from the sleeping room. It was an exercise book that had once had a drawing of a cat on it. A shutoff report said the spur had no occupants. The boy had been keeping count on the nights when people came in who didn't have a plate. He was fourteen and had to clear his throat twice to say that he was one of the people the report meant by zero. Lena asked him to count the people again, then asked if he wished to put his own name down. He wrote the number, sixty-one, then drew a line where he might give his name when he had decided.
 
 Nathan held up a ration book with scorch marks on its binding. “How do I get it back?”
 
@@ -426,6 +434,18 @@ Mara stopped the tape before it ran off the spool. “I let them take all the re
 
 “I knew it when they asked if I was willing to let you wake up and find a stranger standing there. I told them I'd go outside if that was what it took. Then I waited to see if you'd ask them to get me.” Her lips scarcely moved. “You asked them whether it was still light.”
 
+“You decided what I was allowed to come out knowing.”
+
+“That was the last decision you asked me to make. There was one before it.” Mara picked at a thread on her cuff. “I had found the crossing entry by then. I didn't tell you I could put a name to the house your mother had come from. I thought you'd go below to see it and somebody would find us before I could get you out.”
+
+“You made a decision for me.”
+
+“Yes.”
+
+He thought of the papers in Hester's case and the woman at Wren's Cut putting things up in the trees. “Like I did.”
+
+Mara looked up at that. “Yes,” she said again. “Maybe I hoped you'd want less from me when it was done. I've had a fair amount of time to miss what you wanted before.”
+
 He tried to picture the ditch and the sky. He got as far as a cup in his mind and found that it belonged to the room where he was standing.
 
 Naomi stepped out when a white light began to wink in the adjoining bay. Mara moved farther away to give Nathan room. The floor beneath the bench shifted. He thought it was another spell of dizziness until the magnifying glass went across the table and burst against the wall.
@@ -450,6 +470,14 @@ The Iron Saint came up the next afternoon with people standing on its rear platf
 
 Imani commandeered the other end of the platform for a meeting around a table made of doors. She wanted a written agreement so she could plan to bring people home before the cold stop stranded the last train on the wrong side of the spur. Clay hearth tiles raised the door table to the height of the chairs. On one side, under an apron people had hung up for a windbreak, Sorrell held the draft evacuation order over a warming pan to dry the hem. She had gone along every inhabited level she could reach to tell people who had signed it and where to send objections. When she stood up her left leg gave way. Imani put a chair under her. Sorrell asked how many households had given their own counts, and Imani read the figures to her one by one.
 
+There was a stoppage at the pump behind the station, and the nurse had forty cups out in rows when the tap began to sputter. Kess was going down the slope with two pails. Nathan helped him with one. At the river Kess told Nathan there was an intact supply if a millkeeper up the water agreed to the temporary loss of his wheel. Kess had already asked once. The millkeeper had declined and the Directorate's central desk had the power to change it without him. Kess called out the change on his radio and waited until the man acknowledged it.
+
+“I have a batch of corn in there,” the millkeeper said. “Tell me when I can get it back up. I've got people waiting whose corn it is.”
+
+“Five hours, Sam. I'll send someone to your lower door to make sure.”
+
+Before they got their pails back to the nurse the pipe knocked and she filled the first cup out of the tap. Nathan wanted to ask whether Kess was giving the millkeeper his water back because they knew one another well enough for him to use his first name. When he looked up Kess was watching the nurse count the filled cups. Nathan missed the question he meant to ask, and stayed to help with the washing.
+
 Whitcomb had put a night shed, teams and flour under the protection of the Free Meridian Compact. A team could have hauled a flatboat up to the houses at Wren's Cut. Nathan found himself counting how many trips it might have made before dark. The price was a preferential claim on industrial goods the Deep could eventually send back. One of the town traders wanted the repayment obligation backed by foreclosable shops. In front of him Whitcomb drew a line through the shops, then left on the page the requirement that the amount owed would be calculated every quarter by people who had made the loan. Nathan asked who would hear an argument about the amount.
 
 “We'd bring it to our board,” she said. A cooper at the end of the table asked about a board outside the Compact. Whitcomb wrote the suggestion in the margin and said it would cost her three signatures before sunset. She asked him if he would stay to argue for it.
@@ -458,7 +486,7 @@ Anton Vey had brought blankets down from a Commonwealth store on the strength of
 
 Marshal Rusk sent word he could have armed guards at the intakes as soon as the rain let up. Brigg stood in for him, with two soldiers who had supervised a crossing along the damaged line. He offered everyone on the station grounds the same patrol and asked for controlling rights at every door the Dominion held. Nathan asked how a family could get out if they didn't like the terms. Brigg asked which part of the family he meant, the child who had never voted or the head of household who had voted before the flood. In the silence that followed, his younger soldier quietly brushed snow off the apron's bottom hem. Pritchard, who had just arrived with grain, carried a sack to the other end of the platform and came back for another. As he passed Brigg he said a guard had once stood where he was standing and let Pritchard hang the wrong man. He could give the name in public now. Brigg followed him to the railcar and helped him shoulder the last sack without repeating the offer.
 
-Kess was late because he had been in the station infirmary. He came with the clamps from a splint in his pocket. He was a small man in a shirt somebody else had had their name sewn on and cut it out. Nathan had expected a person who would make him wait to be addressed. Kess had some difficulty finding a seat and finally asked Nathan to hold his wrist while he took a needle out of a cuff. The needle had belonged to a man darning stockings on the train.
+Kess came to the table last, after another turn in the station infirmary. He came with the clamps from a splint in his pocket. He was a small man in a shirt somebody else had had their name sewn on and cut it out. Nathan had expected a person who would make him wait to be addressed. Kess had some difficulty finding a seat and finally asked Nathan to hold his wrist while he took a needle out of a cuff. The needle had belonged to a man darning stockings on the train.
 
 “You asked the system for a route out,” Kess said when they were sitting. “It saved you, and you picked up the receiver again. I want you to remember that order of events. How many of these people would you leave outside a working door so that the next man in charge can prove he's better?”
 
@@ -556,6 +584,12 @@ He let that rest for a moment. When he shifted his weight she didn't move her fe
 
 He went across and took hold of the cabinet. Naomi slid free and kicked a wooden block under it. It was the most ridiculous way he could have imagined making a promise they could both believe.
 
+The incoming board counted no one past the third stop on the rail spur. Edda, on her way down to help at the ferry, heard knocking from the stair above it. The boy with the exercise book had waited until his mother was out with the kitchen party, then gone back for a fitter who had tried to carry the old registers upstairs. He was trying to drag the fitter by the heels. There was water under the stair. The boy told Edda where the man could stand, then called down to Nathan on Edda's wire that the rest of the books were still in a crate in the alcove. He'd managed to save the exercise book. It had been the size he could carry.
+
+“You got the man out far enough for her to see him,” Nathan told him. “Keep going.”
+
+Just outside the room Helga asked for a new count at the third stop. Nathan heard Edda's boots advance three or four steps, then stop. Over the wire her breathing was much louder than the water. After a drawn-out minute she called the names of the two people she could see.
+
 The line from the low road broke in again. Edda had brought the blind ferry around to the woman Lucien had heard. It was tight enough against the old porch to float the chair down off its edge. Ruth asked for a forecast. The independent set at Naomi's bench gave her a water height an hour out and a margin wide enough to lose the whole lower landing. Ruth asked what way she ought to take. Naomi said the only person who knew what the current was doing just then was on the boat with her. Ruth said she'd been hoping that person had a better coat. Then she signed off to get the woman inboard.
 
 Helga called that the gate was off its seat, then that she couldn't see Cassian. Nathan moved to go down. A hand in the blackness came high enough to show all five fingers, then returned to its work. Mara read the station names from the board. The last call came from Pritchard at Mercy, whose light had been bad enough that his clerk had relayed the figures with a pencil on a tin tray. The second fan in the Deep would start on local authority. The clinics would wait in their dark rooms to hear it themselves. Naomi tapped on the test set; the warning channel answered with a provisional time. The service announcement, on the other circuit, insisted that all movements were suspended.
@@ -570,7 +604,7 @@ Cassian came up with a torn sleeve and a hand that no longer closed very well. L
 
 ***
 
-In spring there were still floor numbers written on bundles of property on the station platform. The Deep had put a provisional charter under glass next to the schedule, and when it opened the vote again, a household too far away to come back sent a woman out to ask whether her absence had been recorded. Imani showed her where it had. She and Sorrell, who had surrendered the keys to the sealed records, spent a rainy morning finding four more households that had been missed. Sorrell brought a stool when the amended count went up. At the lower door of the city, the warning board showed what the separate instruments expected of the water and a place to write what the water had done. Sometimes those figures agreed.
+In spring there were still floor numbers written on bundles of property on the station platform. The Deep had put a provisional charter under glass next to the schedule, and when it opened the vote again, a household too far away to come back sent a woman out to ask whether her absence had been recorded. Imani showed her where it had. She and Sorrell, who had surrendered the keys to the sealed records, spent a rainy morning finding four more households that had been missed. Sorrell brought a stool when the amended count went up. A man who had voted against the charter asked whether his mother's new place to cook could be taken for a storage room in winter. She had asked him to bring back the answer before she signed for the new stove. Imani set the amended count beside the question and asked him to tell the room which kitchen it was. By the time they got to the gauge, the exercise book lay open alongside the official report. The boy's name was under his careful sixty-one. At the lower door of the city, the warning board showed what the separate instruments expected of the water and a place to write what the water had done. Sometimes those figures agreed.
 
 Nathan went to Wren's Cut when there was enough of a road. A woman who'd buried a son there wanted to know at what hour the order had gone out. She had been on her way to call him home from a neighbor's. Nathan showed her where the hour was on the page. She said she had no work for him. Farther up the Cut a man let him carry stones without speaking to him. Nathan wrote down the names he was given on dry sheets. When he came through Mercy again, Pritchard moved Hester's dinner tin off his desk to make a place for them.
 
