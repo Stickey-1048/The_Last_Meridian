@@ -5,25 +5,28 @@ Purpose: distinct names in dialogue, quest logs, voice scripts and filenames; no
 ## Canonical renamed characters
 | Prior name | Current name | Role | Reason |
 |---|---|---|---|
-| Elias Rook | **Owen Pritchard** | Mercy Crossing sheriff / Old Warden | Distinguish from Gideon Rusk |
+| Elias Rook | **Owen Pritchard** | Mercy Crossing sheriff / Old Warden | Distinguish from Abel Rusk |
 | Clara Voss | **Clara Whitcomb** | Free Meridian Compact speaker | Keep Cassian Voss unique |
-| Gideon Ash | **Malcolm Ash** | Non-feral ghoul railway veteran, Ashen Brotherhood leader | Gideon Rusk retains the Gideon name |
+| Gideon Ash | **Malcolm Ash** | Longburn railway veteran, Cinder Union leader | Distinguish from the Iron Dominion marshal |
 | Dorran Vale | **Dorran Coyle** | Stonebound engineer/claimant | Mara Vale remains the only principal Vale |
 | Dr. Silas Wren | **Dr. Julian Wren** | Oak Ridge Human Advancement researcher | Distinguish merchant Silas Vane |
 | Miriam Bell | **Miriam Keene** | Mercy Crossing physician | Distinguish Dr Naomi Bell and judge Esther |
 | Judge Esther Bell | **Judge Esther Quill** | Warden magistrate | Avoid unrelated Bells |
-| Miriam Voss | **Miriam Kade** | Ashen Brotherhood Ember Hand leader | Distinguish Cassian Voss |
+| Miriam Voss | **Miriam Kade** | Cinder Union Ember Hand leader | Distinguish Cassian Voss |
 | Deputy Jonah Pike | **Deputy Jonah Talbot** | Young Warden recruitable companion | Avoid implied kinship with Ada Pike |
 
+Former draft labels Nathan Hale, Gideon Rusk, People's Commonwealth, and Ashen Brotherhood map respectively to Gideon Ransom, Abel Rusk, Common Table, and Cinder Union.
+
 ## Reserved canonical names / roles
-- **Gideon Rusk**: Iron Dominion marshal; Gideon is unique among prominent NPCs.
+- **Gideon Ransom**: player-character and Fifth Rider.
+- **Abel Rusk**: Iron Dominion marshal, distinct from Gideon Ransom.
 - **Owen Pritchard**: Sheriff, mentor during Act I.
 - **Mara Vale**: ex-Meridian Rider and principal narrative companion.
 - **Cassian Voss**: silver-gunned Rider antagonist; no assumed relationship to any other cast member.
 - **Edda Flint**: independent Rider.
 - **Lucien Grey**: Ascendant-linked Rider.
 - **Adrian Kess**: Ascendant Directorate leader.
-- **Anton Vey**: People's Commonwealth leader.
+- **Anton Vey**: Common Table leader.
 - **Helena Sorrell**: The Deep's Stewards leader.
 - **Imani Cross**: Open Door advocate.
 - **Clara Whitcomb**: Compact speaker.
