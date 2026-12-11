@@ -52,3 +52,6 @@ The Deep is more than an optional strengthening ally: it is the protagonist's an
 
 ## Philosophical spine — The Open Ledger [LOCKED AS THEME]
 The story tests honest leadership, personal accountability, earned competence, transparent resource accounting and voluntary reciprocal cooperation against an ostensibly egalitarian underground government whose authorities increasingly hide unequal privileges and failures. The player's ancestors were exiled for opposing political suppression of truth and responsibility. Do not reduce the plot to speeches or stereotypes; every protagonist must bear consequences for mistakes. See [docs/doctrine-of-the-open-ledger.md](docs/doctrine-of-the-open-ledger.md). Specific ancestor names and technical disaster are provisional.
+
+## One Degree Off and faction side quests
+The [expanded literary route](docs/one-degree-off.md) depicts the independent Deep outcome. The [side-quest canon update](docs/one-degree-off-side-quests.md) establishes optional faction encounters, local outcomes, and fallback paths. Nathan Hale is the Fifth Rider in this telling. Main-route progress and the broader endgame remain available with zero side-quest completions.
