@@ -39,3 +39,7 @@ Different lineages may have different origins. Do not resolve all in one exposit
 
 ## Nuclear train
 Iron Saint is a rare surviving experimental atomic locomotive, not a mass-produced replacement for diesel; needs credible reactor shielding, traction, fuel maintenance and track repair. Horse survival is an open lore question. Fusion buggies must be rare salvaged technology.
+
+## Southern valleys in 2317
+
+The Iron Dominion descends from local dissidents who split from a later Brotherhood patrol several generations before the story. In the southern valleys, Longburn and the frayed are local terms for distinct conditions among people described elsewhere as ghouls and ferals. Neither term is a Hollowborn lineage. See [Story and game canon](one-degree-off-story-canon.md) for the regional footprint, the distinction between the timing echo and its oldest observations, and the limits of surviving technology.
