@@ -1,0 +1,62 @@
+# One Degree Off — Story and game canon
+
+## Authority
+
+*One Degree Off* is the current canonical path of *The Last Meridian*, set in 2317. **Gideon Ransom is the player-character.** The train wreck opens the game as presently planned. The novella follows Gideon to the independent Deep settlement and the severance of MERIDIAN's command system. Optional quest outcomes and alternate endings are playable variants. The decision to place the story before or after gameplay remains open and requires a future change to this registry.
+
+The expanded blueprint settles events and cause-and-effect. A later novel can lengthen scenes, shift viewpoint, or introduce a witness without changing those established events. Names and relationships in this revision supersede their working-draft equivalents.
+
+## Decisions for production
+
+| Topic | Canon ruling |
+|---|---|
+| The Four Flags | **Free Meridian Compact** — Clara Whitcomb. **Common Table** — First Secretary Anton Vey. **Iron Dominion** — Marshal Abel Rusk, with Colonel Amos Brigg under him. **Ascendant Directorate** — Adrian Kess. The Concord messenger addresses the summit as a witness. The Concord, Cinder Union, Stonebound Houses, and Oak Ridge Scientific Assembly form the four ancillary blocs. |
+| The messenger | **Cassian Voss fired the shot** through the grange window with the silver gun Ada repaired. The messenger brought a witnessed gate-release record. Cassian thought its disclosure would trigger a Dominion move on the watershed, and chose to silence her. In III the reader sees what she is trying to prove and what she dies trying to say. In V Cassian admits the killing to Gideon. In XIV Ada's note names Cassian and corroborates the admission. The casing alone identifies the gun; it does not convict the person who held it. |
+| Blackstone | **Blackstone Station** is an old freight stop on a ridge, with a platform, station office, and a lift into the Deep. It is a place. The stamp denotes the desk that issued or scheduled an order. Vane receives orders there; the station does not own his business or act as a corporate antagonist. |
+| Gideon and the Ardens | Gideon retains ordinary skills, childhood records, and fragments of personal life after a consented procedure takes out the recent operational memories he asked to lose. He signed a hold on a flour delivery after accepting a reserve total that included private stock unavailable to the people it was supposed to feed. Tomas Arden accepted a false dial margin and recorded his correction after his own intervention made things worse. Gideon destroys no part of the ledger to clear his own name. He publicly leaves both his old hold and his final flood decision open to examination. |
+| Mara's wounds | The Blackstone scene shows a cut on the heel of her hand. Her sling-worthy gunshot in XVI is a graze across the **outside of the left upper arm**. There is no chest wound, fracture, or major nerve injury in the canonical route. Edda binds it. Mara keeps the lamp in her right hand and favors the left into the epilogue. |
+| Departure and endings | The last train must clear before Neris opens the spill across the low track. Gideon and Edda isolate the command cabinet. Sorrell orders the local gravity drain opened into the evacuated East works. The lower inhabited levels stay dry. The shops, Tomas's old office, and the original archive crates are lost. The study cabinet remains available to make forecasts from measurements brought to it. It cannot close a gate or sign an order. Two alternate game endings can keep both systems or cut all power, with separate consequences and no claim to supersede the current path. |
+
+## Fallout and the southern valleys
+
+The setting remains a regional story in the **Fallout universe**. *Fallout 76* establishes a Brotherhood expedition from California to Appalachia at Fort Atlas and later moves beyond its initial region into the Pitt and Atlantic City. *Fallout 4* reaches an island off Maine in *Far Harbor*. Those examples establish how the franchise reaches other places: expeditions, travel, dialogue, old records, and later stories. They provide useful constraints for places that appear and leave much of the country available for local invention. A game map or the absence of a major faction on one map cannot establish what happened across the whole United States.
+
+Here, the southern mountain valleys are relatively sheltered and separated by difficult routes. Some sites had damage or contamination, and later generations lost parts, people, and reliable lines of communication. A major national faction can be known through old radio calls, traders, or inherited equipment while remaining a minor factor in day-to-day authority. The major local crisis grows from transport, water, food, archives, and industrial control.
+
+**Iron Dominion lineage.** A small, later Brotherhood patrol entered the southern routes well after the events depicted at Fort Atlas. Local dissidents broke away several generations before Gideon. They traded the old patrol's emphasis on custody of dangerous technology for protection of roads and warehouses. By Rusk's time the Dominion is more willing to occupy a settlement or impose control over its freight. The resemblance survives in its custodial language and a few inherited plates, drill practices, and salvage rules. There is no ongoing chain of command to the Brotherhood of Steel, no imported Brotherhood leader, and no official Fort Atlas ending specified. Rusk can believe roads are a public good while tolerating coercion. Brigg sees that coercion as a right.
+
+**Prewar military footprint.** Oak Ridge has a real history of Army acquisition and wartime Manhattan Project security, with a large civilian and university-operated laboratory component. For the alternate prewar era of the story, the relevant Oak Ridge fiction is a federal laboratory and its research, contractors, utilities, records, and limited site security. Civil War sites and historically decommissioned installations such as Fort Oglethorpe supply ruins or old artifacts. A training site in northern Georgia can supply local history. None is assumed to have been an active 2077 strategic installation. The fictional MERIDIAN system originated in continuity planning for civilian rail, bulk storage, water, and industrial supply. Large installations need a specific story reason.
+
+## Local words and people
+
+- **Red mule** replaces the opening caravan's brahmin. Ordinary mules, cattle, oxen, and their local names are adequate for most farm and freight scenes. Brahmin can exist elsewhere in the Fallout universe and appear locally only when the animal's origin or difference matters.
+- **Longburn** is the local self-name used for some radiation-altered people who retain speech, memory, and responsibility. A traveler can call them ghouls; a local can use a slur in dialogue when it exposes that speaker. The **frayed** is a separate local term for people encountered in a feral, immediately dangerous state, broadly comparable to feral ghouls elsewhere. They are alive. A frayed encounter does not establish that every Longburn person is dangerous or will deteriorate. Give roles, choices, and protections to Longburn NPCs. The Cinder Union is a railway labor and mutual-aid bloc with Longburn members and other allies.
+- **Hollowborn** remains an umbrella term for distinct human-derived communities. Neris is Mirekin, Elara Thorn is Hartfolk, and Oak Ridge includes a Glassborn witness. Mirekin behavior and skills can matter in a scene without making Hollowborn traits supernatural or a requirement for a game route. The cause of each lineage remains open. Longburn and Hollowborn are different categories. Exposure scars alone do not identify either.
+
+## Signal and technology rules
+
+1. **What the Signal is.** In the production bible, the repeatable effect is a timing echo in the prewar regional instrumentation network. A powered reference repeater outside Prime keeps returning an old calibration cadence on linked paths. If a legacy receiver is still attached, the echo can pull its clock into step and make a record begin early or keep repeating a familiar interval. The older observations that prompted the calibration project still have an unknown source. In a scene, Naomi can demonstrate receiver dependence and pen timing; Grey may hear intention in it. Production should keep the mechanism fixed and leave the original observation open.
+2. **Access is physical.** MERIDIAN acts only where an operative cable or relay, a powered and working control device, and a valid stored delegation connect it to the plant. The Signal has no command authority. A broken receiver may produce a wrong report. A moving gate requires an actuator with power and a command. The Directorate and earlier signatories supplied the permissions that let a forecast become a transfer, a closure or a printed receipt.
+3. **Preservation has a cost.** Most surviving devices work because somebody kept a shop, sacrificed another machine, or learned to rewind, re-seat, or replace a failed part. Power islands rarely agree on time, schedules or condition. Spare components, heat rejection, skilled hands, and usable transport limit output. An archive can survive while its readers fail. The Iron Saint is a maintained exception assembled around a sealed prewar plant. It can make a limited run and needs working crew, track and couplings. A notice saying service is available proves nothing about who or what can get aboard.
+4. **Prove it in play.** A player can compare a remote order to a local reading, see a dead motor fail to follow a live command, walk a fallback line in person, or verify whether the command lamp went dark at Prime. The final choice should remain comprehensible after the player refuses every faction favor. The Signal never explains away a human signature.
+
+## Expansion toward a novel
+
+| Section | Approximate target at novel length | Where additional words can earn their place |
+|---|---:|---|
+| Act I | 25,000–28,000 | Stay with Roark and his partner from the first knock through the decision to retreat. Let the messenger make her case against more than one flag. Give the ferryman's hearing an outcome and Cassian's destruction of Vane's signed copy a material cost. Keep Ada's paper in custody until it can corroborate an admission. |
+| Act II | 28,000–32,000 | Spend time with an ordinary household in the Deep before disclosing Gideon's ancestry. Give the younger Gideon's flour decision a full scene and the present-day Gideon a reason to resist reopening it. Put Kade's beds and Neris's flood terms under pressure before the evacuation. Give Mara one scene where protecting Gideon conflicts with her keeping her word to someone else. |
+| Act III and epilogue | 27,000–35,000 | Follow one family and one crew all the way from the Deep to the rail cutoff. Let a decision at the Gathering cost something before Prime. Keep the last three options physically clear, and give the people who lose the East works time to tell Gideon what his choice cost them. |
+| **Total** | **80,000–95,000** | Expand scenes that change incentives, relationships, and outcomes. Reuse witnesses and residents before introducing another named character. |
+
+### Scene variety
+
+The investigation is one game loop. Use it when a discrepancy can change whom people believe. Alternate it with a rescue that fails, a hearing with a deadline, a negotiation where accurate numbers leave both sides short, a choice that destroys useful evidence, and a decision made with incomplete information. This pass expands the hinge scenes and pays off existing witnesses. It leaves a full minor-cast consolidation and a complete whole-novel line edit for the novel draft.
+
+## Sources
+
+- [Bethesda, Fallout 76 updates, including Steel Dawn, Steel Reign, the Pitt and Atlantic City](https://fallout.bethesda.net/en-US/games/fallout-76/updates)
+- [Bethesda, Fallout 4: Far Harbor](https://bethesda.net/en-US/news/fallout-4-far-harbor-available-now)
+- [National Park Service, Manhattan Project site selection](https://www.nps.gov/articles/000/manhattan-project-site-selection.htm)
+- [Oak Ridge National Laboratory, history of classified work and the Clinton Laboratories](https://info.ornl.gov/sites/publications/Files/Pub57678.pdf)
+- [National Park Service historical brochure, Chickamauga and Chattanooga National Military Park](https://npshistory.com/publications/chch/brochures/1983.pdf)
