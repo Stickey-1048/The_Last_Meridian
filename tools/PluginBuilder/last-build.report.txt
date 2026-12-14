@@ -3018,6 +3018,7 @@ Quest TLM_SQ01  00081B  "Signed Clean"  type=SideQuests priority=40 flags=[RunOn
                     RequireStageDone = 20
                     BlockIfStageDone = 50
                     ResolvedText = ["The ledger matter is settled. There is nothing further to post here."]
+                    NotYetText = ["The notice board. You have nothing to post yet. To post the ledger pages, first compare the maintenance ledger with the damaged brake shoes or draw-bar at the wreck. This is optional and never holds up the dispatch."]
   alias 11 Stove  (reference) [Optional]
            script TLM:MessageStageAlias
                     MessageToShow = TLM_MSG_BurnLedger
@@ -3025,6 +3026,7 @@ Quest TLM_SQ01  00081B  "Signed Clean"  type=SideQuests priority=40 flags=[RunOn
                     RequireStageDone = 10
                     BlockIfStageDone = 50
                     ResolvedText = ["The ledger matter is settled. This is the ledger-disposal stove, not a cooking station."]
+                    NotYetText = ["A stove for burning papers. You are not carrying a maintenance ledger to burn. Finding one at the wreck is optional and never holds up the dispatch."]
 
 Quest TLM_Trial  000825  "The Last Meridian (placed-content trial)"  type=None priority=30 flags=[RunOnce, WarnOnAliasFillFailure]
   script TLM:PlacedTrial
