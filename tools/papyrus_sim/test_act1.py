@@ -1329,6 +1329,171 @@ class OptionalOpeningGreetingRecordings(unittest.TestCase):
                                           other.activation_blocked, other.voice_override), before)
 
 
+class NextStepCueFromState(unittest.TestCase):
+    """The optional "Directions" activators (Act1Guide.psc, read-only; Act1Walk owns
+    the state it reads) answer "what do I do next?" from the quests' real state.
+    Asking changes nothing: no stage, item, coin, evidence or outcome. Stand-in logic
+    only: not a Papyrus compile, not native text readability, not a physical walk."""
+
+    MQ = "TLM_MQ01"
+    NO_COIN = 99           # same "no coin flip" value the hold-up tests use
+    HOLD = MSG + "DunmoreHold"
+
+    def setUp(self):
+        need_act1_build(self)
+
+    def snapshot(self, p):
+        s = p.s
+        return {"mq": sorted(s.quests[self.MQ].done), "sq": sorted(s.quests["TLM_SQ01"].done),
+                "inventory": {getattr(f, "editor_id", str(f)): n for f, n in s.player.inventory.items()},
+                "sq outcome": p.g("TLM_G_SQ01_Outcome"), "caravan": p.g("TLM_G_CaravanOutcome"),
+                "evidence": p.g("TLM_G_SQ01_EvidenceLevel"), "done": p.g("TLM_G_MQ01_Done")}
+
+    def ask(self, p, guide="GuideMercy"):
+        """Presses the guide once; returns its one box, and proves nothing else moved."""
+        before_state, before_boxes = self.snapshot(p), len(p.s.message_boxes)
+        p.s.answers = {}
+        p.s.walk_to(REF + guide)
+        p.s.press_activate(REF + guide)
+        p.pause()
+        self.assertEqual(self.snapshot(p), before_state, "asking for directions changed the game")
+        boxes = p.s.message_boxes[before_boxes:]
+        self.assertEqual(len(boxes), 1)
+        return boxes[0]
+
+    def call_for_help(self, p, break_anchor):
+        """The player's explicit [Call for help] with one help anchor disabled: HelpApproach fails the
+        approach before he arrives; HelpHome fails the return after he arrived."""
+        p.to_the_ambush()
+        p.s.placed[REF + break_anchor].disabled = True
+        p.s.answers = {self.HOLD: [dunmore_pairing.button_for(p.hold, "help")], MSG + "SheriffWarning": [0]}
+        p.s.walk_to(REF + "Dunmore")
+        p.s.press_activate(REF + "Dunmore")
+        p.pause()
+
+    def assert_unfinished_cue(self, text):
+        self.assertIn("call for Pritchard's help is unfinished", text)
+        self.assertIn("Speak to Pritchard again when the road is clear", text)
+        # It must not claim where he is: the flag is set before his approach.
+        for claim in ("out at the wagon", "not at his cabin", "arrived", "beyond the timber posts", "Fight means combat"):
+            self.assertNotIn(claim, text)
+
+    def test_failed_approach_before_arrival_makes_no_location_claim(self):
+        # Sam's reproduction: HelpApproach disabled, so Pritchard never moves, yet the flag is set.
+        p = Person(self, coin=self.NO_COIN)
+        pose = lambda: (p.s.placed[REF + "Pritchard"].disabled, getattr(p.s.placed[REF + "Pritchard"], "cell", None))
+        before = pose()
+        self.call_for_help(p, "HelpApproach")
+        self.assertEqual(pose(), before, "his pose did not change: the approach failed")
+        self.assertNotIn(31, p.s.quests[self.MQ].done, "a failed approach saves nothing")
+        first = self.ask(p, "GuideRoad")
+        self.assert_unfinished_cue(first)
+        self.assertEqual(self.ask(p, "GuideRoad"), first, "repeatable and the same")
+        self.assert_unfinished_cue(self.ask(p, "GuideMercy"))
+        self.assertEqual(p.has("TLM_MISC_Dispatch"), 1, "the dispatch is still the player's")
+
+    def test_failed_return_after_arrival_keeps_the_same_conservative_cue_and_repeats(self):
+        p = Person(self, coin=self.NO_COIN)
+        self.call_for_help(p, "HelpHome")
+        self.assertIn(31, p.s.quests[self.MQ].done)
+        first = self.ask(p, "GuideRoad")
+        self.assert_unfinished_cue(first)
+        self.assertEqual(self.ask(p, "GuideRoad"), first)
+        self.assert_unfinished_cue(self.ask(p, "GuideMercy"))
+
+    def test_the_cue_returns_to_the_dispatch_once_the_help_visit_is_finished(self):
+        p = Person(self, coin=self.NO_COIN)
+        self.call_for_help(p, "HelpHome")
+        self.assert_unfinished_cue(self.ask(p, "GuideRoad"))
+        p.s.placed[REF + "HelpHome"].disabled = False
+        p.s.answers = {}
+        p.s.walk_to(REF + "Pritchard")
+        p.s.press_activate(REF + "Pritchard")      # talking to him only sends him home
+        p.pause()
+        self.assertNotIn(50, p.s.quests[self.MQ].done, "sending him home is not the hand-over")
+        text = self.ask(p, "GuideRoad")
+        self.assertNotIn("unfinished", text)
+        self.assertIn("take the dispatch to Sheriff Owen Pritchard", text)
+
+    def test_dispatch_already_owned_is_not_asked_for_again(self):
+        p = Person(self)
+        before = self.ask(p, "GuideWreck")
+        self.assertIn("look on the wooden barrel beside Gantt", before)
+        p.press("Dispatch", events=["take_dispatch"])
+        owned = self.ask(p, "GuideWreck")
+        self.assertNotIn("barrel", owned)
+        self.assertIn("take the dispatch to Sheriff Owen Pritchard", owned)
+        self.assertEqual(p.has("TLM_MISC_Dispatch"), 1, "asking never adds a second dispatch")
+        self.assertEqual(self.ask(p, "GuideWreck"), owned)
+
+    def test_optional_evidence_neither_gates_nor_changes_the_cue(self):
+        p = Person(self)
+        p.press("Ledger", events=["take_ledger"])
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        level = p.g("TLM_G_SQ01_EvidenceLevel")
+        text = self.ask(p, "GuideWreck")
+        self.assertIn("look on the wooden barrel beside Gantt", text)
+        self.assertIn("Other papers are optional evidence", text)
+        self.assertEqual(p.g("TLM_G_SQ01_EvidenceLevel"), level)
+        # The peaceful route still finishes: dispatch, town, hand-over.
+        p.press("Dispatch", events=["take_dispatch"])
+        p.to_town()
+        self.assertIn("hand over the marshal's dispatch", self.ask(p, "GuideMercy"))
+        p.hand_over("DebriefMissed", more=True)         # the ledger makes his box the "and more" one
+        self.assertIn(50, p.s.quests[self.MQ].done)
+
+    def test_not_now_at_pritchard_then_asking_again_changes_nothing(self):
+        p = Person(self)
+        p.press("Dispatch", events=["take_dispatch"])
+        p.to_town()
+        want = self.ask(p, "GuideMercy")
+        self.assertIn("hand over the marshal's dispatch", want)
+        for _ in range(2):
+            p.press("Pritchard", {"PritchardCase": [1]})       # "Not yet."
+            self.assertNotIn(50, p.s.quests[self.MQ].done)
+            self.assertEqual(self.ask(p, "GuideMercy"), want, "declining leaves the same, still-true cue")
+        p.hand_over("DebriefMissed")
+        self.assertIn(50, p.s.quests[self.MQ].done)
+
+    def test_report_already_accepted_leaves_the_dispatch_cue_and_is_not_offered_again(self):
+        p = Person(self)
+        p.press("Dispatch", events=["take_dispatch"])
+        p.press("Ledger", events=["take_ledger"])
+        p.press("Journal", events=["take_journal"])
+        p.press("BrakeShoes", boxes={"TLM_MSG_E1": [0]}, events=["examine_e1"])
+        p.to_town()
+        p.press("Pritchard", {"PritchardCaseAndMore": [2], "PritchardReported": [0]}, ["sq_report"])
+        accepted = (p.g("TLM_G_SQ01_Outcome"), p.g("TLM_G_SQ01_YardAlerted"))
+        self.assertEqual(accepted[0], 1)
+        text = self.ask(p, "GuideMercy")
+        self.assertIn("hand over the marshal's dispatch", text)
+        self.assertNotIn("report", text.lower())
+        self.assertEqual((p.g("TLM_G_SQ01_Outcome"), p.g("TLM_G_SQ01_YardAlerted")), accepted)
+
+    def test_directions_wait_while_a_conversation_owns_the_moment_and_return_when_it_is_released(self):
+        # Act1Walk.talking is the conversation owner Act1Walk.CanReadGuide reads. It is set
+        # directly because the stand-in does not deliver a second activation mid-dialogue.
+        p = Person(self)
+        p.press("Dispatch", events=["take_dispatch"])
+        p.to_town()
+        walk = p.s.quests["TLM_A1"].scripts[0]
+        self.assertFalse(walk.vars["talking"], "nothing owns the moment after the player's own talking ended")
+        want = self.ask(p, "GuideMercy")
+        walk.vars["talking"] = True
+        before = len(p.s.message_boxes)
+        p.s.walk_to(REF + "GuideMercy")
+        p.s.press_activate(REF + "GuideMercy")
+        p.pause()
+        self.assertEqual(p.s.message_boxes[before:], [], "the guide spoke over a conversation")
+        walk.vars["talking"] = False                      # released
+        self.assertEqual(self.ask(p, "GuideMercy"), want)
+        # And a real talk releases it: after "Not yet." the owner is free again.
+        p.press("Pritchard", {"PritchardCase": [1]})
+        self.assertFalse(walk.vars["talking"])
+        self.assertEqual(self.ask(p, "GuideMercy"), want)
+        self.assertNotIn(50, p.s.quests[self.MQ].done)
+
+
 class OptionalEvidenceInteractablesSayWhy(unittest.TestCase):
     """Owner: TLM:MessageStageAlias (NotYetText, set in Spec.cs on the SQ01 NoticeBoard and Stove
     aliases). Before the evidence stage a Notice board / Stove used to do nothing at all. Stand-in

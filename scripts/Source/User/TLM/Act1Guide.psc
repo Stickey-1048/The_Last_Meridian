@@ -65,7 +65,11 @@ Event OnActivate(ObjectReference akActionRef)
 	string next = ""
 	; Completed flags, not numeric stage comparisons: an early town visit can
 	; set 40/34 without the dispatch's stage20 ever having happened.
-	If inquiryStep == 1
+	If walk.HelpVisitUnfinished()
+		; Owner: Act1Walk.TalkPritchard. helpReturnDue is set before his approach, so this says only that the
+		; visit is unfinished; it does not claim where he is (approach failed or return failed both land here).
+		next = "Next: your call for Pritchard's help is unfinished. Speak to Pritchard again when the road is clear. Gantt's dispatch is still handed to him at his cabin in Mercy Crossing."
+	ElseIf inquiryStep == 1
 		next = "Next: ask Ada Pike in Mercy Crossing when the railway last bought brake shoes. Then bring her account to Pritchard at his cabin."
 	ElseIf inquiryStep == 2
 		next = "Next: return to Pritchard's cabin in Mercy Crossing. Report Ada's account by choosing 'That's what she told me.'"

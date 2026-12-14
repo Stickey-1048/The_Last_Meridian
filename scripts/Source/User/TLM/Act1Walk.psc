@@ -340,6 +340,13 @@ bool Function CanReadGuide()
 	Return begun && !quiet && !talking
 EndFunction
 
+bool Function HelpVisitUnfinished()
+	{Read-only, for the directions only: an explicit Call for help was started and its
+	return has not finished. Says nothing about where Pritchard is: the flag is set
+	before his approach. Sets nothing.}
+	Return helpReturnDue
+EndFunction
+
 Function CuttersDeparted(int aiLivingGone)
 	{A nonmodal manual-demo cue after MQ01 verifies actual living-gang cleanup.
 	Never a death cue, audit box, encounter resolution or extra stage.}
