@@ -1329,5 +1329,66 @@ class OptionalOpeningGreetingRecordings(unittest.TestCase):
                                           other.activation_blocked, other.voice_override), before)
 
 
+class OptionalEvidenceInteractablesSayWhy(unittest.TestCase):
+    """Owner: TLM:MessageStageAlias (NotYetText, set in Spec.cs on the SQ01 NoticeBoard and Stove
+    aliases). Before the evidence stage a Notice board / Stove used to do nothing at all. Stand-in
+    only: not a compile, not native text fit, not a physical walk."""
+
+    def setUp(self):
+        need_act1_build(self)
+
+    def snap(self, p):
+        return (sorted(p.s.quests["TLM_MQ01"].done), sorted(p.s.quests["TLM_SQ01"].done),
+                dict(p.s.player.inventory), p.g("TLM_G_SQ01_Outcome"), p.g("TLM_G_SQ01_EvidenceLevel"))
+
+    def use(self, p, what):
+        before, boxes = self.snap(p), len(p.s.message_boxes)
+        p.s.answers = {}
+        p.s.walk_to(REF + what)
+        p.s.press_activate(REF + what)
+        p.pause()
+        self.assertEqual(self.snap(p), before, what + " changed the game by only being asked")
+        return p.s.message_boxes[boxes:]
+
+    def test_board_and_stove_say_what_they_are_for_and_that_it_is_optional_and_repeat(self):
+        p = Person(self)
+        board = self.use(p, "NoticeBoard")
+        self.assertEqual(len(board), 1)
+        self.assertIn("compare the maintenance ledger", board[0])
+        self.assertIn("optional", board[0])
+        self.assertEqual(self.use(p, "NoticeBoard"), board)
+        stove = self.use(p, "Stove")
+        self.assertEqual(len(stove), 1)
+        self.assertIn("not carrying a maintenance ledger", stove[0])
+        self.assertIn("optional", stove[0])
+        self.assertNotEqual(stove, board)
+
+    def test_the_peaceful_dispatch_route_is_untouched_by_asking(self):
+        p = Person(self)
+        self.use(p, "NoticeBoard")
+        self.use(p, "Stove")
+        p.press("Dispatch", events=["take_dispatch"])
+        p.to_town()
+        p.hand_over("DebriefMissed")
+        self.assertIn(50, p.s.quests["TLM_MQ01"].done)
+
+    def test_once_the_evidence_stage_is_reached_the_real_choice_replaces_the_cue(self):
+        p = Person(self)
+        p.press("Ledger", events=["take_ledger"])
+        stove = p.s.quests["TLM_SQ01"].done
+        self.assertIn(10, stove)
+        p.s.answers = {MSG.replace("A1_", "") + "BurnLedger": [1]}      # "Keep it"
+        before = len(p.s.message_boxes)
+        p.s.walk_to(REF + "Stove")
+        p.s.press_activate(REF + "Stove")
+        p.pause()
+        shown = p.s.message_boxes[before:]
+        self.assertEqual([b for b in shown if "not carrying" in b], [])
+        self.assertNotIn(46, p.s.quests["TLM_SQ01"].done, "Keep it burns nothing")
+        board = self.use(p, "NoticeBoard")      # stage 20 still not reached: still only the cue
+        self.assertEqual(len(board), 1)
+        self.assertIn("compare", board[0])
+
+
 if __name__ == "__main__":
     unittest.main()
