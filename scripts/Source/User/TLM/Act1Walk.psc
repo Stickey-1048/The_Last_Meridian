@@ -340,6 +340,12 @@ bool Function CanReadGuide()
 	Return begun && !quiet && !talking
 EndFunction
 
+bool Function SheriffAwayFromCabin()
+	{Read-only, for the directions only: the player's explicit Call for help has
+	brought Pritchard to the wagon and he has not yet been sent back. Sets nothing.}
+	Return helpReturnDue
+EndFunction
+
 Function CuttersDeparted(int aiLivingGone)
 	{A nonmodal manual-demo cue after MQ01 verifies actual living-gang cleanup.
 	Never a death cue, audit box, encounter resolution or extra stage.}

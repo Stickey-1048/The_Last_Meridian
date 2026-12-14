@@ -65,7 +65,10 @@ Event OnActivate(ObjectReference akActionRef)
 	string next = ""
 	; Completed flags, not numeric stage comparisons: an early town visit can
 	; set 40/34 without the dispatch's stage20 ever having happened.
-	If inquiryStep == 1
+	If walk.SheriffAwayFromCabin()
+		; Owner: Act1Walk.TalkPritchard. His Call-for-help visit ends only when he is spoken to.
+		next = "Next: Pritchard is out at the wagon on the caravan road, not at his cabin. Speak to him there and he will head back to Mercy Crossing once the road is clear. Gantt's dispatch is still handed to him at his cabin."
+	ElseIf inquiryStep == 1
 		next = "Next: ask Ada Pike in Mercy Crossing when the railway last bought brake shoes. Then bring her account to Pritchard at his cabin."
 	ElseIf inquiryStep == 2
 		next = "Next: return to Pritchard's cabin in Mercy Crossing. Report Ada's account by choosing 'That's what she told me.'"
