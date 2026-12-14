@@ -1361,35 +1361,50 @@ class NextStepCueFromState(unittest.TestCase):
         self.assertEqual(len(boxes), 1)
         return boxes[0]
 
-    def call_for_help_but_pritchard_cannot_get_home(self, p):
-        """The player's explicit [Call for help]; his way home is blocked, so the visit is still open."""
+    def call_for_help(self, p, break_anchor):
+        """The player's explicit [Call for help] with one help anchor disabled: HelpApproach fails the
+        approach before he arrives; HelpHome fails the return after he arrived."""
         p.to_the_ambush()
-        p.s.placed[REF + "HelpHome"].disabled = True
+        p.s.placed[REF + break_anchor].disabled = True
         p.s.answers = {self.HOLD: [dunmore_pairing.button_for(p.hold, "help")], MSG + "SheriffWarning": [0]}
         p.s.walk_to(REF + "Dunmore")
         p.s.press_activate(REF + "Dunmore")
         p.pause()
-        self.assertIn(31, p.s.quests[self.MQ].done)
 
-    def test_pritchard_away_at_the_wagon_is_not_sent_to_his_cabin_and_the_cue_repeats(self):
-        # The stale cue this replaces: the road guide kept saying "take the dispatch to
-        # Pritchard in Mercy Crossing ... Fight means combat" with the hold-up resolved
-        # and Pritchard standing at the wagon waiting to be spoken to.
+    def assert_unfinished_cue(self, text):
+        self.assertIn("call for Pritchard's help is unfinished", text)
+        self.assertIn("Speak to Pritchard again when the road is clear", text)
+        # It must not claim where he is: the flag is set before his approach.
+        for claim in ("out at the wagon", "not at his cabin", "arrived", "beyond the timber posts", "Fight means combat"):
+            self.assertNotIn(claim, text)
+
+    def test_failed_approach_before_arrival_makes_no_location_claim(self):
+        # Sam's reproduction: HelpApproach disabled, so Pritchard never moves, yet the flag is set.
         p = Person(self, coin=self.NO_COIN)
-        self.call_for_help_but_pritchard_cannot_get_home(p)
+        pose = lambda: (p.s.placed[REF + "Pritchard"].disabled, getattr(p.s.placed[REF + "Pritchard"], "cell", None))
+        before = pose()
+        self.call_for_help(p, "HelpApproach")
+        self.assertEqual(pose(), before, "his pose did not change: the approach failed")
+        self.assertNotIn(31, p.s.quests[self.MQ].done, "a failed approach saves nothing")
         first = self.ask(p, "GuideRoad")
-        self.assertIn("Pritchard is out at the wagon", first)
-        self.assertIn("Speak to him there", first)
-        self.assertNotIn("beyond the timber posts", first)
-        self.assertNotIn("Fight means combat", first)
-        self.assertEqual(self.ask(p, "GuideRoad"), first, "the cue is repeatable and the same")
-        self.assertIn("Pritchard is out at the wagon", self.ask(p, "GuideMercy"))
+        self.assert_unfinished_cue(first)
+        self.assertEqual(self.ask(p, "GuideRoad"), first, "repeatable and the same")
+        self.assert_unfinished_cue(self.ask(p, "GuideMercy"))
         self.assertEqual(p.has("TLM_MISC_Dispatch"), 1, "the dispatch is still the player's")
 
-    def test_the_cue_returns_to_the_dispatch_once_pritchard_is_home(self):
+    def test_failed_return_after_arrival_keeps_the_same_conservative_cue_and_repeats(self):
         p = Person(self, coin=self.NO_COIN)
-        self.call_for_help_but_pritchard_cannot_get_home(p)
-        self.assertIn("Pritchard is out", self.ask(p, "GuideRoad"))
+        self.call_for_help(p, "HelpHome")
+        self.assertIn(31, p.s.quests[self.MQ].done)
+        first = self.ask(p, "GuideRoad")
+        self.assert_unfinished_cue(first)
+        self.assertEqual(self.ask(p, "GuideRoad"), first)
+        self.assert_unfinished_cue(self.ask(p, "GuideMercy"))
+
+    def test_the_cue_returns_to_the_dispatch_once_the_help_visit_is_finished(self):
+        p = Person(self, coin=self.NO_COIN)
+        self.call_for_help(p, "HelpHome")
+        self.assert_unfinished_cue(self.ask(p, "GuideRoad"))
         p.s.placed[REF + "HelpHome"].disabled = False
         p.s.answers = {}
         p.s.walk_to(REF + "Pritchard")
@@ -1397,7 +1412,7 @@ class NextStepCueFromState(unittest.TestCase):
         p.pause()
         self.assertNotIn(50, p.s.quests[self.MQ].done, "sending him home is not the hand-over")
         text = self.ask(p, "GuideRoad")
-        self.assertNotIn("Pritchard is out", text)
+        self.assertNotIn("unfinished", text)
         self.assertIn("take the dispatch to Sheriff Owen Pritchard", text)
 
     def test_dispatch_already_owned_is_not_asked_for_again(self):

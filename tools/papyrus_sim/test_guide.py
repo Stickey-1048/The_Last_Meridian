@@ -137,7 +137,7 @@ class DemoGuide(unittest.TestCase):
                          {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox',
                           'IsRunning', 'IsCompleted', 'IsObjectiveDisplayed', 'IsObjectiveCompleted',
                           'InquiryLoadOwned', 'OpeningLoadOwned', 'InquiryMarkerBindings',
-                          'SheriffAwayFromCabin'})
+                          'HelpVisitUnfinished'})
         a1 = next(q for q in self.data['Quests'] if q['EditorId'] == 'TLM_A1')
         guides = a1['Aliases'][33:36]
         old_prefix = ['Marshal', 'Dispatch', 'Revolver', 'Journal', 'Ledger', 'BrakeShoes', 'DrawBar',
