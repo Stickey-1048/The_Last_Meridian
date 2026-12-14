@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base084SHA256": "F71C079C3149326729C72CF2DBA85D495C5E10FDBDE082F471BF5FAFF2D91759",
+  "target086SHA256": "E22977959F83B15280F82CC9C7CED04A319A9632F470ED73F741036A7DEA70F7",
+  "bytes": 675893,
+  "records": [
+    {
+      "formKey": "000901:TLMWorldSlice.esp",
+      "role": "Journal",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Journal",
+      "recordHeaderSHA256": "64487915AD21A55B4C36880E328DEF87C796D423CB59BA92C770A87CAE78D076",
+      "beforeRecordSHA256": "2F9E7EAF6B23C59283EFA09DA809B469FF5E5D5A9F589E9E87FBE2EBF59E13C8",
+      "afterRecordSHA256": "8B7E354C5715C0021860D34196B1851F5466974F2EFBC73A0CC3C1B45617A4B2",
+      "subrecordShape": [
+        [
+          "EDID",
+          18
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89244.015625,
+        71312.984375,
+        7467.8671875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89250.34375,
+        71342.46875,
+        7473.00048828125,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    },
+    {
+      "formKey": "000902:TLMWorldSlice.esp",
+      "role": "MaintenanceLedger",
+      "recordType": "REFR",
+      "editorId": "TLM_WS_ST_Ledger",
+      "recordHeaderSHA256": "1A9C8401F4A1C9B3BB4CB189A45BEBF6CF40B91CF5A1B5835A3608D41A15BB4A",
+      "beforeRecordSHA256": "6025426BE74447974DC4027D38211F96ACC10DBE08D9B89927FE0B078C87F832",
+      "afterRecordSHA256": "4D5153C507192CC5B011B27D00993F4E034B8C3D3D7E220E7B767A0C24BE833F",
+      "subrecordShape": [
+        [
+          "EDID",
+          17
+        ],
+        [
+          "NAME",
+          4
+        ],
+        [
+          "DATA",
+          24
+        ]
+      ],
+      "beforePoseF32": [
+        -89208.0859375,
+        71312.984375,
+        7470.11279296875,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "afterPoseF32": [
+        -89202.609375,
+        71357.21875,
+        7478.74853515625,
+        -0.18499518930912018,
+        0.06241881102323532,
+        0.0
+      ],
+      "fieldsChanged": [
+        "DATA.xyz"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "scope": "Six local vine overrides/two complete combined-group releases, retained development178 after narrow native177 visual acceptance",
+  "parentAddonSHA256": "D0BD8B867BC675FF4C75AF96879E2E5EEF418CE0A69740C0DFDB87C2A41588DB",
+  "candidateAddonSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+  "coexistingJournalWorldSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+  "current175ManifestSHA256": "8EA339444C4118DA733969EC7E79C6CFAF2EB2842D4835CA4FC34E53985BBB38",
+  "exactFullParentInverse": true,
+  "wholeGroupsReleased": 2,
+  "combinedPairsReleased": 9,
+  "nativeInitiallyDisabledOverrides": 6,
+  "FE883756055GroupAndEnabledStatePreserved": true,
+  "noDisabledTargetStillCombined": true,
+  "allOtherCELLSubrecordsFlagsAndOldRecordsLiteral": true,
+  "independentOfficialMasterTargetComparison": true,
+  "focusedProducerChecks": {
+    "checks": {
+      "oldGroupMetadataExceptMechanicalSizesLiteral": true,
+      "allOldNonheaderNonCELLRecordsAndPathsLiteral": true,
+      "wholeInverseExact": true,
+      "wrongInputRefused": true,
+      "wrongDirectionRefused": true,
+      "wrongManifestRefused": true,
+      "inverseRequiresPinnedOriginal": true,
+      "portableForwardAfterInverseBeforeWriteExact": true,
+      "existingOutputRefusedUntouched": true,
+      "regressionCombinedFECannotBeDisabled": true,
+      "FEWholeCombinedGroupLiteralAndNoOverride": true
+    },
+    "count": 11,
+    "candidateSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+    "installed": false
+  },
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_cleanup176.py": "DC64026F67059D9B65A6C49E1ABED292148B4B363150DFF5C553EF2949240FC0",
+    "cleanup176.json": "1AB16F76DA51A132B6754CD4E41DA2C0C177A48CF51BECABD70C9D2DA002D116",
+    "authority176.json": "A0C0BD68C9E2D5822570E7A55C5BEB228EA4532C6B5F3925C58D1FFE1E73D91D"
+  },
+  "producerRawFileSHA256": {
+    "apply_cleanup176.py": "1EDF63AE1FAC2DD0BB3B206E640EF3C11BA241D977F51892FF1EA631D32449E2",
+    "cleanup176.json": "2467B08D3B546278B81DDD505CE54B9245D28FC96373DF7EFC1F00B0833EEF26",
+    "authority.json": "EE8E69945F50A21BEBFE3F107024C5E7536F16E96CFDA4AD3C111E4C87B8C551"
+  },
+  "nativeVerdict": {
+    "test": 177,
+    "independentAcceptance": "Localized porch cleanup only",
+    "leftCabinSideOpeningAndLowerRailingClutterReduced": true,
+    "largeCentralRightCurtainRemains": true,
+    "singleFixedView": true,
+    "reviewSHA256": "4AC9D40B51198530E916D989B8D36F03C9A92B2FDEACB0725B3573F1CE92E7CD",
+    "noPhysicalWalkingCollisionPerformanceQuestVoiceOrFullOpeningPass": true
+  },
+  "noStockAssetsOrRawNativeRecordBytesBundled": true,
+  "noAggregatePassClaim": true,
+  "installedDevelopment178": {
+    "manifestSHA256": "E52292B3CE535C1A947B9E6CB786CB49939D5A5B8A913C07F84AF7042ABB3B61",
+    "addonSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+    "journalWorldSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+    "other68FilesUnchanged": true,
+    "productFilesVerified": 69,
+    "protectedRegularFiles": 555,
+    "regularChanges": 0,
+    "profileUnchanged": true,
+    "QAandHookOff": true,
+    "gameAndManagerClosed": true,
+    "savedGame": false,
+    "installationReceiptSHA256": "D645D541F92310A9F76294F0D0B3434681A446912DAF1BE9FC3D31D6AD7476A9"
+  },
+  "native177Image": {
+    "path": "docs/development/images/meridian-porch-cleanup-177.jpg",
+    "SHA256": "AB68D3ADC4B4115B900CFA4C73467D213FD405EE90D87AE742B0EF976979A84C",
+    "bytes": 737934,
+    "actualGameFrame": true
+  },
+  "focusedProducerChecksAreHistoricalSourceChecks": true
+}

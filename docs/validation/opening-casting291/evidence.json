@@ -1,0 +1,33 @@
+{
+  "status": "Retained private development292 after independent native-art and installer review; visual acceptance only",
+  "parentAddonSHA256": "825D7F9E05568C10C2DD7B1FC77B1E19BF2011C9098A856438994EFED01C2FE5",
+  "projectMainSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+  "candidateSHA256": "A60A66C6833F33256C0A446CC3A6B91DA29404D5B9C99A336877B79F13549A31",
+  "images": [
+    {
+      "file": "meridian-worn-casting-291a-20261206.jpg",
+      "sha256": "61691B0B5DC1BF12929A8EB1BF24F7B75BAB83086F1579803C6FB0F37A0181BC"
+    },
+    {
+      "file": "meridian-worn-casting-291b-20261206.jpg",
+      "sha256": "3C0243B1E4C07D59DB50F018B0728BE4D0DB5A94FD015BBFF02AB3BBAD668465"
+    }
+  ],
+  "observed": "Orange/brown corroded open casting on evidence board; smaller but distinct, papers/drawbar unobscured; same apparent casting placement in two states",
+  "limits": {
+    "continuousPhysicsProved": false,
+    "HavokCertified": false,
+    "interactionTested": false,
+    "prototypeRendered": false,
+    "physicalWalkingCertified": false,
+    "audioCertified": false,
+    "fullOpeningCertified": false
+  },
+  "trialClosedRestoredParent": true,
+  "nativeMeshSHA256": "1B995DCD2E5FDAB5AB5AFA99D7748C4D3D23D954140C8A439ED574D824652BBC",
+  "materialSHA256": "F1855EBE409F2DCF63CF2ECCAFCA285342979DB1BE4B3F149E7CBACA03D48742",
+  "sourceReviewSHA256": "786C0DD5214BE4A7129FA4AC6355D2C59B6F77A238A510946FDBF84FC7801A39",
+  "noLicensedAssetOrPrivateRuntimeLogDistributed": true,
+  "retainedManifestSHA256": "2985A1BE610BDB5FC7B7B0932DE387E7ACF524FEC6C3C96730D79C4E85B4C1E1",
+  "retentionScope": "Only addon changed among75 files; no functional, walking, audio, prototype or Havok certification"
+}

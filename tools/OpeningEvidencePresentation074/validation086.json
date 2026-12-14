@@ -1,0 +1,23 @@
+{
+  "scope": "Finite private-fixture source checks; no install or native launch",
+  "base084SHA256": "F71C079C3149326729C72CF2DBA85D495C5E10FDBDE082F471BF5FAFF2D91759",
+  "target086SHA256": "E22977959F83B15280F82CC9C7CED04A319A9632F470ED73F741036A7DEA70F7",
+  "bytes": 675893,
+  "reproduced086ByteForByte": true,
+  "fullInverseRestores084ByteForByte": true,
+  "allOtherBytesLiteral": true,
+  "prior074079080ReproductionsRetained": true,
+  "sourceFixturesUnchanged": true,
+  "cliExitCodes": {
+    "reproduce": 0,
+    "wrongSameSizeInput": 2,
+    "existingOutput": 2
+  },
+  "wrongInputCreatedNoOutput": true,
+  "existingOutputBytesUnchanged": true,
+  "sourceHashBasis": "Canonical Git LF bytes; local new source and manifest also LF",
+  "sourceFilesSHA256": {
+    "apply_papers086.py": "4E578D4272BDBD05E753773C8C7FB466764BC7922E1432260279C70A42099F47",
+    "papers086.json": "50B14F55F39E4E9F2FE866B5C462551A256F9C49EB92B5CEC92B67F8BBE5BB32"
+  }
+}

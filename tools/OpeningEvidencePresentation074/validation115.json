@@ -1,0 +1,28 @@
+{
+  "scope": "Owned portable115 decorative bench placement; source and narrow native visual evidence are distinct",
+  "parent110SHA256": "D18A69CFBFC07C18826E349C8AE8C6E3B27BB86E04839FD0BDFE8B862BCEB600",
+  "output115SHA256": "C871118AF938284390BDB6132BB8CF9D869C296E8A0FCCDD7FB766AF1842DC84",
+  "producerPortableChecks": {
+    "forwardExact": true,
+    "inverseExact": true,
+    "wrongInput": "REFUSED",
+    "wrongManifest": "REFUSED",
+    "exclusiveOutput": "PASS"
+  },
+  "optimizationModeTestsRun": false,
+  "runtimeGuards": "Explicit Refusal exceptions, no asserts",
+  "installedDevelopmentManifestSHA256": "452F30E1C0EB765ABFB3522659BC6069FDDAEDA8FDF256694707E0D80CAA844D",
+  "nativeImageSHA256": "D4D26ABF40B098AD8E96D814DE62C74C7E48039ED10B0063A222C31A032FCBA8",
+  "limits": [
+    "Some bench supports cropped; full contact/collision/rubble clearance not established",
+    "Doorway and AI actor access not fully assessed",
+    "Decorative STAT only, usable sitting not implemented",
+    "No physical walking, quest, voice or full-opening acceptance",
+    "Single fixed fresh-reference view",
+    "All previous rocks and cargo retained; no terrain or voice change"
+  ],
+  "canonicalSourceSHA256": {
+    "apply_bench115.py": "871811C5313B24C2B83EA050BF2CD445A1227E045969253EF9F33308F8821B25",
+    "bench115.json": "A0A6BBF103EBF725DFF5FEC358CFC914AC1D5774223EE74734C045E25F1A3EDA"
+  }
+}

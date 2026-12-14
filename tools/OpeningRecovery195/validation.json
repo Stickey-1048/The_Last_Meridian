@@ -1,0 +1,52 @@
+{
+  "scope": "Publication source195 and focused synthetic test, no native assets/binaries/faultfixture/SDK implementation",
+  "baseCommit": "644a6a1fee46edef299a1383557770213aed34ba",
+  "privateSelectedSourceSHA256": "769439D2D2B76F565725BF41CAFB4CAB043C372584FB70E93C9A5FB3BF101A9D",
+  "canonicalSourceSHA256": "2EF90BD0F666AD66B5A0A11BD70A43835178E761AF2671FC1707D27B9F70104F",
+  "sourceHashBasis": "Canonical Git LF",
+  "privateCompiledPEXSHA256": "16CD437F9EAA66C15CD85AF48C920C74E7129A4918B5C9F0F2F8FE44C825E7E4",
+  "SDKCompile": "1 succeeded, 0 failed",
+  "privateFocusedHelperTests": {
+    "tests": 9,
+    "passed": 9,
+    "seconds": 0.041,
+    "syntheticDependenciesExplicit": true
+  },
+  "native197": {
+    "closedLogSHA256": "785D99B6DBEF603B3940598F5F36F70BDCB1EEA33FB1A32FFC699DC2F5C7F31B",
+    "selectedOwnedTraceLine": 1007,
+    "selectedOwnedTrace": "[12/05/2026 - 08:59:23AM] TLM_A1: Pike private voice fallback actual=[VoiceType <TLM_PRIVATE_VT_AdaPikeNoDefaultDialogue (09000894)>] resolved=[VoiceType <TLM_PRIVATE_VT_AdaPikeNoDefaultDialogue (09000894)>] match=True",
+    "scope": "Controlled absent-property fresh setup only; not natural183 initialization cause or account/audio proof"
+  },
+  "retainedDevelopment200ManifestSHA256": "055C28AF58D23A35B6E10E334CBD7EFCE23B7C3268706E52F1CBF0B6DB80BE0D",
+  "nativeCatalogAddition": {
+    "GetFormFromFile": [
+      {
+        "global": true,
+        "kind": "function",
+        "max_args": 2,
+        "min_args": 2,
+        "owner": "Game",
+        "params": [
+          "int aiFormID",
+          "string asFilename"
+        ],
+        "returns": "Form",
+        "source": "Local official Creation Kit Base/Game.psc line137; SHA256 CD625D2670249C64B20CEC0914B2EC011063DCFD29341D6885652CCF04B325E1"
+      }
+    ]
+  },
+  "aggregateSuitePassClaim": false,
+  "sourceFilesSHA256": {
+    "scripts/Source/User/TLM/Act1Walk.psc": "2EF90BD0F666AD66B5A0A11BD70A43835178E761AF2671FC1707D27B9F70104F",
+    "tools/papyrus_natives.json": "9CC21342491D602D10422C7530D895122C0A2EE323031AD35AEC384E4FA041B4",
+    "tools/OpeningRecovery195/test_resolution195.py": "4563DB5B75FAA00ABA2C27A04F693F54EAE460DE153A21E49CB9EAB644F44F14",
+    "tools/OpeningRecovery195/README.md": "932BA781C4A6FD29243C6E341C0E0CE485447C9AE61025E475987C2DF9A2E6DB"
+  },
+  "portableFocusedHelperTests": {
+    "tests": 9,
+    "passed": 9,
+    "seconds": 0.044,
+    "adaptation": "Repository-relative source/catalog paths; actual SDK catalog entry replaces private in-memory arity stub. Lookup behavior still explicitly stubbed."
+  }
+}

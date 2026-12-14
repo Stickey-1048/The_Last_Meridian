@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "scope": "Addon-only exact263 sign scale/mount candidate; no camera or native acceptance",
+  "pins": {
+    "parent": "76651536485A22F414918E223B31A0A3906862E956BAB1BE811C9387B97B4F3B",
+    "master": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "world": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+    "pair": "5F11CDFD6A6EBED7CB476D6396AE258483C7BFC0147F391E90920F5DDB58A792",
+    "candidate": "B4B590DB55AAF32243AABBE53DC806FC0A0E88524239D9EA480D3D7D6F3B1B22",
+    "nativeCELL": "75BA163E870407463CD27C8C1F787560711895888E6D248F148306FBE82F2C95"
+  },
+  "MercyTravelPose": [
+    -87849.59375,
+    71366.28125,
+    7790.4853515625,
+    0.0,
+    0.0,
+    1.655800700187683
+  ],
+  "MercyReturnPose": [
+    -87921.4453125,
+    71535.9921875,
+    7742.626953125,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "newPlacements": [
+    {
+      "id": "030008A3",
+      "role": "IronJunctionPlacard",
+      "base": "030008A2",
+      "pose": [
+        -28060.0,
+        76537.0625,
+        4208.5,
+        0.0,
+        0.0,
+        1.5707963705062866
+      ],
+      "scale": 0.2
+    },
+    {
+      "id": "030008A4",
+      "role": "RailWorkPost",
+      "base": "00117D36",
+      "pose": [
+        -28060.0,
+        76544.0,
+        4076.5,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008A5",
+      "role": "YardWorkDesk",
+      "base": "001A6E6A",
+      "pose": [
+        -27968.0,
+        76352.0,
+        4096.0498046875,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008A6",
+      "role": "ReturnSupplyCrate",
+      "base": "000211F5",
+      "pose": [
+        -28064.0,
+        76408.0,
+        4082.720703125,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008A8",
+      "role": "WornRestChair",
+      "base": "030008A7",
+      "pose": [
+        -27914.0,
+        76408.0,
+        4093.545654296875,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008A9",
+      "role": "RailworkerLantern",
+      "base": "0001D2C7",
+      "pose": [
+        -27938.0,
+        76367.0,
+        4152.10009765625,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008AA",
+      "role": "MaintenanceOilCan",
+      "base": "03000899",
+      "pose": [
+        -27968.0,
+        76364.0,
+        4152.10009765625,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    },
+    {
+      "id": "030008AC",
+      "role": "LanternWarmLight",
+      "base": "0300081C",
+      "pose": [
+        -27938.0,
+        76367.0,
+        4170.10009765625,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1
+    }
+  ],
+  "fiveOriginalRoleOverrides": [
+    {
+      "id": "01000A0B",
+      "role": "YardArrival",
+      "pose": [
+        -28104.0,
+        76280.0,
+        4091.550048828125,
+        0.0,
+        0.0,
+        0.6283185482025146
+      ]
+    },
+    {
+      "id": "01000A0C",
+      "role": "Rules",
+      "pose": [
+        -27992.0,
+        76344.0,
+        4152.10009765625,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "01000A0D",
+      "role": "LabelYard",
+      "pose": [
+        -27944.0,
+        76344.0,
+        4152.10009765625,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "01000A0E",
+      "role": "Exit",
+      "pose": [
+        -28064.0,
+        76408.0,
+        4133.0205078125,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "01000A0F",
+      "role": "Lockridge",
+      "pose": [
+        -27968.0,
+        76445.0,
+        4096.0498046875,
+        0.0,
+        0.0,
+        3.1415927410125732
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "formID": "030008A0",
+      "property": "InitialYardBoundary",
+      "editorID": "TLMOpeningPreviewNightMailBoundary249",
+      "title": "Iron Junction",
+      "text": "End of the opening preview. You can look around the yard or use 'Road to Mercy Crossing' to return. The Night Mail job is not available in this preview.",
+      "buttons": [
+        "Continue"
+      ],
+      "sha256": "67FC0CC101A5E1B9373D99F8E103AC6C294CECC22016E3FA9AC75A2A8182B241",
+      "file": "030008A0.MESG.bin",
+      "ownedRecordHex": "4d4553470201000000000000a00800030000000083000000454449442600544c4d4f70656e696e67507265766965774e696768744d61696c426f756e6461727932343900444553439900456e64206f6620746865206f70656e696e6720707265766965772e20596f752063616e206c6f6f6b2061726f756e64207468652079617264206f72207573652027526f616420746f204d657263792043726f7373696e672720746f2072657475726e2e20546865204e69676874204d61696c206a6f62206973206e6f7420617661696c61626c6520696e207468697320707265766965772e0046554c4c0e0049726f6e204a756e6374696f6e00494e414d040000000000444e414d040001000000495458540900436f6e74696e756500"
+    },
+    {
+      "formID": "030008A1",
+      "property": "InitialYardGreeting",
+      "editorID": "TLMOpeningPreviewNightMailGreeting249",
+      "title": "Augusta Lockridge",
+      "text": "I'm Gussie Lockridge, yardmaster at Iron Junction. Four trains in a month, honey, and a hymn chalked on every boiler.",
+      "buttons": [
+        "Continue"
+      ],
+      "sha256": "4C1BD1F72955ABB1008C68867A9F259D9F5A4347B97262452218912973400533",
+      "file": "030008A1.MESG.bin",
+      "ownedRecordHex": "4d455347e300000000000000a10800030000000083000000454449442600544c4d4f70656e696e67507265766965774e696768744d61696c4772656574696e673234390044455343760049276d20477573736965204c6f636b72696467652c20796172646d61737465722061742049726f6e204a756e6374696f6e2e20466f757220747261696e7320696e2061206d6f6e74682c20686f6e65792c20616e6420612068796d6e206368616c6b6564206f6e20657665727920626f696c65722e0046554c4c120041756775737461204c6f636b726964676500494e414d040000000000444e414d040001000000495458540900436f6e74696e756500"
+    },
+    {
+      "formID": "030008B0",
+      "property": "InitialYardTravel",
+      "editorID": "TLMOpeningPreviewNightMailTravel249",
+      "title": "Road to Iron Junction",
+      "text": "Visit Iron Junction and speak with yardmaster Gussie Lockridge. You can return to Mercy Crossing from the yard. Travel now?",
+      "buttons": [
+        "Travel to Iron Junction",
+        "Not now"
+      ],
+      "sha256": "548C08C0B20D1A625B51DDF7206202C0BC24F33DD16DF4FF113E667A74C03FB9",
+      "file": "030008B0.MESG.bin",
+      "ownedRecordHex": "4d4553470801000000000000b00800030000000083000000454449442400544c4d4f70656e696e67507265766965774e696768744d61696c54726176656c32343900444553437c0056697369742049726f6e204a756e6374696f6e20616e6420737065616b207769746820796172646d617374657220477573736965204c6f636b72696467652e20596f752063616e2072657475726e20746f204d657263792043726f7373696e672066726f6d2074686520796172642e2054726176656c206e6f773f0046554c4c1600526f616420746f2049726f6e204a756e6374696f6e00494e414d040000000000444e414d04000100000049545854180054726176656c20746f2049726f6e204a756e6374696f6e004954585408004e6f74206e6f7700"
+    }
+  ],
+  "footer": {
+    "recordSHA256": "5B078C17668641E083589982028D1A9ED17840A61CC88A58F1C5AF5D91998119",
+    "editorID": "TLM_MSG_MB_Rail",
+    "oldDESC": "Owen Pritchard: \"Iron Junction. Ask for Gussie Lockridge and don't let her feed you. She's lost four trains and blames the weather, and Gussie has never been wrong about weather in her life.\"",
+    "newDESC": "Owen Pritchard: \"Iron Junction. Ask for Gussie Lockridge and don't let her feed you. She's lost four trains and blames the weather, and Gussie has never been wrong about weather in her life.\"\n\n[Travel; use crate clipboard by the weapons bench.]",
+    "buttons": [
+      "Continue"
+    ]
+  },
+  "runtime": {
+    "requiredNightMailSourceSHA256": "43306401D641BBC6822D0E9B03CB14F922BBFE22C4694C538DDD397AE70FF742",
+    "requiredNightMailPEXSHA256": "CA2A108D61567A70B0A3CF94F9847AE2CD66A72171CFC6F3056227CD79CD8474",
+    "PEXNotIncluded": true,
+    "fullModeDefaultFalse": true,
+    "selectedPreviewModeTrue": true,
+    "unreleasedYardRefs": 44
+  },
+  "art": {
+    "files": {
+      "Meshes/TLM/Signs/IronJunction249.nif": "1651519758C12B5F0E377BAD42C14AC1A4C70B954F3DEC0D1B0F9445222520B9",
+      "Materials/TLM/Signs/IronJunction249.bgsm": "80F57828B8E455589695576D9351D25DB4F931EB31529F77EB873981E8867DE0",
+      "Textures/TLM/Signs/IronJunction249_d.dds": "09BFA36C573D539923B85AE614C8768E5C14B3247C49A424607C90FB1D7B4E2E"
+    },
+    "accepted201DerivedMeshInputSHA256": "BC3FCDEEC8E50C1402EB2D6C1AEF0BE718F0A009389C0E1FE79A651D8AB10018",
+    "inputMaterialSHA256": "2102F3A593500DBDB9EDD4CDB738012F1558A3DF996BE7247FE8661D9453B804",
+    "meshGeometryUVNormalsCollisionAllLiteral": true,
+    "meshOnlyMaterialStringChanged": true,
+    "materialOnlyDiffusePathChanged": true,
+    "DDSOwned246Literal": true
+  }
+}

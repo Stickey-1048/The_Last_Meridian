@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "parent142SHA256": "DD9249059272537CC03A7D19FA959504E0BD6D04A2ABD287F422D5A5CBE2754B",
+  "candidate145SHA256": "FE75B2CF21E071516B66878273D222B36C8E5556EBF844CE7BCE5CB8E80979DD",
+  "beforeBytes": 677281,
+  "afterBytes": 677387,
+  "quest": {
+    "formKey": "0008FD:TLMWorldSlice.esp",
+    "beforeRecordSHA256": "0530ADB5723246896EF9D5A049F4E67246C8B284B2EF97DB8B92DDB4124468C0",
+    "afterRecordSHA256": "83BE42D07F483B1C5D40F67B9EFC27E8FC56F4D28A682E2BC4CFD2C23FFF4757",
+    "beforeVMADSHA256": "DC87A4858AA9C173FC6B9E1C74CBFF3626A48CEE545C5C5EAC050E013A9F4D51",
+    "afterVMADSHA256": "E3CB669F71747B9C2E66E1D5D40D5245F0DDF9783B9C6BAE41805E608CB83AA3",
+    "propertyCount": 128,
+    "propertyCountOffset": 21,
+    "propertyInsertOffset": 6542,
+    "vmadHead": [
+      6,
+      2
+    ],
+    "oldTailSHA256": "5DA82EEDF99D4F0F51894858620EEC98A1241F50A5E2D5539BE63475E0CAD87E"
+  },
+  "voiceType": {
+    "formKey": "000894:TLMCommonwealthOpening141.esp",
+    "donorFormKey": "000884:TLMCommonwealthOpening141.esp",
+    "editorId": "TLM_PRIVATE_VT_AdaPikeNoDefaultDialogue",
+    "flags": 2,
+    "recordSHA256": "D40939C96B2515025AF3976A1FE84C2EA9E0F08DF605711D340B885CE3B730C1"
+  },
+  "property": {
+    "name": "PikeRecordedVoice",
+    "kind": 1,
+    "state": 1,
+    "alias": -1,
+    "targetFormKey": "000894:TLMCommonwealthOpening141.esp"
+  }
+}

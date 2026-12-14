@@ -1,0 +1,84 @@
+{
+  "status": "NARROW_NATIVE_VISUAL335_AND_HISTORICAL_DEVELOPMENT_RETENTION340",
+  "parentAddon": "8C3620915F0C718090D1A73EC43337BA5DEA1B1A65B14B10F420D53BA3B3DB48",
+  "candidateAddon": "CB3940F707EF52477A3F71AC3D1928632C27C3BEF98EE668D12EC7E18B72D435",
+  "wholeInverse": "8C3620915F0C718090D1A73EC43337BA5DEA1B1A65B14B10F420D53BA3B3DB48",
+  "changes": {
+    "BOOK01000817": [
+      "MODL Props/Note_LowPoly.nif to Props/Clipboard.nif",
+      "OBND encloses inspected render bounds"
+    ],
+    "REFR02000902": "XYZ only; rotations/scale/NAME/flags/VMAD/path unchanged",
+    "HEDR": "182 to183, next8B1 unchanged",
+    "acceptedPritchardCaption01000869": "literal"
+  },
+  "noNewIDsOrAssetsOrRuntimeFiles": true,
+  "otherOldRecordsAndPathsLiteral": true,
+  "sharedLegacyUse": "0100087B also inherits model, not certified or released",
+  "sanitizedSourceGeometry": {
+    "geometrySHA256": "32B6C9825B365A5965BC1D04A80408F63288E9F65105005628FAF1771E057C6B",
+    "clipboardNativeModelSHA256": "4C16D2E2992E9E9AD79408C83CA7D363AA8D406BA4D72E692B8BF5AFB1E6223B",
+    "supportSamples": 81,
+    "allSourceSamplesOverLidTriangles": true,
+    "boardXSCL": 1.5,
+    "minimumModeledLidGap": 0.049756358568942005,
+    "renderEnvelopeNeighborGaps": [
+      55.87194813665583,
+      5.03235146656516,
+      9.04688523686491
+    ],
+    "initialMarkerReach": 178.36216855695716,
+    "pickupGuardRemains": 160,
+    "notMeasuredHavokHullOrSettlement": true
+  },
+  "sourceProvenance": {
+    "original333SourceReviewSHA256": "1EF268EA4B9AC147DEE976459294C477DF9F83E158E37CF84646B5F0560144B9",
+    "rebase334SourceReviewSHA256": "6EC90F96CD7E7E8E98E50F0A8076E1DA50BCAD92CDA74B18A16E5E9906E168E7",
+    "rebase334ReceiptSHA256": "5849B96FDC71096E96E66B29BB194BCF544C5E23377653E8131D4068E5C218A9"
+  },
+  "publicationActualGateBound": true,
+  "retention340Applied": true,
+  "retentionManifest": "5A3961655BBA148E9940F3C215AA6D38A4533E4D06DF01120AB519D4917E933A",
+  "bookReadVerified": false,
+  "ordinaryPickupVerified": false,
+  "HavokVerified": false,
+  "physicalTraversalComplete": false,
+  "fullOpeningVerified": false,
+  "audioVerified": false,
+  "prototypeVerified": false,
+  "nativeCaption869DisplayVerified": false,
+  "actual335Evidence": {
+    "reviewSHA256": "59228C7C73F620DF45557A447A52C8D6B9F3370F0FFB064F063E4120F275EA96",
+    "reportedScope": "Independent Sam visual-discoverability ACCEPT only",
+    "imageExportOrPublicCopyPending": false,
+    "closedLogSHA256": "90E9586A77D33B2D241630DE612CB1D5E112F8CE448E7E8AF067FC287BD09CE8",
+    "cleanupSHA256": "5FABAEB0DAE72CB99140B476B8A47BF4FE56B9DD702A804D566898099ED69D08",
+    "noRawLogsIncluded": true,
+    "primaryPublicImage": {
+      "file": "native335.jpg",
+      "codec": "JPEG",
+      "sha256": "862A161A5CDAB767AF7C1A57E7987E44459C7314F54A342327B7F7EBCFD5FD89",
+      "bytes": 657099,
+      "exactOriginalByteCopy": true,
+      "editedOrReencoded": false
+    },
+    "rootObservationSHA256": "B5228F4A303A284D0AFF5065E73BF1FBC9C27DE081A7483ED25D39C7326084CC",
+    "twoDiscreteFramesNotContinuousPhysics": true,
+    "firstOriginalImageSHA256": "862A161A5CDAB767AF7C1A57E7987E44459C7314F54A342327B7F7EBCFD5FD89",
+    "secondOriginalImageSHA256": "944D824E4AA8428CEACDB4277D9466AB176FDC03F735D296A964119FEF77518F"
+  },
+  "nativeVisualDiscoverabilityVerified": true,
+  "historicalRetention340": {
+    "resultSHA256": "009CFD7FCCCA8F3499A778D48609C9BBDD256B75C80F25A9A386B994DE238FFC",
+    "manifest": "5A3961655BBA148E9940F3C215AA6D38A4533E4D06DF01120AB519D4917E933A",
+    "candidateAddon": "CB3940F707EF52477A3F71AC3D1928632C27C3BEF98EE668D12EC7E18B72D435",
+    "productFiles": 75,
+    "other74FilesUnchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "protectedRegularFiles": 555,
+    "protectedRegularChangedOrAdded": false,
+    "QAandStartupOff": true,
+    "gameAndManagersClosed": true,
+    "scope": "Narrow native visual discoverability only"
+  }
+}

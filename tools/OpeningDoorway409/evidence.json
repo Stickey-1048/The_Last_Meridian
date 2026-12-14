@@ -1,0 +1,50 @@
+{
+  "scope": "DOORWAY409_FIXED_PARENT_ADDON_RECIPE_ONLY",
+  "parentAddonSHA256": "D94F47F14080F4627C56BF279E8A6FDB0427A5CE295AB90EB9AE577BA0F98D55",
+  "candidateAddonSHA256": "3890850C94DF82A8CFFA47A692BDB2BFADC9D2424BBFAFAC77B0BCE1628E1341",
+  "sourceReviewSHA256": "40A3A4E9AB5746B57BACF66B82761066CC38FB1841A8D7E8060D27BC5C50DFAC",
+  "nativeRecordHashes": {
+    "00056BD0": "84B31931393587513E443E61B0E110C2101FCFA160A3CD4737CC480ECDB21DC7",
+    "00056BD2": "C443E7BA68BE529125D123CCDCC21818B0E698FBA29C49171AEDC7C2D2016D20"
+  },
+  "completeReleasedGroup": {
+    "mesh": 2884260722,
+    "members": [
+      "00056BD0",
+      "00056BD2"
+    ],
+    "XPRIUnchanged": true,
+    "NoPreVisUnchanged": true
+  },
+  "historicalRetention410": {
+    "manifestSHA256": "EDA411366787B08EC688D1660183F5910160704670BC926454E0586280A01376",
+    "resultSHA256": "E7B275C8C91D83CCE7283F1BE49BE506B28C6B4162DE0E2EB8CC1EB846D28240",
+    "productFiles": 75,
+    "other74Unchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "regularProtectedFiles": 556,
+    "appearanceVerifiedByInstallReceipt": false
+  },
+  "subsequentActual411": {
+    "imageSHA256": "DB739895C18FE62537982032761B0F54011BB4A40D4D5638F81BB317468B769F",
+    "imageIncluded": false,
+    "independentVisualReviewSHA256": "0C6FEB07E9B2DBE56A8FFFADD1AB4522D79306C6FEDD081D6ADC348025460F5D",
+    "nativeDoorwayVisualOnly": true,
+    "finding": "Modest reduction of lower-doorway branches; remaining brush persists. Weather/light/body pose not attributed.",
+    "reviewerOfActualImage": "Independent Sam; source packet author did not perform a new native visual adjudication"
+  },
+  "portableCLI": {
+    "pythonOptimized": true,
+    "forwardExact": true,
+    "wholeInverseExact": true,
+    "wrongParentRefused": true,
+    "occupiedOutputRefusedUntouched": true
+  },
+  "physicalWalkingVerified": false,
+  "collisionHavokVerified": false,
+  "pickupReadingVerified": false,
+  "cullingPerformanceVerified": false,
+  "audioVerified": false,
+  "fullOpeningVerified": false,
+  "rawNativeAssetsRecordsOrLogsIncluded": false
+}

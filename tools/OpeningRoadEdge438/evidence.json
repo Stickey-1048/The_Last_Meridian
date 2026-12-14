@@ -1,0 +1,45 @@
+{
+  "scope": "SOURCE_REPRODUCER_WITH_SOURCE_ONLY_DEVELOPMENT_RETENTION_NO_NATIVE_VIEW",
+  "parentAddonSHA256": "442F704D8128B4062BF2ADFE5D74F40BF8C47306EF2F19600B1DAD937BE5C4AA",
+  "targetAddonSHA256": "DBAA09F302325441ACEAE91A0FCE7F6CB5AF5696D4F05215D78CDA57B4A0686A",
+  "fullInverseRestoresCompleteParent": true,
+  "acceptedRawParserSHA256": [
+    "7B8B8AB05E596F3C8108B64A68B0428CDEAA6731EA4BC3FBCE782C627C19E094",
+    "85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C"
+  ],
+  "actualPriorNonheaderMajorRecordsPreserved": 183,
+  "newNonheaderMajorRecords": 186,
+  "HEDRCountBefore": 199,
+  "HEDRCountAfter": 202,
+  "newREFRIDs": [
+    "030008B9",
+    "030008BA",
+    "030008BB"
+  ],
+  "nativeBaseOnlyReferenced": "00118F79",
+  "sourceReviewSHA256": "C757CFF392897CB638B403C640BF4F14A17F1D6B9A5181DF252A537236DBBFD6",
+  "sourceReceiptSHA256": "97F139BE1E5CC5BB9FBFDCE7284B8C7AD6A3167701203AB274CD67652B973F51",
+  "sourceModelSHA256": "4248E1B6EFC75073715831E59AB9F24D7012C896A35B113DA5693D2BE64701E9",
+  "sourceMinimumRouteCentrelineGap": 121.07671193430608,
+  "sourcePanelNativeRenderRelationships": 13,
+  "sourceRenderRelationshipContacts": 0,
+  "sourcePanelPairContacts": 0,
+  "sourceProxyNotNativeSupportProof": true,
+  "actualOptimizedPublicLFCLI": [
+    "forward exactDBAA",
+    "inverse exact442F",
+    "wrong parent refuses/no output",
+    "occupied output refuses/preserves bytes"
+  ],
+  "historicalRetained438ManifestSHA256": "FC50C1362108D220179A32EC610EF42C299ABE925FABCA7B680D7553B608AB0C",
+  "parent436ManifestSHA256": "E533A1F5CC9C47B0B4FEA0235C967D23CA33F5002CB12181C12FE7EC1AEC73A4",
+  "actualRetentionResultSHA256": "F3CF4DF7CF7672734859CD49DFCFD8DB45EF4B75DD19170AD92441E63EF0D9D1",
+  "native438Image": null,
+  "nativeDisplayVerified": false,
+  "nativeSupportOrHavokVerified": false,
+  "physicalTraversalVerified": false,
+  "routeControlOrAIUseVerified": false,
+  "saveCompatibilityVerified": false,
+  "audioOrFullOpeningVerified": false,
+  "assetsRawRecordsCompiledScriptsOrTrianglesBundled": false
+}

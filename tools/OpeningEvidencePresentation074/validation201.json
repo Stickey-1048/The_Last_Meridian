@@ -1,0 +1,48 @@
+{
+  "checks": {
+    "PluginOrderReferencesPoseMeshMaterialLiteral198": true,
+    "OwnedRasterOnlyTownLineBoundingRegionChanged": true,
+    "SheriffDividerAndLowerRasterByteExact": true,
+    "ActualFrontFace12TexelInsetCoversEveryNewTownInkPixel": true,
+    "SameDDSHeaderByteCountComplete11MipsOpaque": true
+  },
+  "count": 5,
+  "rasterDifferenceBBox": [
+    94,
+    101,
+    930,
+    191
+  ],
+  "ownedDDS_SHA256": "339A623619B92D8A201BCFBD9843A0388D62288D995DC7AE901D159F05D24731",
+  "noInstalledWrites": true,
+  "retention205": {
+    "current205ManifestSHA256": "161F3D05897EA1653BAD7340DD84AE3686B10450C2B966A4DBC7136CE5CC6C11",
+    "productFilesVerified": 72,
+    "oldOther68FilesUnchanged": true,
+    "changedAddonAndThreeNewSignAssets": {
+      "TLMCommonwealthOpening141.esp": "24D5FA86236A147104783B6F7ECD01C3AFAEBF58BE195008D7B365943CF06089",
+      "Materials/TLM/Signs/MercySheriff184.bgsm": "2102F3A593500DBDB9EDD4CDB738012F1558A3DF996BE7247FE8661D9453B804",
+      "Meshes/TLM/Signs/MercySheriff184.nif": "BC3FCDEEC8E50C1402EB2D6C1AEF0BE718F0A009389C0E1FE79A651D8AB10018",
+      "Textures/TLM/Signs/MercySheriff184_d.dds": "339A623619B92D8A201BCFBD9843A0388D62288D995DC7AE901D159F05D24731"
+    },
+    "preserved195PEX": "16CD437F9EAA66C15CD85AF48C920C74E7129A4918B5C9F0F2F8FE44C825E7E4",
+    "preservedWorld": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+    "profileUnchanged": true,
+    "regularProtection": {
+      "protectedFiles": 555,
+      "changed": [],
+      "addedProtectedFiles": []
+    },
+    "QAandHookOff": true,
+    "gameAndManagerClosed": true,
+    "savedGame": false,
+    "independentNativeVisualAcceptance": true
+  },
+  "publicationScope": "Only owned DDS/raster, code and metadata, actualgameJPEG. No licensed NIF/BGSM/addon/rawstockrecord/geometry bytes.",
+  "initialSourceNativeLegibility": "NOT TESTED",
+  "actual203NativeVisual": {
+    "accepted": true,
+    "scope": "Complete MERCY CROSSING and SHERIFF legible in fixedview; no collision/walking/performance/quest/fullopening pass",
+    "imageSHA256": "2DDF66B772983B8B03E9DFE3F234CF6BDAF8D162DF515EC1A1BA740933CDDBD7"
+  }
+}

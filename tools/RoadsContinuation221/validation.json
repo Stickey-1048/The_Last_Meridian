@@ -1,0 +1,94 @@
+{
+  "scope": "Candidate221 owned source + portable finite footer producer; no native/retention claim",
+  "sourceCanonicalLFSHA256": "D665171089979013E91027F7280C7295688A31F1E0E9FA868EEDD19344F4E94D",
+  "compiledInputRawCRLFSHA256": "E19DE82D6557948DBA342505E94037470D3BA87B21E2764B6B635E36DBBC022B",
+  "canonicalTransform": "CRLF to LF only",
+  "compiledPEXNotIncludedSHA256": "1BF5F3FE01E5365F9AB050E2519FA86364EC2D73DE523B37B528DA6CB7E29F64",
+  "SDKResult": "1 succeeded, 0 failed",
+  "compilerSHA256": "4F7A59BD3ED63253D56911F354A2CF80E4399F5631FCC283A755CB6FF99EF5B5",
+  "focusedTests": {
+    "tests": 8,
+    "pass": 8,
+    "skip": 0,
+    "seconds": 0.537,
+    "scope": "Actual extracted inquiry and unchanged media ownership/cleanup + intact MercyBriefing; Sound.Play/Stop and strict actor eligibility explicitly stubbed",
+    "rerunForFooter227Composition": false
+  },
+  "producerChecks": {
+    "exactForwardSHA256": "F52B7AB214FFAF81A889FB63F08F7A1273BA05C9106494EB48796E0F3F3B4923",
+    "exactInverseSHA256": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+    "wrongParentRefusedNoOutput": true,
+    "existingOutputRefusedUnchanged": true,
+    "manifestTamperRefused": true
+  },
+  "native225": {
+    "behavior": "PASS bounded same-conversation hub access",
+    "presentation": "HOLD technical inheritedA0 footer; source227 prepared, actual settled228 render pending",
+    "candidatePEXSHA256": "1BF5F3FE01E5365F9AB050E2519FA86364EC2D73DE523B37B528DA6CB7E29F64",
+    "candidateMasterSHA256": "F52B7AB214FFAF81A889FB63F08F7A1273BA05C9106494EB48796E0F3F3B4923",
+    "closedLogSHA256": "7563E9E4732E100B464C93EF2C1E52BC8867797C5F9CC467EEAC2B7A120B9A53",
+    "actualHubImageSHA256": "FCD13052FDA18A38A009376EB26D9811D5C1E0B320D3E8E224D59EED61C7746B",
+    "secondActorActivation": false,
+    "leafOrTravelSelected": false,
+    "newAudioOutputCapture": false,
+    "cleanup": "Exact224 restored:72 product/profile6/555 regular unchanged; off/closed",
+    "captureQualification": "First fresh menu frame; persistence of ending glyphs after text animation was not observed. Technical wording independently supports presentation HOLD.",
+    "historicalHoldResolution": "Only new227 footer/actual228 settled rendering clears current presentation hold;225 first-frame evidence unchanged"
+  },
+  "retention226": {
+    "status": "RETAINED_FOR_NARROW_DEVELOPMENT",
+    "manifestSHA256": "9730A72B49C074C4B12B0013B01F1425519F642A85592F6B8432C6F43857F33A",
+    "installationReceiptSHA256": "25A599C1DFDA37F4B4B03C74984846F9886449F9C80E3C53A01840B0CE7D8EA3",
+    "retainedPEXSHA256": "1BF5F3FE01E5365F9AB050E2519FA86364EC2D73DE523B37B528DA6CB7E29F64",
+    "retainedMasterSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "preservedAddonSHA256": "182D92D1A3B047235C8A0CC804F2EE49071C213E81C37AC692C230BA7F8EA94A",
+    "other70FilesUnchanged": true,
+    "productFilesVerified": 72,
+    "profileSixUnchangedExact": true,
+    "regularProtectedFilesUnchanged": 555,
+    "QAandStartupOff": true,
+    "gameAndManagersClosed": true
+  },
+  "filesCanonicalLFSHA256": {
+    "scripts/Source/User/TLM/Act1Walk.psc": "D665171089979013E91027F7280C7295688A31F1E0E9FA868EEDD19344F4E94D",
+    "tools/RoadsContinuation221/apply_footer221.py": "0F0CCEA858070A733F7DB178566A5873333EC6107556C445636792C3239F6B44",
+    "tools/RoadsContinuation221/footer221.json": "BE88CB7506E2C2EB81F289279EE93F407E9B62C55125383D877C76139672C72D",
+    "tools/RoadsContinuation221/inverse_edits221.json": "7F6699DD47E6A77409353D4437B88E026908DD179605DAA386FC25B0441A8F79",
+    "tools/RoadsContinuation221/README.md": "7C7598596A783B08248B46F9FE11E0D638CE0EAF8A312B52334C6C0457BCE416",
+    "tools/RoadsContinuation221/test_roads221.py": "E705EDC6E6C2D01FDBEB04D40F2C8EF9A63669582EFCFE3D9083AFC1E70E076E",
+    "tools/RoadsHub227/apply_footer227.py": "1F5DC2FCB4D00C27D1E5A0B1C64E3842C23D486237BFAF08A9DA220450B3CF76",
+    "tools/RoadsHub227/footer227.json": "578899D694AAD4029500A0BFD0F51E19519A71FA8CBE75CFAC4EF7AC55A3617E"
+  },
+  "hubFooter227": {
+    "parentMasterSHA256": "F52B7AB214FFAF81A889FB63F08F7A1273BA05C9106494EB48796E0F3F3B4923",
+    "composedMasterSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "record": "010008A0 TLM_MSG_MB_Hub",
+    "scope": "Unvoiced footer only; spoken prefix/buttons/other rows literal",
+    "producerCanonicalLFSHA256": "1F5DC2FCB4D00C27D1E5A0B1C64E3842C23D486237BFAF08A9DA220450B3CF76",
+    "manifestCanonicalLFSHA256": "578899D694AAD4029500A0BFD0F51E19519A71FA8CBE75CFAC4EF7AC55A3617E",
+    "privateProducerRawSHA256": "1F5DC2FCB4D00C27D1E5A0B1C64E3842C23D486237BFAF08A9DA220450B3CF76",
+    "canonicalTransform": "CRLF to LF only",
+    "wholeTwoStepInverseExact": true,
+    "newRuntimeCodeOrAssets": false
+  },
+  "native228": {
+    "verdict": "ACCEPT bounded same-conversation hub and settled player-facing footer",
+    "candidatePEXSHA256": "1BF5F3FE01E5365F9AB050E2519FA86364EC2D73DE523B37B528DA6CB7E29F64",
+    "candidateMasterSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "actualSettledImageSHA256": "C96F524C7EAAADDD1664075497E3B7DC56413AF740375CD4018BE39F88091E11",
+    "closedLogSHA256": "48B8BE4FB306E6B481F534315E32796B3F7D074E3A1F458E6EC4E72FD222123C",
+    "settleMillisecondsRecordedByRoot": 14364,
+    "reportCompleteAndNoSecondActivation": true,
+    "questionFooterAndFourButtonsReadable": true,
+    "leafDeferralOrTravelSelected": false,
+    "newAudioQualityOrUniversalLoadClaim": false,
+    "cleanup": "Exact224/72 product/profile6/555 regular unchanged/off/closed"
+  },
+  "selectedDevelopmentEvidence": {
+    "path": "tools/RoadsContinuation221/evidence/road-menu-settled-228.jpg",
+    "SHA256": "C96F524C7EAAADDD1664075497E3B7DC56413AF740375CD4018BE39F88091E11",
+    "bytes": 756233,
+    "kind": "Actual original game capture, copied byte-for-byte; no desktop or source paths visible",
+    "limits": "Information hub only; no leaf/travel/walking/audio-quality proof"
+  }
+}

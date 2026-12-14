@@ -77,12 +77,21 @@ class TheCandidate(unittest.TestCase):
         self.assertEqual(candidate.problems(root, root / "tools/win/mercy-briefing-candidate.json"), [])
 
     def test_this_checkout_is_refused_and_for_the_right_reasons(self):
-        """The Greenwater candidate changed two of the 20 scripts and added three. The a8 manifest must not pass
-        for it, and no compiled script selected by that manifest may be taken for this source's."""
-        said = " | ".join(candidate.problems())
+        """Current source must refuse the frozen20-script a8 manifest; derive its
+        exact extra-script inventory instead of pinning an obsolete successor."""
+        problems = candidate.problems()
+        self.assertTrue(problems, "the frozen a8 source manifest must refuse this checkout")
+        said = " | ".join(problems)
         self.assertIn("Act1Walk.psc is not the source the manifest describes", said)
         self.assertIn("Act1Guide.psc is not the source the manifest describes", said)
-        self.assertIn("only here ['FourFlagsEntry.psc', 'FourFlagsTalk.psc', 'FourFlagsWalk.psc', 'GreenwaterRelief.psc', 'GreenwaterTalk.psc', 'GreenwaterWalk.psc', 'MQ02AQuest.psc', 'MQ02BQuest.psc', 'MQ02CQuest.psc', 'MQ03Quest.psc', 'NightMailTalk.psc', 'NightMailWalk.psc', 'RedHollowTalk.psc', 'RedHollowWalk.psc']", said)
+        frozen = set(self.manifest["sourceTextSha256"])
+        current = {path.name for path in candidate.SCRIPTS.glob("*.psc")}
+        self.assertEqual(frozen - current, set(), "no original manifest script may be missing")
+        extra = sorted(current - frozen)
+        self.assertTrue(extra, "this successor must have scripts beyond frozen a8")
+        prefix = "the scripts in the checkout are not the 20 the manifest names: "
+        self.assertEqual([problem for problem in problems if problem.startswith(prefix)],
+                         [prefix + "only here %s, only in the manifest []" % extra])
         self.assertIn("runtimeSelection", said)
         self.assertNotIn("MercyBriefing.psc is not the source", said)       # that script is a8's, word for word
         self.assertNotIn("earlierManifestsSha256", said)                    # and the four older manifests are as they were

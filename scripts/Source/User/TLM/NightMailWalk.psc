@@ -71,6 +71,19 @@ Group Placed
 	ReferenceAlias Property Alias_HeldStock Auto Const
 EndGroup
 
+Group OpeningPreview
+ bool Property InitialYardOnly = false Auto Const
+ {Opt-in opening-preview configuration only. False preserves the full road.}
+ ReferenceAlias[] Property InitialYardOn Auto Const
+ {Exactly this controller's aliases2 through6, in order. All other aliases remain bound.}
+ Message Property InitialYardTravel Auto Const
+ {Preview-only explicit Travel/Not now prompt; never falls back to greybox copy.}
+ Message Property InitialYardGreeting Auto Const
+ {Preview-only unvoiced introduction. Existing full-road dialogue is unchanged.}
+ Message Property InitialYardBoundary Auto Const
+ {Unvoiced explicit end-of-preview notice. Continue closes it; never travels or hires.}
+EndGroup
+
 Group Speech
 	Message Property SayLockridgeDefault Auto Const
 	Message Property SayLockridgeGateA Auto Const
@@ -315,6 +328,15 @@ int ARRIVE_POLLS = 100 Const
 ; no call into the game between the test and the claim.
 bool doorOpen = false
 bool zonesUp = false
+int initialYardEpoch249 = 0
+Actor initialYardListener249
+
+Event Actor.OnPlayerLoadGame(Actor akSender)
+ If InitialYardOnly && akSender == initialYardListener249
+  initialYardEpoch249 += 1
+ EndIf
+EndEvent
+
 bool talking = false
 int zone = 0
 bool ranSaid = false
@@ -375,6 +397,9 @@ EndFunction
 bool Function SetUp()
 	{Once, at the first travel: the road's quest is running, each placed
 	reference is in the alias of TLM_MQ02A meant for it, and the zones are on.}
+	If InitialYardOnly && (!InitialYardConfiguration249() || !InitialYardUnsettled249(Road()))
+		Return false
+	EndIf
 	If zonesUp
 		Return true
 	EndIf
@@ -395,6 +420,16 @@ bool Function SetUp()
 		EndIf
 		i += 1
 	EndWhile
+	If InitialYardOnly
+		i = 0
+		While i < InitialYardOn.Length
+			ObjectReference previewPiece = InitialYardOn[i].GetReference()
+			If previewPiece
+				previewPiece.EnableNoWait()
+			EndIf
+			i += 1
+		EndWhile
+	Else
 	i = 0
 	While i < ZoneOn.Length
 		ObjectReference thing = ZoneOn[i].GetReference()
@@ -403,6 +438,7 @@ bool Function SetUp()
 		EndIf
 		i += 1
 	EndWhile
+	EndIf
 	zonesUp = true
 	Debug.Trace("TLM_NM: Iron Junction is set up; aliases of TLM_MQ02A left empty: " + unfilled)
 	Return true
@@ -478,6 +514,10 @@ Function Refresh()
 	not seen, so that what shows is never ahead of what is recorded.}
 	TLM:MQ02AQuest river = Road()
 	If !river || !zonesUp
+		Return
+	EndIf
+	If InitialYardOnly
+		; No remote cargo/stamp/board enabling or Billie movement in the opening preview.
 		Return
 	EndIf
 	int mail = river.Mail()
@@ -608,6 +648,10 @@ Function Used(int aiWho)
 EndFunction
 
 Function UsedOnTheRoad(TLM:MQ02AQuest akRiver, int aiWho)
+	If InitialYardOnly
+		InitialYardUsed249(akRiver, aiWho)
+		Return
+	EndIf
 	; Documents and notices that begin nothing.
 	If aiWho == NW_RULES
 		ReadPages(RulesPage1, RulesPage2, RulesPage3, RulesPage4)
@@ -664,6 +708,10 @@ Function Entered(int aiWho)
 	{Called by TLM:NightMailTalk when the player enters a box. The only box is
 	the one under the floors: a player who stepped off an edge is set back on
 	the floor a scene last put them on. Nothing is recorded by it.}
+	If InitialYardOnly
+		; The old interior under-floor recovery trigger is not part of the outdoor preview.
+		Return
+	EndIf
 	If aiWho != NW_FALL || !zonesUp
 		Return
 	EndIf
@@ -738,6 +786,10 @@ EndFunction
 
 Function Travel(TLM:MQ02AQuest akRiver)
 	{The Mercy travel point: the explicit way to Iron Junction, and nothing else.}
+	If InitialYardOnly
+		InitialYardUsed249(akRiver,NW_TRAVEL)
+		Return
+	EndIf
 	If !MainQuestOver()
 		ShowBox(NoteTravelNotYet)
 		Return
@@ -2050,4 +2102,144 @@ bool Function ReportPage(TLM:MQ02AQuest akRiver, Actor akSheriff, Actor akPlayer
 	EndIf
 	int pick = ShowBox(akPage)
 	Return pick == 0 && StillHere(akSheriff, akPlayer) && akRiver.GetStageDone(100) && akRiver.RoadMark() == aiMark
+EndFunction
+
+; ======================================================= optional opening preview
+bool Function InitialYardConfiguration249()
+ If !InitialYardOnly
+  Return true
+ EndIf
+ If !InitialYardTravel || !InitialYardGreeting || !InitialYardBoundary || !InitialYardOn || InitialYardOn.Length != 5
+  Return false
+ EndIf
+ int i = 0
+ While i < 5
+  ReferenceAlias expected = GetAlias(i+2) as ReferenceAlias
+  If !expected || InitialYardOn[i] != expected || !expected.GetReference()
+   Return false
+  EndIf
+  i += 1
+ EndWhile
+ Return true
+EndFunction
+
+bool Function InitialYardUnsettled249(TLM:MQ02AQuest akRiver)
+ Return akRiver && !akRiver.IsCompleted() && !akRiver.GetStageDone(100) && !akRiver.Assigned() && akRiver.Outcome() == NM_NONE && akRiver.Unsettled() && akRiver.Pending() == 0 && akRiver.PendingAtYard() == 0 && akRiver.Train() == NM_TRAIN_YARD && akRiver.StampDecision() == NM_STAMP_NONE && !akRiver.IsStampDelivered() && !akRiver.IsReported()
+EndFunction
+
+bool Function InitialYardOwnerCurrent249(Actor listener,int generation)
+ Return InitialYardOnly && generation == initialYardEpoch249 && listener && listener == initialYardListener249 && Game.GetPlayer() == listener && !listener.IsDead() && !listener.IsDisabled() && !listener.IsInCombat() && generation == initialYardEpoch249 && listener == initialYardListener249
+EndFunction
+
+bool Function InitialYardConversationCurrent249(TLM:MQ02AQuest akRiver,Actor listener,int generation)
+ Return InitialYardOwnerCurrent249(listener,generation) && InitialYardConfiguration249() && InitialYardUnsettled249(akRiver) && akRiver.RoadOpen() && generation == initialYardEpoch249 && listener == initialYardListener249
+EndFunction
+
+Function InitialYardUsed249(TLM:MQ02AQuest akRiver,int aiWho)
+ If !InitialYardConfiguration249() || !InitialYardUnsettled249(akRiver)
+  Return
+ EndIf
+ If aiWho == NW_TRAVEL
+  If !MainQuestOver()
+   Return
+  EndIf
+ ElseIf !akRiver.RoadOpen()
+  Return
+ EndIf
+ Actor listener = Game.GetPlayer()
+ If !listener
+  Return
+ EndIf
+ initialYardEpoch249 += 1
+ int generation = initialYardEpoch249
+ initialYardListener249 = listener
+ If !RegisterForRemoteEvent(listener,"OnPlayerLoadGame")
+  If generation == initialYardEpoch249
+   initialYardListener249 = None
+  EndIf
+  Return
+ EndIf
+ InitialYardConversation249(akRiver,aiWho,listener,generation)
+ UnregisterForRemoteEvent(listener,"OnPlayerLoadGame")
+ If generation == initialYardEpoch249
+  initialYardListener249 = None
+ EndIf
+EndFunction
+
+Function InitialYardConversation249(TLM:MQ02AQuest akRiver,int aiWho,Actor listener,int generation)
+ If aiWho == NW_TRAVEL
+  InitialYardTravel249(akRiver,listener,generation)
+  Return
+ EndIf
+ If !InitialYardConversationCurrent249(akRiver,listener,generation)
+  Return
+ EndIf
+ If aiWho == NW_RULES
+  ReadPages(RulesPage1,RulesPage2,RulesPage3,RulesPage4)
+  Return
+ EndIf
+ Actor previewSpeaker = None
+ If aiWho == NW_LOCKRIDGE
+  If !Alias_Lockridge
+   Return
+  EndIf
+  previewSpeaker = Alias_Lockridge.GetActorReference()
+  If !InitialYardSpeakerCurrent249(akRiver,previewSpeaker)
+   Return
+  EndIf
+  int mark = akRiver.RoadMark()
+  If !Said(InitialYardGreeting)
+   Return
+  EndIf
+  If !InitialYardConversationCurrent249(akRiver,listener,generation) || akRiver.RoadMark() != mark || !InitialYardSpeakerCurrent249(akRiver,previewSpeaker) || generation != initialYardEpoch249 || listener != initialYardListener249
+   Return
+  EndIf
+  ; The player actually found and spoke to the yardmaster. Journal UI only, not assignment.
+  akRiver.SetObjectiveDisplayed(10,false)
+  If !InitialYardConversationCurrent249(akRiver,listener,generation) || akRiver.RoadMark() != mark || !InitialYardSpeakerCurrent249(akRiver,previewSpeaker) || generation != initialYardEpoch249 || listener != initialYardListener249
+   Return
+  EndIf
+  akRiver.SetObjectiveCompleted(10)
+ EndIf
+ ; Every other non-exit control ends at an explicit preview boundary before Resume/Hire/Decide.
+ If aiWho == NW_LOCKRIDGE && !InitialYardSpeakerCurrent249(akRiver,previewSpeaker)
+  Return
+ EndIf
+ If InitialYardConversationCurrent249(akRiver,listener,generation) && generation == initialYardEpoch249 && listener == initialYardListener249
+  ShowBox(InitialYardBoundary)
+ EndIf
+EndFunction
+
+Function InitialYardTravel249(TLM:MQ02AQuest akRiver,Actor listener,int generation)
+ If !InitialYardOwnerCurrent249(listener,generation) || !InitialYardConfiguration249() || !InitialYardUnsettled249(akRiver) || !MainQuestOver()
+  Return
+ EndIf
+ int pick = ShowBox(InitialYardTravel)
+ If pick != 0
+  Return
+ EndIf
+ If !InitialYardOwnerCurrent249(listener,generation) || !InitialYardConfiguration249() || !InitialYardUnsettled249(akRiver) || !MainQuestOver() || generation != initialYardEpoch249 || listener != initialYardListener249
+  Return
+ EndIf
+ ObjectReference yardGate = Piece(Alias_YardArrival)
+ If !yardGate || !SetUp()
+  Return
+ EndIf
+ Refresh()
+ If !InitialYardOwnerCurrent249(listener,generation) || !InitialYardUnsettled249(akRiver) || !MainQuestOver() || Piece(Alias_YardArrival) != yardGate || generation != initialYardEpoch249 || listener != initialYardListener249
+  Return
+ EndIf
+ listener.MoveTo(yardGate)
+ If !Arrived(akRiver,yardGate)
+  Return
+ EndIf
+ If !InitialYardOwnerCurrent249(listener,generation) || !InitialYardUnsettled249(akRiver) || !MainQuestOver() || Piece(Alias_YardArrival) != yardGate || generation != initialYardEpoch249 || listener != initialYardListener249
+  Return
+ EndIf
+ zone = NW_ZONE_YARD
+ akRiver.ArriveAtYard(yardGate)
+EndFunction
+
+bool Function InitialYardSpeakerCurrent249(TLM:MQ02AQuest akRiver,Actor speaker)
+ Return speaker && Alias_Lockridge && akRiver && akRiver.Alias_Lockridge && Alias_Lockridge.GetActorReference() == speaker && akRiver.Alias_Lockridge.GetActorReference() == speaker && akRiver.LockridgeCanSpeak() && akRiver.LockridgeDispatches()
 EndFunction

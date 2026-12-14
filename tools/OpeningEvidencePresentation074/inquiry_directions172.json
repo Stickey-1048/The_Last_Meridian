@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMWorldSlice.esp",
+  "parentSHA256": "8C390153C4A3E9E65511B3A46EA9DB490B0A8D162FD82880704AB5F892FF58EE",
+  "targetSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+  "questFormKey": "000B6B:TLMWorldSlice.esp",
+  "questRuntimeRecordID": "02000B6B",
+  "editorId": "TLM_FirstBrakeInquiry",
+  "beforeRecordSHA256": "FD34BF41AEDDC5E01B4ABB6001467E4B2F838CA303D2FB9328AC4C0A7B6D8E17",
+  "afterRecordSHA256": "1AEF11D2ABBDCD752B277E6879649181C851B7F23F1179834B6945338AA924BE",
+  "objectives": [
+    {
+      "id": 10,
+      "before": "Ask Ada Pike about the railway's brake repairs",
+      "after": "Ask Ada Pike in Mercy Crossing when the railway last bought brake shoes"
+    },
+    {
+      "id": 20,
+      "before": "Tell Pritchard what Ada said",
+      "after": "Return to Pritchard's cabin in Mercy Crossing with Ada's account"
+    }
+  ]
+}

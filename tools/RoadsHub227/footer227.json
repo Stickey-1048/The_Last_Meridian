@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TheLastMeridian.esp",
+  "recordFormKey": "0008A0:TheLastMeridian.esp",
+  "runtimeRecordID": "010008A0",
+  "editorID": "TLM_MSG_MB_Hub",
+  "parentSHA256": "F52B7AB214FFAF81A889FB63F08F7A1273BA05C9106494EB48796E0F3F3B4923",
+  "targetSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+  "beforeRecordSHA256": "ECD5AABC77575876985B903646D78C133447018F3873DA2C3F835510379009B6",
+  "afterRecordSHA256": "DBBB336D311C4D6F77FB960E36C3A01146391755EBFC37D77CDBF6608997BAB2",
+  "oldFooter": "Mercy briefing. Three roads and the qualified Four Flags entry are available.",
+  "newFooter": "Ask about a road. You can decide where to travel afterward."
+}

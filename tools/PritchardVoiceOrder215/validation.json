@@ -1,0 +1,90 @@
+{
+  "scope": "Move-only startup ordering source candidate; native retention pending",
+  "baseSourceCommit": "5fde7f909f155184041ee1797f3f57b616b8b471",
+  "parentSourceCanonicalLFSHA256": "2EF90BD0F666AD66B5A0A11BD70A43835178E761AF2671FC1707D27B9F70104F",
+  "candidateSourceCanonicalLFSHA256": "8F4159484A040062D1EAEF9F2EDE9C46913271A40CB9DA017BC2F85FA5B4F8B4",
+  "privateCompiledSourceRawCRLFSHA256": "3736BFD66B95F7292F31030B0FE01480302A21C04F0D0A1BC31D17247BCCEA8A",
+  "SDKCompileResult": "1 succeeded, 0 failed",
+  "compilerSHA256": "4F7A59BD3ED63253D56911F354A2CF80E4399F5631FCC283A755CB6FF99EF5B5",
+  "rawToCanonicalTransform": "CRLF to LF only; public source exactly equals compiled-source normalization",
+  "testResult": {
+    "tests": 4,
+    "pass": 4,
+    "skip": 0,
+    "seconds": 0.024,
+    "dependencies": "Actual extracted functions; unrelated startup and fixture native-order observation explicitly stubbed",
+    "counterfactual": "Only the original call order restored; previous voice observed at first modeled enable"
+  },
+  "nativeRetention": "RETAINED IN DEVELOPMENT INSTALLATION218",
+  "actual211FailedPredicate": "NOT OBSERVED",
+  "audioQuality": "NOT TESTED",
+  "sourceFilesCanonicalLFSHA256": {
+    "scripts/Source/User/TLM/Act1Walk.psc": "8F4159484A040062D1EAEF9F2EDE9C46913271A40CB9DA017BC2F85FA5B4F8B4",
+    "tools/PritchardVoiceOrder215/test_before_enable.py": "8AEB265EA671AD302DC36A1F9BD33F2697B5FCEA28D4B19902D11308FFF44C9A",
+    "tools/PritchardVoiceOrder215/README.md": "669F255E2BC2B10FC85C95BA52E5C413B457C4DE400144658172837C9C1EB821"
+  },
+  "nativeRun216": {
+    "closedLogSHA256": "93B8B3BA8ABB5FDDE7F1698160081ABD976486D8FFE33771407C638A7D9BDEA1",
+    "independentReview": "ACCEPT narrow development retention",
+    "observedSamples": [
+      {
+        "time": "10:20:50",
+        "phase": "FIRST_HELPER_DISPATCH_PHASE"
+      },
+      {
+        "time": "10:20:51",
+        "phase": "BEFORE_FIRST_ACTIVATION_GUARD"
+      }
+    ],
+    "bothSamples": {
+      "originalActorLocalID": "000910",
+      "originalBaseLocalID": "00083A",
+      "sectionAlias18Match": true,
+      "boundAndActualVoiceLocalID": "000B88",
+      "voiceMatch": true,
+      "disabled": false,
+      "loaded3D": true,
+      "measurement": "Sequential helper-visible reads, not atomic engine first Enable"
+    },
+    "nativeFirstRequestBeforeSetupComplete": true,
+    "setupCompleteTime": "10:20:53",
+    "actualReducedStagedRoute": [
+      "dispatch handover and natural never-met outcome4",
+      "accepted Ada inquiry",
+      "actual Ada account acknowledgement",
+      "completed inquiry and objectives10/20; dispatch0; original aliases"
+    ],
+    "finalAcknowledgementB73Visible": true,
+    "finalButtonChoice": "NOT SELECTED",
+    "roadsRequestedAfterB73": false,
+    "outputCaptureOrASR": false,
+    "physicalWalkingOrFullPrologue": "NOT TESTED",
+    "causeOf211Refusal": "NOT ESTABLISHED",
+    "causeOrCureOf204Hang": "NOT ESTABLISHED",
+    "cleanup": {
+      "baseline205ExactProductFiles": 72,
+      "profileFilesRestored": 6,
+      "regularProtectedFilesUnchanged": 555,
+      "QAandStartupOff": true,
+      "gameAndManagerClosed": true,
+      "noSave": "Root operational no-save record, not an automated save detector"
+    },
+    "selectedGameScreenshot": {
+      "path": "tools/PritchardVoiceOrder215/completed-inquiry216.jpg",
+      "SHA256": "A30D40CDC22C8B28DB7944B102F4A8DF12A9A67505C95B27044B52D798E1AAD0",
+      "scope": "Actual final acknowledgment; no final button selected; not traversal or hearing proof"
+    }
+  },
+  "installation218": {
+    "manifestSHA256": "1C6E5EF9F7CE2783E321009098457FF477071ABAB37BAC04DBEF7263307FC371",
+    "receiptSHA256": "2BEC7A52B77CE1DF91F123DAFD9AFB3697D44103229A5FCA3D9B16BB5A3B08AC",
+    "onlyProductChange": "Scripts/TLM/Act1Walk.pex",
+    "retainedPEXSHA256": "DBB221F4C8CF221F64404D2FB615D731587F871FDEDF2C28F7A9646167AB50AB",
+    "productFilesVerified": 72,
+    "other71ProductFilesUnchanged": true,
+    "profileFilesUnchanged": 6,
+    "regularProtectedFilesUnchanged": 555,
+    "QAandStartupOff": true,
+    "gameAndManagerClosed": true
+  }
+}

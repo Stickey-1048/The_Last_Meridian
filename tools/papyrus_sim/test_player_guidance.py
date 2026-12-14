@@ -14,26 +14,73 @@ class Guidance(unittest.TestCase):
         a.use('MercyTravel',Travel=1);self.assertTrue(self.shown(a,5));self.assertNotIn(10,a.q.done)
         a.use('MercyTravel',Travel=0);self.assertFalse(self.shown(a,5));self.assertTrue(self.shown(a,10))
     def test_muster_rescue_result_and_return_guidance_follow_actual_state(self):
-        a=Hollow(self);a.mouth();a.listen();self.assertTrue(self.shown(a,20))
-        a.use('CageControl',NoWarning=0,Descend=0);self.assertTrue(self.shown(a,30))
-        a.use('Roster');self.assertTrue(self.shown(a,40));a.rescue();self.assertTrue(self.shown(a,50));self.assertEqual(a.g('Mine'),0)
-        a.finish57();self.assertEqual(a.g('Mine'),57);self.assertTrue(self.shown(a,60));a.exit()
+        a=Hollow(self);originals=tuple(a.ref('Miner%02d'%(i+1))for i in range(11))
+        info=json.loads(PLUGIN.read_text());q=next(q for q in info['Quests']if q['EditorId']=='TLM_RH')
+        objectives={o['Index']:o for o in q['Objectives']}
+        def target(index,original):
+            aliases=objectives[index]['TargetAliases'];self.assertEqual(len(aliases),1)
+            self.assertIs(a.w.aliases[aliases[0]].ref,original)
+        a.mouth();a.listen();self.assertTrue(self.shown(a,18));self.assertTrue(self.shown(a,19));self.assertFalse(self.shown(a,20))
+        target(18,a.ref('Roark'));target(19,a.ref('Blevins'));self.assertEqual(a.g('Mine'),0)
+        a.use('CageControl',NoWarning=0,Descend=0);self.assertTrue(self.shown(a,30));target(30,a.ref('Roster'))
+        a.use('Roster');self.assertTrue(self.shown(a,40));target(40,a.ref('BelowControl'))
+        a.rescue();self.assertTrue(self.shown(a,35));self.assertFalse(self.shown(a,50));target(35,a.ref('Gallery'));self.assertEqual(a.g('Mine'),0)
+        self.assertEqual(a.g('Survivors'),11);self.assertEqual(a.g('ObservedDeaths'),0)
+        # Sending the shift up stays below. Return alone is a separate real choice.
+        a.use('BelowControl',HoistBelow=1);self.assertTrue(self.shown(a,50));target(50,a.ref('Resolve'))
+        self.assertEqual(a.s.player.pos,a.ref('CageSurface').pos);self.assertIs(a.s.player.cell,a.ref('CageSurface').cell)
+        a.finish57();self.assertEqual(a.g('Mine'),57);self.assertTrue(self.shown(a,60));target(60,a.ref('Exit'));a.exit()
         self.assertFalse(any(self.shown(a,n) for n in (5,10,20,30,40,50,55,60,80)))
+        self.assertFalse(any(self.shown(a,n)for n in (15,18,19,35,36,45,70,85,86)));self.assertTrue(self.shown(a,90))
+        target(90,a.s.placed['TLM_REF_A1_Pritchard'])
         self.assertTrue(any('Tell Sheriff Pritchard' in x for x in a.s.notifications))
+        for i,original in enumerate(originals):
+            self.assertIs(a.s.invoke('TLM_MQ02C','Miner',[i]),original);self.assertFalse(original.dead)
     def test_partial_rescue_has_retry_target_and_no_invented_completion(self):
         a=Hollow(self);a.below();old=a.s.n_objectreference_moveto
+        originals=tuple(a.ref('Miner%02d'%(i+1))for i in range(11))
+        info=json.loads(PLUGIN.read_text());q=next(q for q in info['Quests']if q['EditorId']=='TLM_RH')
+        objectives={o['Index']:o for o in q['Objectives']}
+        targetAliases=objectives[40]['TargetAliases'];self.assertEqual(len(targetAliases),1)
+        self.assertIs(a.w.aliases[targetAliases[0]].ref,a.ref('BelowControl'))
         def refuse_one_surface(ref,ctx,*args):
             if ref is a.ref('Miner06') and args[0] is a.ref('Surface06'):return None
             return old(ref,ctx,*args)
         a.s.n_objectreference_moveto=refuse_one_surface
         a.rescue();self.assertEqual(a.g('MinePending'),2);self.assertEqual(a.g('Mine'),0)
-        self.assertTrue(self.shown(a,20));self.assertFalse(self.shown(a,60));self.assertEqual(a.s.invoke('TLM_MQ02C','SafeCount',[a.walk.props['surfaceslots']]),5)
-        a.s.n_objectreference_moveto=old;a.use('CageControl',PendingRescue=0,Rescue=0);self.assertTrue(self.shown(a,50));self.assertEqual(a.g('Mine'),0)
+        self.assertTrue(self.shown(a,40));self.assertFalse(self.shown(a,20));self.assertFalse(self.shown(a,60));self.assertEqual(a.s.invoke('TLM_MQ02C','SafeCount',[a.walk.props['surfaceslots']]),5)
+        self.assertEqual(a.g('Survivors'),0);self.assertEqual(a.g('ObservedDeaths'),0)
+        # Retry from the actual below control and explicitly ride with the miners.
+        a.s.n_objectreference_moveto=old;a.use('BelowControl',HoistBelow=3,Rescue=0);self.assertTrue(self.shown(a,50));self.assertEqual(a.g('Mine'),0)
+        self.assertEqual(a.g('MinePending'),0);self.assertEqual(a.g('Survivors'),11);self.assertEqual(a.g('ObservedDeaths'),0)
+        self.assertEqual(a.s.invoke('TLM_MQ02C','SafeCount',[a.walk.props['surfaceslots']]),11)
+        targetAliases=objectives[50]['TargetAliases'];self.assertEqual(len(targetAliases),1)
+        self.assertIs(a.w.aliases[targetAliases[0]].ref,a.ref('Resolve'))
+        self.assertEqual(a.s.player.pos,a.ref('CageSurface').pos);self.assertIs(a.s.player.cell,a.ref('CageSurface').cell)
+        for i,original in enumerate(originals):
+            self.assertIs(a.s.invoke('TLM_MQ02C','Miner',[i]),original);self.assertFalse(original.dead)
     def test_return_alone_does_not_claim_rescue_or_result(self):
         a=Hollow(self);a.below();a.use('BelowControl',HoistBelow=1)
         self.assertTrue(self.shown(a,20));self.assertEqual(a.g('Survivors'),0);self.assertEqual(a.g('Mine'),0)
     def test_gallery_has_actual_return_control_target(self):
-        a=Hollow(self);a.below();a.use('Gallery',StageTravel=0);self.assertTrue(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        a=Hollow(self);a.below();a.use('Gallery',StageTravel=0)
+        self.assertTrue(self.shown(a,36));self.assertFalse(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        info=json.loads(PLUGIN.read_text());quest=next(q for q in info['Quests'] if q['EditorId']=='TLM_RH')
+        objectives={o['Index']:o for o in quest['Objectives']}
+        for index,name in ((36,'Dorn'),(80,'FromGallery')):
+            target=objectives[index]['TargetAliases']
+            self.assertEqual(len(target),1)
+            self.assertIs(a.w.aliases[target[0]].ref,a.ref(name))
+        self.assertIn('Return to the Nine level',objectives[80]['Text'])
+        self.assertIn('take the hoist up',objectives[80]['Text'])
+        a.use('Dorn',dorn_door=2)
+        self.assertFalse(self.shown(a,36));self.assertTrue(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        self.assertEqual(a.g('Mine'),0);self.assertEqual(a.g('Survivors'),0)
+        a.use('FromGallery',StageTravel=0)
+        self.assertEqual(a.s.player.pos,a.ref('CageBelow').pos)
+        self.assertIs(a.s.player.cell,a.ref('CageBelow').cell)
+        self.assertFalse(self.shown(a,80));self.assertFalse(self.shown(a,60))
+        self.assertEqual(a.g('Mine'),0);self.assertEqual(a.g('Survivors'),0)
     def test_blast_result_below_directs_return_alone_not_another_rescue(self):
         a=Hollow(self);a.below();a.use('Gallery',StageTravel=0);a.use('Dorn',dorn_door=2)
         a.use('FromGallery',StageTravel=0);a.rescue();a.use('CageControl',Descend=0);a.use('BreakControl',Blast=0)

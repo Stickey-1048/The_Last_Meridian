@@ -1,0 +1,28 @@
+{
+  "scope": "Two journal objective captions only; no native/game/UI/install/compile/audio/guard changes",
+  "baseSourceCommit": "21d876c9b8185493c6b70459d61e25caf8c27b20",
+  "approvedProduct152ManifestSHA256": "169D15B75029843B01CE20C4E37C3EA88E732AF2AB15FD280C1983477F372714",
+  "parentWorldSHA256": "8C390153C4A3E9E65511B3A46EA9DB490B0A8D162FD82880704AB5F892FF58EE",
+  "candidateWorldSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+  "changedRecordIDs": [
+    "02000B6B"
+  ],
+  "changedSubrecordsOnly": [
+    "objective10.NNAM",
+    "objective20.NNAM"
+  ],
+  "aliasesTargetsFlagsVMADStagesAllOtherRecordsPreserved": true,
+  "exactFullInverse": true,
+  "cliForward": 0,
+  "cliInverse": 0,
+  "wrongInputRefusedNoOutput": true,
+  "existingOutputRefusedUnchanged": true,
+  "audioAndPEXChanges": false,
+  "sourceHashBasis": "Canonical Git LF",
+  "sourceFilesSHA256": {
+    "apply_inquiry_directions172.py": "4DAB08D733A60C298DFB8F7849EBBDEA6FE1EE98EDF14A7D6E471DEC5A58054F",
+    "inquiry_directions172.json": "23D092B634CBD70A715EE0C74738EAF38EA0992A4DE9127790E0FB0D860F6C3E"
+  },
+  "nativeAcceptance": null,
+  "aggregateSuiteClaim": false
+}

@@ -1,0 +1,32 @@
+{
+  "scope": "Normal-Python bounded producer reproduction; no optimized/general/native/install test",
+  "parent117SHA256": "C871118AF938284390BDB6132BB8CF9D869C296E8A0FCCDD7FB766AF1842DC84",
+  "candidate120SHA256": "2AED06905F65BDC4C566B90A2ECDFF6298D1870B9ED3E10AC09AB716C6F5D052",
+  "beforeBytes": 676941,
+  "afterBytes": 677264,
+  "forwardExact": true,
+  "inverseExact": true,
+  "wrongInputRefusedBeforeOutput": true,
+  "wrongManifestRefused": true,
+  "existingOutputUnchanged": true,
+  "cliExitCodes": {
+    "forward": 0,
+    "inverse": 0,
+    "wrongInput": 2,
+    "existingOutput": 2
+  },
+  "sourceFixturesUnchanged": true,
+  "earlierSourceChainUntouched": true,
+  "producerSourceSHA256": "2F4921F6D7623F86A045C4D07FFA206B6DD4FBD40A2A57B83DA922AC6B01FA45",
+  "producerManifestRawSHA256": "A573B983C5337D27EAFCD674C8129F3F9AB2764E8EDB4D4AC3BC1EAAB56EF4B1",
+  "boundedSourceChanges": [
+    "Explicit UTF8 manifest read",
+    "Complete inverse check before exclusive creation"
+  ],
+  "manifestOwnedValuesUnchanged": true,
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_supplies120.py": "8313087ED1555D2CD4502407617B9E57E698AD3DE3C16A2759F9EDA33ED91AF5",
+    "supplies120.json": "A5BE18D209DC0492F2506733FE22608807B3F254D485E554BB6FAF9090B3433A"
+  }
+}

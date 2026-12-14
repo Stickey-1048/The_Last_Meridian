@@ -470,7 +470,7 @@ class TheFiveRoads(unittest.TestCase):
     # in the native run 029; NOT seen from here): the main quest's stage 31 and the caravan saved (1).
     # The script says the same of itself (Act1Walk.psc, the end of CallSheriffHelp). The logic model
     # has no event for this road, so the person's step is taken by hand and the model is not asked.
-    HELP_DONE = "The Cutters have left. Take Gantt's dispatch to Pritchard in Mercy."
+    HELP_DONE = "The Cutters have left the wagon. Pritchard returns to his cabin in Mercy Crossing. Take Gantt's dispatch there."
     HELP_NOT_DONE = ("Pritchard cannot reach the wagon from here.", "The road isn't clear enough to call Pritchard.",
                      "Pritchard couldn't complete his approach.", "The wagon is still held.",
                      "The Cutters haven't all left the wagon.")
@@ -520,8 +520,10 @@ class TheFiveRoads(unittest.TestCase):
     def test_a_broken_help_road_is_caught(self):
         # In each of these TalkDunmore is as it was, so the pairing is proven and the person plays;
         # it is the outcome that is wrong, and the contract above that says so.
-        saved = (' TLM_MQ01.SetStage(31)\n If Outcome() == OUT_SAVED\n  Debug.Notification("The Cutters have left.',
-                 ' If Outcome() == OUT_SAVED\n  Debug.Notification("The Cutters have left.')
+        # The unique authority statement precedes the current two return-status messages.
+        # Match that boundary, not an obsolete notification/indentation pattern.
+        saved = (' TLM_MQ01.SetStage(31)\n If Outcome() == OUT_SAVED\n',
+                 ' If Outcome() == OUT_SAVED\n')
         fight = (saved[0], saved[0].replace("SetStage(31)", "SetStage(37)"))
         unwarned = (" int acknowledged = ShowLine(SaySheriffWarning)\n", " int acknowledged = 0\n")
         for name, change, wrong in (
@@ -532,8 +534,12 @@ class TheFiveRoads(unittest.TestCase):
                 got = self.call_for_help(scripts_with(change))
                 for what, value in wrong.items():
                     self.assertEqual(got[what], value, what)
-                with self.assertRaises(AssertionError):
+                with self.assertRaises(AssertionError) as rejected:
                     self.assert_help_contract(got)
+                if name == "the sheriff's warning is never shown":
+                    self.assertIn("SheriffWarning", str(rejected.exception))
+                else:
+                    self.assertIn("the main quest's stage 31 is not set", str(rejected.exception))
 
     def test_no_road_shares_a_button(self):
         self.assertEqual(sorted(ROADS.values()), [0, 1, 2, 3, 4])

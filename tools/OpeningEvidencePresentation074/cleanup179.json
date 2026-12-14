@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "parent178AddonSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+  "candidate179SHA256": "1502832EB3A7618AC25EBAA6D12DD889DB221CAF405493E5A9A46EAD431703E3",
+  "releaseMeshIds": [
+    176306026
+  ],
+  "releasedMembers": {
+    "001C93E7": 176306026
+  },
+  "targets": {
+    "001C93E7": {
+      "rawSHA256": "19EF7FCCC4B2117A8520C4EA1B949E4EB2669780C7C039038B62C6B8FB1E45BF",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "overrideSHA256": "84F3C9CD7EDE58A599B0BB94E2FE02398561CDC9198567E7B11080940690EBC0"
+    }
+  }
+}

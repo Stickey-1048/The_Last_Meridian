@@ -1,0 +1,48 @@
+{
+  "verdict": "Mechanical round trip accepted; visual release and candidate retention HOLD",
+  "testDate": "2026-12-05",
+  "candidateRetained": false,
+  "candidateAddonSHA256": "5F11CDFD6A6EBED7CB476D6396AE258483C7BFC0147F391E90920F5DDB58A792",
+  "restoredManifestSHA256": "9920A696E276151AF741E617EE39B3C246DD8BC7D66352FC95DAD045F023918A",
+  "closedLogSHA256": "465E8C4A6990E3C5FC3859D57E0CA8FE3A7F9B6AC8E77F3DB389B0415394ED09",
+  "independentActualReviewSHA256": "E32CD4CA3F08CC1EF75BDC1AF2B2C6BE1855D4B52056CDCED98A022E3A660603",
+  "actualMechanics": [
+    "Earned dispatch delivery, Ada account and completed report",
+    "Observed actual Rail information leaf before explicit travel",
+    "Ordinary original outward travel control activated within122.198units",
+    "Actual destination10 without100, assignment, outcome or report",
+    "Ordinary original exit activated within137.724units, real Leave for Mercy choice",
+    "Returned to current Mercy cabin; rail10true/100false/outcome0/reportfalse"
+  ],
+  "visualFailure": "Actual destination has a blank gray background and black character silhouette. A floor-only prototype is not accepted as a finished outdoor yard.",
+  "preservation": {
+    "restoredBuild": "Development236",
+    "productFiles": 72,
+    "other71Unchanged": true,
+    "privateProfileFiles": 6,
+    "selectedRegularFilesUnchanged": 555,
+    "protectedAdditions": 0,
+    "temporaryQAandStartupOff": true,
+    "gameAndManagerClosed": true
+  },
+  "limits": [
+    "Scripted staging, not physical walking",
+    "No new acting, audio, lipsync, job, train, crafting or general performance pass",
+    "No universal crash fix or complete opening acceptance",
+    "Private candidate producer/helper and raw runtime logs are not part of this evidence-only publication"
+  ],
+  "images": [
+    {
+      "file": "meridian-rail-information-245-20261205.jpg",
+      "SHA256": "F6F90325BA175A86A532006F0A533D39176981F7A405D91920741E59019C5915"
+    },
+    {
+      "file": "meridian-rail-yard-blank-background-245-20261205.jpg",
+      "SHA256": "830020893C42631E7C0CB16129ABE3891A4E85894138FD380CF1DE853A49DDD5"
+    },
+    {
+      "file": "meridian-rail-return-unsettled-245-20261205.jpg",
+      "SHA256": "276A8221A496FCDBA6003A55F5E02F2939693F2602E9AC2CA7B70BF4A1DF1473"
+    }
+  ]
+}

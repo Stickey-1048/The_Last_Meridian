@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "trial": 237,
+  "status": "NARROW_NATIVE_UI_ACCEPTED_RETAINED236",
+  "sourcePublicationBaseCommit": "639e371fb2af507a28a2b1b130e0ad88dea63e63",
+  "candidateAddonSHA256": "76651536485A22F414918E223B31A0A3906862E956BAB1BE811C9387B97B4F3B",
+  "closedLogSHA256": "EC9B09EA73E83170B09CAA24EC76907A626CE3E84A837E64C99DA1F5E47D590D",
+  "independentActualReviewSHA256": "D15796955B75E23206838C60E7A8E9999A33DE5F1DC31A7FD21A11D88C5BB6D0",
+  "image": {
+    "file": "meridian-workshop-weapons-menu-237-20261205.jpg",
+    "sha256": "21E8E5432A9590FDB77963EDB469B3EE87E5B4E86D75D73F210C18988D0C051D",
+    "bytes": 242839,
+    "width": 2880,
+    "height": 1620,
+    "exifPresent": false,
+    "unalteredGameOnly": true
+  },
+  "pickup": {
+    "originalReference": "000900:TLMWorldSlice.esp",
+    "baseWeapon": "000CE97D:Fallout4.esm",
+    "ordinaryActivateReturned": true,
+    "inventoryBefore": 0,
+    "inventoryAfter": 1,
+    "actualReach": 133.041214,
+    "reachLimit": 160,
+    "naturalMain15": true,
+    "helperAddItemOrEquip": false,
+    "normalProductAmmoRewardUnchanged": 6
+  },
+  "naturalTown": {
+    "main40": true,
+    "main34": true,
+    "caravanOutcome": 4,
+    "originalCutters": 4,
+    "allLivingDisabledNoncombat": true
+  },
+  "bench": {
+    "originalReference": "000B15:TLMWorldSlice.esp",
+    "nativeBase": "0017E787:Fallout4.esm",
+    "sourceEntry": [
+      -87921.4453125,
+      71535.9921875,
+      7742.626953125
+    ],
+    "actualLanding": [
+      -87921.445313,
+      71535.992188,
+      7743.099609
+    ],
+    "landingTolerance": 4,
+    "actualBenchDistance": 16.082754,
+    "stageAnchor": "000804:TLMWorldSlice.esp",
+    "ordinaryActivateCalls": 1,
+    "defaultProcessingOnly": false,
+    "activateReturned": true,
+    "originalBenchUseEventObserved": true,
+    "renderedStockWeaponsUI": true,
+    "visibleInventoryWeapon": "Snubnosed .44 Pistol",
+    "menuModeDiagnosticWasFalse": true,
+    "settledFrameMillisecondsAfterFirstObservedUI": 21564
+  },
+  "actionsNotPerformed": [
+    "craft",
+    "scrap",
+    "modify",
+    "rename",
+    "save"
+  ],
+  "exitControls": {
+    "tabAttemptVisiblyExited": false,
+    "passed": false,
+    "normalCloseWithoutSave": true
+  },
+  "cleanup": {
+    "restoredManifestSHA256": "9730A72B49C074C4B12B0013B01F1425519F642A85592F6B8432C6F43857F33A",
+    "productFilesVerified": 72,
+    "profileFilesRestored": 6,
+    "regularProtectedFilesUnchanged": 555,
+    "ownBatchRemoved": true,
+    "qaAndStartupOff": true,
+    "gameAndManagersClosed": true
+  },
+  "retention236Applied": true,
+  "limits": [
+    "scripted staging, not physical walking",
+    "no craft transaction or menu-exit pass",
+    "no universal animation/contact/collision/navmesh/performance guarantee",
+    "no full opening, prologue or audio claim",
+    "no inferred universal cause for prior origin-only landing"
+  ],
+  "retention236": {
+    "manifestSHA256": "9920A696E276151AF741E617EE39B3C246DD8BC7D66352FC95DAD045F023918A",
+    "resultSHA256": "A9CEE35CF2B86D5527B8249B62C00BEA651124178326966BD67163C7957B0416",
+    "onlyAddonChanged": "TLMCommonwealthOpening141.esp",
+    "candidateAddonSHA256": "76651536485A22F414918E223B31A0A3906862E956BAB1BE811C9387B97B4F3B",
+    "productFilesVerified": 72,
+    "other71FilesUnchanged": true,
+    "profileSixUnchangedExact": true,
+    "regularProtectedFilesUnchanged": 555,
+    "addedProtectedFiles": [],
+    "qaAndStartupOff": true,
+    "gameAndManagersClosed": true,
+    "nativeStagedCraftUIOnlyPhysicalWalkingIncomplete": true
+  }
+}

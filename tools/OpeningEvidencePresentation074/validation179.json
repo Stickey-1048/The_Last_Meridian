@@ -1,0 +1,58 @@
+{
+  "status": "Retained as development182 after independent native181 localized visual acceptance",
+  "parent178AddonSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+  "candidateSHA256": "1502832EB3A7618AC25EBAA6D12DD889DB221CAF405493E5A9A46EAD431703E3",
+  "wholeInverseSHA256": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833",
+  "disabledReferences": [
+    "001C93E7"
+  ],
+  "releasedMeshIds": [
+    176306026
+  ],
+  "releasedPairCount": 1,
+  "XCRI": "37meshes106pairs -> 36meshes105pairs; retained order and bytes literal",
+  "allOtherCELLSubrecordsAndFlagsLiteral": true,
+  "allOldRecordsExceptHeaderCELLAndParentPathsLiteral": true,
+  "header": "count140 -> 141; next896 unchanged; no new own IDs",
+  "flagOnlyNativeOverride": true,
+  "wholeInverseExact": true,
+  "no160or168PayloadCombined": true,
+  "preserved": "All accepted176 six-vine/two-group cleanup, FEgroup883756055 enabled/literal, current172 journal world and all other product files. Addon-only candidate; rollback to178 addon234C, never whole152.",
+  "noStockMeshTextureTerrainOrRawNativeRecordInSourcePacket": true,
+  "producerFocusedChecks": {
+    "oldGroupMetadataExceptMechanicalSizesLiteral": true,
+    "allOldNonheaderNonCELLRecordsAndPathsLiteral": true,
+    "wholeInverseExact": true,
+    "wrongInputRefused": true,
+    "wrongDirectionRefused": true,
+    "wrongManifestRefused": true,
+    "inverseRequiresPinnedOriginal": true,
+    "portableForwardAfterInverseBeforeWriteExact": true,
+    "existingOutputRefusedUntouched": true
+  },
+  "nativeVisualAcceptance": {
+    "image": "docs/development/images/meridian-porch-clearance-181.jpg",
+    "imageSHA256": "B3AB9F2E1795CD4FAB5C20222D4391C68EB529D4F29432171B0207898C06A488",
+    "independentReview": "Large central-right curtain removed; roof/post/bench/supplies/woodland/ground remain. Limited fixed-view art acceptance; no collision/walking/performance/full-opening pass."
+  },
+  "retention182": {
+    "current182ManifestSHA256": "B41CE5FA7EAE52BE75EB348545DE9A2777A2E4F3BF750CE760DDDB35E00E83F3",
+    "changedFile": "TLMCommonwealthOpening141.esp",
+    "changedFileSHA256": "1502832EB3A7618AC25EBAA6D12DD889DB221CAF405493E5A9A46EAD431703E3",
+    "productFilesVerified": 69,
+    "other68FilesUnchanged": true,
+    "profileUnchanged": true,
+    "regularProtection": {
+      "protectedFiles": 555,
+      "changed": [],
+      "addedProtectedFiles": []
+    },
+    "QAandHookOff": true,
+    "gameAndManagerClosed": true,
+    "savedGame": false,
+    "narrowNativeVisualAccepted": true,
+    "sourceReviewSHA256": "BE357258A2797AE8F40E8DA99C72E1390679E36036F07C8BCF153E000D3DA9D6",
+    "nativeReviewSHA256": "A0A6C2B182CC7BCC41E96A1AE9B7A0EA840E78DC138634DE40FDFFC39135CC9E"
+  },
+  "safePacketExcludes": "No private addon binaries, raw native records, stock geometry, meshes, textures, saves, or audio. Recipe derives native override on user PC."
+}

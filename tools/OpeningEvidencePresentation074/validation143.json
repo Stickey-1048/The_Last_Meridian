@@ -1,0 +1,37 @@
+{
+  "scope": "Exact sparse owned source reproduction; no game/install/asset export",
+  "parent123SHA256": "2AED06905F65BDC4C566B90A2ECDFF6298D1870B9ED3E10AC09AB716C6F5D052",
+  "candidate136SHA256": "DD9249059272537CC03A7D19FA959504E0BD6D04A2ABD287F422D5A5CBE2754B",
+  "beforeBytes": 677264,
+  "afterBytes": 677281,
+  "forwardExact": true,
+  "inverseExact": true,
+  "LANDChangedHeightBytes": 19,
+  "LANDChangedNormalBytes": 103,
+  "ownedPoseRecords": 19,
+  "allOtherRecordsAndPathsLiteral": true,
+  "headerRecordCountUnchanged": true,
+  "sourceFixturesUnchanged": true,
+  "cliExitCodes": {
+    "forward": 0,
+    "inverse": 0,
+    "wrongInput": 2,
+    "existingOutput": 2
+  },
+  "wrongInputCreatedNoOutput": true,
+  "existingOutputUnchanged": true,
+  "sparseBoundsAndPoseMaskTamperRefused": true,
+  "sourceHashBasis": "Canonical Git LF bytes",
+  "sourceFilesSHA256": {
+    "apply_shelf136.py": "2400F5E4BA97263096C466F7BBE0290F122D441360D67A6C4C5D9C10E3D604B9",
+    "shelf136.json": "5AD8F44B1C14E0230F21C47C198B5D23C8387C150F575C386E06874C885CE9A4"
+  },
+  "developmentImage": {
+    "path": "docs/development/images/meridian-gantt-shelf-141.jpg",
+    "bytes": 833687,
+    "sha256": "74972BBB61466FECB0EB3176AADE0563405D04B8F32E96C7835370FF2B0A6BA1"
+  },
+  "zlibRuntimeVersion": "1.3.2",
+  "compressionCompatibility": "Exact full record/output hashes required; differing compressed bytes refused before write",
+  "entirePrior025Through120And136ChainReproduced": true
+}

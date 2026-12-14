@@ -190,7 +190,11 @@ class MineRoutes(unittest.TestCase):
         a.rescue();self.assertEqual(a.g('MinePending'),2);self.assertEqual(a.g('Mine'),0)
         first=a.ref('Miner01').pos;a.wait(700);self.assertEqual(a.g('Mine'),0)
         a.refuse.clear();a.use('BelowControl',HoistBelow=0,Rescue=0);self.assertEqual(a.g('Survivors'),11)
-        self.assertNotEqual(first,a.ref('Miner01').pos);self.assertEqual(a.g('MinePending'),0)
+        self.assertEqual(first,a.ref('Miner01').pos)
+        self.assertEqual(a.ref('Miner06').pos,a.ref('Surface06').pos)
+        self.assertEqual(a.v('minerFates')[5],3)
+        self.assertEqual(a.v('minerFates'),[3]*11)
+        self.assertEqual(a.g('MinePending'),0)
     def test_missing_or_disabled_miner_is_not_death_or_success(self):
         for missing in (False,True):
             a=Hollow(self);a.below()
@@ -307,7 +311,10 @@ class CustodyAndReports(unittest.TestCase):
     def test_player_dies_during_rescue_effect_stops_remaining_moves(self):
         a=Hollow(self);a.below();key=('moveto',a.s._whom(a.ref('Miner03')))
         a.before[key]=lambda:setattr(a.s.player,'dead',True)
-        a.rescue();self.assertEqual(a.g('ShiftSaved'),0);self.assertEqual(a.g('MinePending'),2)
+        # Ride with the group: send-only has an additional between-batch Near/Ready guard.
+        a.use('BelowControl',HoistBelow=3,Rescue=0)
+        self.assertIn(key,a.calls);self.assertTrue(a.s.player.dead)
+        self.assertEqual(a.g('ShiftSaved'),0);self.assertEqual(a.g('MinePending'),2)
         self.assertNotIn(('moveto',a.s._whom(a.ref('Miner04'))),a.calls)
         a.s.player.dead=False;a.before.clear();a.rescue();self.assertEqual(a.g('Survivors'),11)
 

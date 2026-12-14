@@ -24,6 +24,7 @@ import unittest
 from pathlib import Path
 
 from sim import FRAME, Actor, Session, SimError, run_scenario
+from recorded_fixtures301 import scenario12_inputs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -119,8 +120,9 @@ class ReplaysOfGameRuns(unittest.TestCase):
             plugin = plugin_with(run.get("plugin_fault"))
             for number, want in sorted(run["scenarios"].items()):
                 with self.subTest(run=run["name"], scenario=number):
+                    replay_plugin,replay_vanilla = scenario12_inputs(run["commit"],plugin,VANILLA) if int(number)==12 else (plugin,VANILLA)
                     if run["how"] == "console":
-                        s = Session(folder, plugin, VANILLA, NATIVES, older_scripts=True)
+                        s = Session(folder, replay_plugin, replay_vanilla, NATIVES, older_scripts=True)
                         s.enter_game()
                         s.run(20.0)
                         s.console_cqf("TLM_Core", "RunSelfTest", [])
@@ -128,7 +130,7 @@ class ReplaysOfGameRuns(unittest.TestCase):
                     else:
                         # The game overlapped two handlers here. The ordinary mode cannot.
                         frame = FRAME if want.get("stand_in_mode") == "calls take a frame" else 0.0
-                        s = run_scenario(int(number), folder, plugin, VANILLA, NATIVES, until=400.0, older_scripts=True,
+                        s = run_scenario(int(number), folder, replay_plugin, replay_vanilla, NATIVES, until=400.0, older_scripts=True,
                                          native_delay=frame)
                     got = summary(s)
                     # Lines that depended on the pace of that session, with the reason for each.
@@ -567,6 +569,52 @@ class RulesAboutActors(unittest.TestCase):
         self.s.run(self.s.now)
         self.assertTrue(th.done)
         self.assertEqual(self.s.n_objectreference_getdistance(marker, None, self.s.player), 2000.0)
+
+
+
+
+class VersionedRecordedScenario12(unittest.TestCase):
+    """Recorded42 uses its own actual producer; current43 remains a separate contract."""
+    def replay(self, run, plugin, vanilla):
+        folder = scripts_at(run.get("scripts_commit", run["commit"]), self)
+        session = run_scenario(12, folder, plugin, vanilla, NATIVES, until=400.0, older_scripts=True)
+        self.assertEqual([l for l in session.papyrus_log if l.startswith("error:")], [])
+        return summary(session)
+
+    def test_three_recorded_42_rows_use_matching_producer(self):
+        need_build(self)
+        rows = [r for r in GAME_RUNS if r["commit"] in ("3b28aae", "9713676") and "12" in r["scenarios"]]
+        self.assertEqual(len(rows), 3)
+        for run in rows:
+            with self.subTest(run=run["name"]):
+                plugin, vanilla = scenario12_inputs(run["commit"], PLUGIN, VANILLA)
+                self.assertNotEqual(plugin, PLUGIN)
+                got = self.replay(run, plugin, vanilla)
+                want = run["scenarios"]["12"]
+                self.assertEqual((got["passed"], got["failed"]), (42, 0))
+                for key in ("passed", "failed", "result_line", "ends_by_itself", "main_stage_events", "side_stage_events"):
+                    self.assertEqual(got[key], want[key])
+
+    def test_current_43_and_unselected_replay_inputs_are_unchanged(self):
+        need_build(self)
+        self.assertEqual(scenario12_inputs("current", PLUGIN, VANILLA), (PLUGIN, VANILLA))
+        self.assertEqual(scenario12_inputs("2675a33", PLUGIN, VANILLA), (PLUGIN, VANILLA))
+        got = summary(run_scenario(12, SCRIPTS, PLUGIN, VANILLA, NATIVES, until=600.0))
+        self.assertEqual((got["passed"], got["failed"], got["ends_by_itself"]), (43, 0, True))
+
+    def test_wrong_current_fixture_is_rejected_by_exact_recorded_marshal_check(self):
+        need_build(self)
+        run = next(r for r in GAME_RUNS if r["commit"] == "9713676")
+        got = self.replay(run, PLUGIN, VANILLA)
+        self.assertEqual((got["passed"], got["failed"]), (41, 1))
+        self.assertEqual(got["first_failure"], "act1: the marshal is dead when the section has been set up (the plugin places him dead): expected true, was false")
+
+    def test_changed_historical_producer_tree_is_refused(self):
+        from unittest.mock import patch
+        import recorded_fixtures301 as fixture
+        with patch.dict(fixture.TREES, {"tools/PluginBuilder": "0" * 40}):
+            with self.assertRaisesRegex(AssertionError, "Recorded fixture producer tree differs"):
+                fixture.scenario12_inputs("3b28aae", PLUGIN, VANILLA)
 
 
 if __name__ == "__main__":

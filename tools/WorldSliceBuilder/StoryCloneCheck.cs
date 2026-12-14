@@ -7,7 +7,8 @@ using System.Text.Json;
 
 // GREENWATER-STORY-001. The exterior builder needs the game's own master, which is not in the repository or in
 // the cloud. This runs ONLY its story-cloning step (WorldStory.Add) and its own check of the written file
-// (WorldStory.Validate) on a story plugin, in an otherwise EMPTY world: no terrain, no scenery, no master.
+// (WorldStory.Validate) on a story plugin without scenery or the game master. Current help sources use
+// only the explicitly synthetic flat terrain described below; no real terrain is supplied.
 //
 //   WorldSliceBuilder --story-clone-check <TheLastMeridian.esp> <new-output-directory> [--damage <kind>]
 //
@@ -17,6 +18,8 @@ using System.Text.Json;
 // It is for a plugin built against a generated stand-in master (tools/papyrus_sim/test_greenwater_world_clone.py).
 // It shows that the cloning code keeps the bindings it must. It is NOT the exterior build: no placement, route,
 // collision or prop check of Program.cs runs here, and nothing it writes is a candidate artifact.
+// Current help-anchor sources additionally use a declared synthetic flat33x33 LAND
+// solely to run their real completion prerequisite; no game terrain is supplied.
 public static class StoryCloneCheck
 {
     static readonly string[] Damages={"greenwater-binding-removed","greenwater-binding-to-another-quest","greenwater-binding-as-alias",
@@ -126,8 +129,22 @@ public static class StoryCloneCheck
         world.SubCells.Add(block);block.Items.Add(sub);
         var cell=new Cell(mod.GetNextFormKey(),Fallout4Release.Fallout4){EditorID="TLM_WS_Clearing",Grid=new CellGrid{Point=new P2Int(0,0)}};
         sub.Items.Add(cell);
-        try{WorldStory.Add(mod,world,cell,template);WorldStory.CompleteReliefControls(mod,world,template);WorldStory.CompleteFourFlagsEntry(mod,world,template);}
+        try{WorldStory.Add(mod,world,cell,template);WorldStory.CompleteReliefControls(mod,world,template);WorldStory.CompleteFourFlagsEntry(mod,world,template);WorldStory.CompleteBlackLedgerEntry(mod,world,template);}
         catch(InvalidDataException e){Console.Error.WriteLine("REFUSED: "+e.Message);return 1;}
+        // Add intentionally defers help anchors until terrain exists. This
+        // isolated source fixture supplies synthetic zero heights solely for
+        // that prerequisite. Historical29 sources allocate no LAND here.
+        bool syntheticHelpAnchorTerrain=mod.Quests.Single(q=>q.EditorID=="TLM_WS_A1")
+            .VirtualMachineAdapter!.Scripts.Single(s=>s.Name=="TLM:Act1Walk")
+            .Properties.Any(p=>p.Name=="HelpAnchors");
+        if(syntheticHelpAnchorTerrain){
+            cell.Landscape=new Landscape(mod.GetNextFormKey(),Fallout4Release.Fallout4){
+                DATA=new byte[]{0x1D,0,0,0},
+                VertexHeightMap=new LandscapeVertexHeightMap{Offset=0,HeightMap=new Array2d<byte>(33,33,0)},
+                VertexNormals=new Array2d<P3UInt8>(33,33,new P3UInt8(0,0,127)),Textures=new()};
+            try{WorldStory.CompleteSheriffHelp(mod,world,cell,template);}
+            catch(InvalidDataException e){Console.Error.WriteLine("REFUSED synthetic help-anchor fixture: "+e.Message);return 1;}
+        }
         var plugin=Path.Combine(output,"TLMWorldSlice.esp");
         mod.BeginWrite.ToPath(plugin).WithNoLoadOrder().WithExtraIncludedMasters(ModKey.FromNameAndExtension("Fallout4.esm"),template.ModKey).Write();
         using var read=Fallout4Mod.CreateFromBinaryOverlay(plugin,Fallout4Release.Fallout4);
@@ -156,7 +173,8 @@ public static class StoryCloneCheck
                 lists=script.Properties.OfType<IScriptObjectListPropertyGetter>().ToDictionary(p=>p.Name,p=>p.Objects.Select(o=>Where(o.Object.FormKey)+" alias "+o.Alias).ToArray())};
         }
         Console.WriteLine(JsonSerializer.Serialize(new{
-            what="Story-cloning step only, on a story plugin in an empty world. Not the exterior build.",
+            what="Story-cloning step only; current help anchors use explicitly synthetic flat LAND. Not the exterior build.",
+            syntheticHelpAnchorTerrain,
             masters=read.ModHeader.MasterReferences.Select(m=>m.Master.ToString()).ToArray(),
             quests=read.Quests.Select(q=>q.EditorID).ToArray(),
             persistentReferences=persistent.Count,

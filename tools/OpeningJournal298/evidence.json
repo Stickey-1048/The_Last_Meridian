@@ -1,0 +1,66 @@
+{
+  "scope": "Unvoiced MQ01 stage10 CNAM only; fixed-parent owned source recipe",
+  "canonicalParentCommit": "4a11d302efa97db66bfa0b43930bfa943128c066",
+  "canonicalPath": "tools/PluginBuilder/Spec.cs",
+  "canonicalDelta": "One matching stage10 journal literal only; whole source inverse exact",
+  "inputs": {
+    "parentAddonSHA256": "A60A66C6833F33256C0A446CC3A6B91DA29404D5B9C99A336877B79F13549A31",
+    "mainSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+    "worldSHA256": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+    "parserSHA256": "85D57F27F0CCBAC73CE1A6F7714BA5A37A8D82C0A71A57DBD335F7702050635C"
+  },
+  "candidateSHA256": "09C1DA11679D2589AE905E507788A47CF3088C312EA01C569053D15CCB3F79F8",
+  "inverseSHA256": "A60A66C6833F33256C0A446CC3A6B91DA29404D5B9C99A336877B79F13549A31",
+  "questFormID": "0100081A",
+  "winningQuestRecordSHA256": "480829E58CCD5B102E5E97FA155056D6D3F59A7329F8E75687AC0512205F3C50",
+  "currentWinner": "Main only; pinned world and parent addon have no override",
+  "masterPrefix": {
+    "TheLastMeridian.esp": [
+      "Fallout4.esm"
+    ],
+    "TLMWorldSlice.esp": [
+      "Fallout4.esm",
+      "TheLastMeridian.esp"
+    ],
+    "TLMCommonwealthOpening141.esp": [
+      "Fallout4.esm",
+      "TheLastMeridian.esp",
+      "TLMWorldSlice.esp"
+    ]
+  },
+  "oldJournal": "The train is a ruin and you're alive. Whoever carried the line's mail didn't make it.",
+  "newJournal": "The wreck has stopped Gantt's journey, but his sealed dispatch still belongs with Sheriff Pritchard. Find the case beside Gantt and take it to Pritchard's cabin in Mercy Crossing. The maintenance ledger is separate, optional evidence.",
+  "newASCIICharacters": 234,
+  "headerCount": [
+    178,
+    179
+  ],
+  "nextIDUnchanged": "000008B1",
+  "localValidation": {
+    "optimizedForwardExact": true,
+    "optimizedInverseExact": true,
+    "wrongParentRefusedWithoutOutput": true,
+    "occupiedOverrideRefusedWithoutOutput": true,
+    "existingOutputRefusedUnchanged": true
+  },
+  "nativeJournalDisplayVerified": false,
+  "fullOpeningVerified": false,
+  "physicalWalkingVerified": false,
+  "audioVerified": false,
+  "freshNativeTrialClaimed": false,
+  "retention299": {
+    "status": "ACTUALLY INSTALLED; source-record readback only",
+    "manifestSHA256": "A111148FB7FE2EE084D8D29930CECF284CCD17A3AEF14849153FBFD61A84A47D",
+    "installationReceiptSHA256": "1B5D0D5D19EED246E87C6DC78E76C12B6D4C185258956609D5B4FA238FA91587",
+    "productFiles": 75,
+    "onlyAddonChanged": true,
+    "other74FilesUnchanged": true,
+    "profileSixUnchanged": true,
+    "protectedRegular555UnchangedNoAdditions": true,
+    "QAandStartupOff": true,
+    "gameAndManagersClosed": true,
+    "sourceRecordReadbackJournalOnly": true,
+    "journalNativeVisualVerified": false
+  },
+  "noLicensedAssetsCompiledScriptsSDKPrivateLogsDistributed": true
+}

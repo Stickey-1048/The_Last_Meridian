@@ -1569,7 +1569,7 @@ Function UseControl(int who)
 		If Near(Ref(Alias_BelowControl)) && Road().MineMark() == mineBefore
 			If answer == 0
 				RescueShift(false)
-			ElseIf answer == 1 && Road().MinePending() == 0
+			ElseIf answer == 1 && (Road().MinePending() == 0 || Road().MinePending() == 2)
 				MovePlayer(Ref(Alias_CageSurface))
 			ElseIf answer == 3
 				RescueShift(true)

@@ -25,6 +25,10 @@ int Property RequireStageDone = 0 Auto Const
 string[] Property ResolvedText Auto Const
 {Optional truthful feedback after the blocked stage; never changes an outcome.}
 
+string[] Property NotYetText Auto Const
+{Optional truthful feedback while RequireStageDone is not yet done: says what
+the thing is for and that it is optional. Shows text only; sets no stage.}
+
 int Property BlockIfStageDone = 0 Auto Const
 {If above 0, nothing happens once the owning quest has this stage done.}
 
@@ -40,6 +44,9 @@ Event OnActivate(ObjectReference akActionRef)
 		Return
 	EndIf
 	If RequireStageDone > 0 && !q.GetStageDone(RequireStageDone)
+		If NotYetText && NotYetText.Length > 0
+			Debug.MessageBox(NotYetText[0])
+		EndIf
 		Return
 	EndIf
 	int button = MessageToShow.Show()

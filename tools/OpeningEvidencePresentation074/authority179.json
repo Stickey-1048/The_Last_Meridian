@@ -1,0 +1,48 @@
+{
+  "ownedInputPins": {
+    "TheLastMeridian.esp": "37D8C5651E42B45C153FB5B6E0DDEA1710A27007E01CCD9030230B06BB84E00E",
+    "TLMWorldSlice.esp": "A4F0321BC451ABEA4A2EFD710A2522360344AD893A449B3B80BF7A01B594B3CD",
+    "TLMCommonwealthOpening141.esp": "234C5320D51E69273A37F047987A9E62D5C568596C388E56D2D739E1AA175833"
+  },
+  "members": [
+    {
+      "id": "001C93E7",
+      "winner": "Fallout4.esm",
+      "rawSHA256": "19EF7FCCC4B2117A8520C4EA1B949E4EB2669780C7C039038B62C6B8FB1E45BF",
+      "base": "000457C3",
+      "baseWinner": "Fallout4.esm",
+      "baseEditorId": "VineHanging02",
+      "baseModel": "Landscape\\Plants\\VineHanging02.nif",
+      "parentLabels": [
+        [
+          1145852503,
+          0
+        ],
+        [
+          60,
+          1
+        ],
+        [
+          4294901760,
+          4
+        ],
+        [
+          4294770690,
+          5
+        ],
+        [
+          56806,
+          6
+        ],
+        [
+          56806,
+          9
+        ]
+      ],
+      "flags": 0,
+      "action": "InitiallyDisabled override",
+      "currentMesh": 176306026
+    }
+  ],
+  "nativeMasterBytesNotExported": true
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "historical451 source-only two-record fixed-parent addon recipe",
+  "parent448AddonSHA256": "59A5ABF8C941BE91C2E66F6A6563A02944B3104557EE64550F255E18F157DBD0",
+  "combined451AddonSHA256": "71283DA0F71921A977C173A330AEC5A362DD6C22C5AF178CC7C816402A7403CF",
+  "independentTextChildSHA256": "EFB6105B6946CAE2051F7FC59DED6847F607B84BF9D58901716F86D733962158",
+  "independentSceneChildSHA256": "6107783E354F52D98037AAB08C9AC2586CE2BC0BB485A4B1242A6A9DB0987B73",
+  "mainSHA256": "C715B7C1BD70562A31065E915708CC6B067FC90D7D803806FF4AE3AE4DA008F2",
+  "worldSHA256": "E2D994DE1FACDAB92A1A64BA89296EC24831E19C1FA78BE4D2F7B57F2D357423",
+  "addedExistingMessageOverride": "01000860 DESC only",
+  "newOwnedReference": "030008BC",
+  "nativeBaseLocallyRequired": "0002F79B RockBoulder03",
+  "sourcePose": [
+    -88531.4453125,
+    72400,
+    7751.86474609375,
+    0,
+    0,
+    0.15000000596046448
+  ],
+  "sourceScale": 1.5,
+  "sourceFitNotNativeProof": true,
+  "textSourceReviewSHA256": "EC7B26983D10DF561C5BE3B2250C6E3C43FEE7763FC7B44E0F28E25C70990756",
+  "sceneSourceReviewSHA256": "729426E710A75CA5A816B5B36302BDE5C030BCD83FDF0ED999B3E15C8A1CF019",
+  "compositionSourceReviewSHA256": "CA31028ABFEAD3C479880A03DCDA2085ECD79A67266081A48730A61DD397878F",
+  "historicalRetention451": {
+    "manifestSHA256": "C1D434D5AE7B941DBBF53A3ECF6B3FF03E772AF0E521633D1E0FBE333D0FA3BC",
+    "resultSHA256": "45AD048DF25BC0EAF4837FD26AA85ACE0F2E4F85BB918F49D58F56D8A2BF8B15",
+    "files": 75,
+    "onlyAddonChanged": true,
+    "other74Unchanged": true,
+    "sixProfileFilesUnchanged": true,
+    "regularProtected556Unchanged": true,
+    "noGameLaunch": true
+  },
+  "newOptimizedCLI": {
+    "actualPublicLFParser": true,
+    "forwardExact": true,
+    "inverseExact": true,
+    "wrongParentRefused": true,
+    "occupiedOutputUnchanged": true,
+    "badParserRefusedBeforeImport": true
+  },
+  "geometryRerun": false,
+  "controllerOrSDKRerun": false,
+  "nativeCaptionOrSceneVerified": false,
+  "physicalWalkOrFullOpening": false,
+  "complete75FileReconstruction": false,
+  "assetsOrCompiledPayloadIncluded": false
+}

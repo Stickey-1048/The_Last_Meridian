@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base088SHA256": "E22977959F83B15280F82CC9C7CED04A319A9632F470ED73F741036A7DEA70F7",
+  "target093SHA256": "A7557399DD1325DE9F84580A5D0193F9274C5E27F62481AE57AFFB72B8698A1A",
+  "beforeBytes": 675893,
+  "afterBytes": 676220,
+  "templateFormKey": "000850:TLMCommonwealthOpening141.esp",
+  "templateRecordSHA256": "862F33C6E0B994C5A717AD16F6120984C179F1663BAB6F0439950971A710B808",
+  "beforeHeaderSHA256": "48F36C595E571DA70DE4D147763794C1D5B1D533074A9744409EBAAF12F41F21",
+  "afterHeaderSHA256": "A62D5FCEF3D011BD816EC0E388940DC3A1F9544E3708F09B7BB433CAF1984AA1",
+  "records": [
+    {
+      "formKey": "000887:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_WRECK093_LowerSpilledParcel",
+      "baseFormKey": "0211F7:Fallout4.esm",
+      "poseF32": [
+        -89306.0,
+        71522.0,
+        7463.759765625,
+        -0.24682161211967468,
+        -0.0551300048828125,
+        0.20000000298023224
+      ],
+      "scaleF32": 0.6499999761581421,
+      "recordSHA256": "05B862B8E7F8DB5192DFDD4803E79DE3FB64C6CDA60D4495B89822DCF34A23E7"
+    },
+    {
+      "formKey": "000888:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_WRECK093_UpperSmallParcel",
+      "baseFormKey": "0211F7:Fallout4.esm",
+      "poseF32": [
+        -89306.75,
+        71513.5546875,
+        7480.81787109375,
+        -0.24682161211967468,
+        -0.0551300048828125,
+        0.20000000298023224
+      ],
+      "scaleF32": 0.5,
+      "recordSHA256": "266DB540714FCE8E79BBDF4ED415BD5AFF8958A2546CCA89910B46F66ECEC16A"
+    },
+    {
+      "formKey": "000889:TLMCommonwealthOpening141.esp",
+      "editorId": "TLM_WRECK093_SalvageCask",
+      "baseFormKey": "0211F4:Fallout4.esm",
+      "poseF32": [
+        -89374.0,
+        71618.0,
+        7478.1416015625,
+        -0.17434419691562653,
+        0.06420496851205826,
+        -0.3499999940395355
+      ],
+      "scaleF32": 0.6499999761581421,
+      "recordSHA256": "DDCA4D29AEEE9F98C54BE9220B91A978B6C182A6133BDC916AB1E5842C2F0AA8"
+    }
+  ]
+}

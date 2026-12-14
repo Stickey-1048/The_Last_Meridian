@@ -35,3 +35,9 @@ docs/design/NIGHT_MAIL_STORY_001*.md text eol=lf
 docs/development/private-opening-050/bindings.json text eol=lf
 docs/development/private-opening-050/recording-metadata.json text eol=lf
 docs/development/private-opening-050/sdk-interfaces.json text eol=lf
+
+# Reviewed runtime metadata has canonical byte-level pins.
+docs/development/private-opening-059/*.json text eol=lf
+
+# Workshop derivation metadata is checked by its exact canonical byte hash.
+tools/AdaWorkshop231/workshop231.json text eol=lf

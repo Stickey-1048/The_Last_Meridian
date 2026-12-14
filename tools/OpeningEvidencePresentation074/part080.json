@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "plugin": "TLMCommonwealthOpening141.esp",
+  "base079SHA256": "E3EF2CC595A0D84357B59436A48CFF9769E1B98B7C9C2CAFB485BB751FC3FD84",
+  "target080SHA256": "F71C079C3149326729C72CF2DBA85D495C5E10FDBDE082F471BF5FAFF2D91759",
+  "bytes": 675893,
+  "record": {
+    "formKey": "000903:TLMWorldSlice.esp",
+    "recordType": "REFR",
+    "editorId": "TLM_WS_ST_BrakeShoes",
+    "fieldsChanged": [
+      "DATA.rotationX"
+    ],
+    "recordHeaderSHA256": "70169AC63A4BF1E53C2CD73B736225B513B6065BA663FF360DCAC1E4DF502ABD",
+    "beforeRecordSHA256": "A36F8DD7EF05EF3A7E1658A8347154AAF3FCFF64972605E4DC15EE73C4FBDA70",
+    "afterRecordSHA256": "D244C2C0A0E5F73295D34A701FD576BD341CA9D1CD9E4D01EF04D303B1CC458A",
+    "subrecordShape": [
+      [
+        "EDID",
+        21
+      ],
+      [
+        "NAME",
+        4
+      ],
+      [
+        "DATA",
+        24
+      ]
+    ],
+    "beforePoseF32": [
+      -89227.203125,
+      71411.25,
+      7487.48486328125,
+      1.3858011960983276,
+      0.06241881102323532,
+      0.0
+    ],
+    "afterPoseF32": [
+      -89227.203125,
+      71411.25,
+      7487.48486328125,
+      -0.18499518930912018,
+      0.06241881102323532,
+      0.0
+    ]
+  }
+}
