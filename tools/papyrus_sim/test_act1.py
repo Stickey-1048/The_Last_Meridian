@@ -1494,6 +1494,106 @@ class NextStepCueFromState(unittest.TestCase):
         self.assertNotIn(50, p.s.quests[self.MQ].done)
 
 
+class UnfinishedHelpSurvivesLoad(unittest.TestCase):
+    """Failed [Call for help] followed by a save load (stand-in only; not a Papyrus compile, not native).
+
+    Load sends OnPlayerLoadGame to the quest alias (MQ01.OnGameLoaded: epoch + 1, no actor moved)
+    and to Act1Walk's remote registration (releases a pending opening-voice owner). Both are sent."""
+
+    MQ = NextStepCueFromState.MQ
+    NO_COIN = NextStepCueFromState.NO_COIN
+    HOLD = NextStepCueFromState.HOLD
+    setUp = NextStepCueFromState.setUp
+    snapshot = NextStepCueFromState.snapshot
+    ask = NextStepCueFromState.ask
+    call_for_help = NextStepCueFromState.call_for_help
+    assert_unfinished_cue = NextStepCueFromState.assert_unfinished_cue
+
+    def load(self, p):
+        p.s.ref_event(p.s.player, "OnPlayerLoadGame", [], 0)
+        p.s.remote_event(p.s.player, "OnPlayerLoadGame", [])
+        p.pause()
+
+    def mq(self, p):
+        return p.s.quests[self.MQ].scripts[0]
+
+    def walk(self, p):
+        return p.s.quests["TLM_A1"].scripts[0]
+
+    def talk(self, p, boxes=None):
+        p.s.answers = dict(boxes or {})
+        p.s.walk_to(REF + "Pritchard")
+        p.s.press_activate(REF + "Pritchard")
+        p.pause()
+
+    def silent_ask(self, p, guide="GuideRoad"):
+        before = len(p.s.message_boxes)
+        p.s.walk_to(REF + guide)
+        p.s.press_activate(REF + guide)
+        p.pause()
+        return p.s.message_boxes[before:]
+
+    def suppressed_until_ready_then_unfinished(self, p):
+        walk = self.walk(p)
+        # Not ready: an opening-voice owner is pending for this player. The directions must stay silent.
+        walk.vars["openingvoicepending"] = True
+        walk.vars["openingvoiceplayer"] = p.s.player
+        # The registration RegisterForRemoteEvent in ShowOpeningRecording would have made.
+        p.s.n_scriptobject_registerforremoteevent(walk, walk, p.s.player, "OnPlayerLoadGame")
+        self.assertEqual(self.silent_ask(p), [], "the cue spoke while a load-owned request was pending")
+        self.load(p)
+        self.assertFalse(walk.vars["openingvoicepending"], "load released the pending owner")
+        self.assertEqual(self.mq(p).props["sheriffhelpepoch"], 1, "load advanced the help epoch")
+        self.assertTrue(walk.vars["helpreturndue"], "the unfinished visit survives the load")
+        self.assert_unfinished_cue(self.ask(p, "GuideRoad"))
+        self.assert_unfinished_cue(self.ask(p, "GuideMercy"))
+
+    def handoff(self, p):
+        p.s.answers = {MSG + "PritchardCase": [0], MSG + "DebriefMissed": [0], MSG + "DebriefSaved": [0], MSG + "DebriefEvaded": [0], BRIEF_HANDOFF: [0]}
+        p.s.walk_to(REF + "Pritchard")
+        p.s.press_activate(REF + "Pritchard")
+        p.pause()
+
+    def test_failed_approach_then_load_then_successful_return_then_separate_handoff(self):
+        p = Person(self, coin=self.NO_COIN)
+        self.call_for_help(p, "HelpApproach")
+        self.assertNotIn(31, p.s.quests[self.MQ].done)
+        self.suppressed_until_ready_then_unfinished(p)
+        stages = sorted(p.s.quests[self.MQ].done)
+        self.talk(p)                                      # his return is its own interaction
+        self.assertFalse(self.walk(p).vars["helpreturndue"])
+        self.assertFalse(self.mq(p).props["sheriffhelppending"])
+        self.assertEqual(sorted(p.s.quests[self.MQ].done), stages, "returning him sets no stage")
+        self.assertEqual(p.has("TLM_MISC_Dispatch"), 1)
+        text = self.ask(p, "GuideRoad")
+        self.assertNotIn("unfinished", text)
+        self.assertIn("take the dispatch to Sheriff Owen Pritchard", text)
+        self.handoff(p)                                   # only a separate interaction hands it over
+        self.assertIn(50, p.s.quests[self.MQ].done)
+        self.assertEqual([l for l in p.s.papyrus_log if l.startswith("error")], [])
+
+    def test_failed_return_then_load_then_failed_return_again_then_success_then_separate_handoff(self):
+        p = Person(self, coin=self.NO_COIN)
+        self.call_for_help(p, "HelpHome")
+        self.assertIn(31, p.s.quests[self.MQ].done)
+        self.suppressed_until_ready_then_unfinished(p)
+        stages = sorted(p.s.quests[self.MQ].done)
+        self.talk(p)                                      # failed return after the load
+        self.assertTrue(self.walk(p).vars["helpreturndue"])
+        self.assertIn("couldn't return to Mercy", p.s.notifications[-1])
+        self.assertEqual(sorted(p.s.quests[self.MQ].done), stages)
+        self.assert_unfinished_cue(self.ask(p, "GuideRoad"))
+        p.s.placed[REF + "HelpHome"].disabled = False     # road repaired
+        self.talk(p)
+        self.assertFalse(self.walk(p).vars["helpreturndue"])
+        self.assertIn("back at his cabin", p.s.notifications[-1])
+        self.assertNotIn(50, p.s.quests[self.MQ].done, "the return is not the hand-over")
+        self.assertNotIn("unfinished", self.ask(p, "GuideRoad"))
+        self.handoff(p)
+        self.assertIn(50, p.s.quests[self.MQ].done)
+        self.assertEqual([l for l in p.s.papyrus_log if l.startswith("error")], [])
+
+
 class OptionalEvidenceInteractablesSayWhy(unittest.TestCase):
     """Owner: TLM:MessageStageAlias (NotYetText, set in Spec.cs on the SQ01 NoticeBoard and Stove
     aliases). Before the evidence stage a Notice board / Stove used to do nothing at all. Stand-in
