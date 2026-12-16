@@ -1383,7 +1383,11 @@ class NextStepCueFromState(unittest.TestCase):
         p = Person(self, coin=self.NO_COIN)
         pose = lambda: (p.s.placed[REF + "Pritchard"].disabled, getattr(p.s.placed[REF + "Pritchard"], "cell", None))
         before = pose()
+        first_notice = len(p.s.notifications)
         self.call_for_help(p, "HelpApproach")
+        notices = p.s.notifications[first_notice:]
+        self.assertEqual(notices.count("You call toward Mercy for Sheriff Pritchard."), 1)
+        self.assertNotIn("You call toward Mercy. Pritchard comes to the wagon.", notices)
         self.assertEqual(pose(), before, "his pose did not change: the approach failed")
         self.assertNotIn(31, p.s.quests[self.MQ].done, "a failed approach saves nothing")
         first = self.ask(p, "GuideRoad")

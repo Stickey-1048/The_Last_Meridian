@@ -1626,7 +1626,7 @@ Function CallSheriffHelp()
  ; This explicit choice pauses the unattended hold-up deadline. Load invalidates
  ; this activation without moving anyone; another deliberate call may retry.
  HelpRoad().PauseForSheriffHelp()
- Debug.Notification("You call toward Mercy. Pritchard comes to the wagon.")
+ Debug.Notification("You call toward Mercy for Sheriff Pritchard.")
  HelpFade(true)
  helpReturnDue = true
  bool arrived = HelpMove(0,0,capturedEpoch)
