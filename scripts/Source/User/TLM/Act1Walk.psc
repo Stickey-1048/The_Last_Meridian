@@ -340,6 +340,33 @@ bool Function CanReadGuide()
 	Return begun && !quiet && !talking
 EndFunction
 
+bool Function CanRevisitBrakeOffer(Actor listener, Quest journal, Quest dispatchQuest)
+ ; The offer state is set before the reply. It proves neither a specific answer
+ ; nor acceptance. Only advertise a repeat conversation while it remains available.
+ int generation = inquiryEpoch
+ int voiceGeneration = openingVoiceEpoch
+ If inquiryState != 1 || generation <= 0 || inquiryBusy || inquiryRegisterEpoch >= 0 || openingVoicePending || openingVoiceInstance >= 0 || helpReturnDue || !CanReadGuide()
+  Return false
+ EndIf
+ If !listener || !journal || !dispatchQuest || journal != FirstBrakeInquiry || dispatchQuest != TLM_MQ01 || !DispatchItem || !InquiryBindings()
+  Return false
+ EndIf
+ TLM:MQ01Quest delivery = dispatchQuest as TLM:MQ01Quest
+ If !delivery || !dispatchQuest.GetStageDone(10) || !dispatchQuest.GetStageDone(20) || !dispatchQuest.GetStageDone(50) || !dispatchQuest.GetStageDone(60) || !delivery.DeliveryAcknowledged() || listener.GetItemCount(DispatchItem) != 0
+  Return false
+ EndIf
+ ; Dormant journal aliases need not be filled. Verify the original section actors.
+ Actor sheriff = InquiryActor(0)
+ Actor pike = InquiryActor(1)
+ If !sheriff || !pike || !InquiryActorAvailable(0) || !InquiryActorAvailable(1) || sheriff.IsInCombat() || pike.IsInCombat() || listener.IsDead() || listener.IsDisabled() || listener.IsInCombat()
+  Return false
+ EndIf
+ If journal.IsObjectiveDisplayed(10) || journal.IsObjectiveCompleted(10) || journal.IsObjectiveDisplayed(20) || journal.IsObjectiveCompleted(20) || journal.IsActive() || journal.IsCompleted() || journal.IsRunning()
+  Return false
+ EndIf
+ Return Game.GetPlayer() == listener && begun && !quiet && !talking && !helpReturnDue && inquiryState == 1 && inquiryEpoch == generation && !inquiryBusy && inquiryRegisterEpoch < 0 && !inquiryPlayer && !inquirySpeaker && openingVoiceEpoch == voiceGeneration && !openingVoicePending && openingVoiceInstance < 0
+EndFunction
+
 bool Function HelpVisitUnfinished()
 	{Read-only, for the directions only: an explicit Call for help was started and its
 	return has not finished. Says nothing about where Pritchard is: the flag is set

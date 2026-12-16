@@ -73,6 +73,8 @@ Event OnActivate(ObjectReference akActionRef)
 		next = "Next: ask Ada Pike in Mercy Crossing when the railway last bought brake shoes. Then bring her account to Pritchard at his cabin."
 	ElseIf inquiryStep == 2
 		next = "Next: return to Pritchard's cabin in Mercy Crossing. Report Ada's account by choosing 'That's what she told me.'"
+	ElseIf Exterior && Place == 3 && inquiryStep == 0 && walk.CanRevisitBrakeOffer(listener,inquiry,TLM_MQ01)
+		next = "The brake inquiry is optional. Talk to Pritchard again at his cabin about Ada's brake repairs. Choose 'I'll ask Ada.' to accept.\n\nTo travel, use the clipboards on the supply crate beside the weapons bench."
 	ElseIf TLM_MQ01.GetStageDone(60)
 		; NIGHT-MAIL-STORY-001 (its order): in this candidate Greenwater and Iron Junction are playable.
 		next = "Asking Pritchard about a road gives information; it does not start the journey. In Mercy Crossing, use the clipboards on the supply crate beside the weapons bench. 'Road to Iron Junction' offers 'Travel to Iron Junction'; 'Road to Greenwater' offers 'Travel to Greenwater'. Choose that destination's Travel button to leave Mercy. You can ask Pritchard about another road on a later visit."
