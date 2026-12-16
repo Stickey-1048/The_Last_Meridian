@@ -647,6 +647,7 @@ Function TalkDunmore(Actor speakerActor = None)
 		; "What if I help you?" The original 084A has the opposite button order.
 		; Only the versioned offer may authorize a deal. Missing or failed display declines.
 		Message offer693 = Game.GetFormFromFile(0x8DD,"TLMCommonwealthOpening141.esp") as Message
+		int offerEpoch = openingVoiceEpoch
 		int offerAnswer693 = -1
 		If offer693 && offer693 != SayDunmoreShare
 			offerAnswer693 = ShowLine(offer693)
@@ -658,6 +659,14 @@ Function TalkDunmore(Actor speakerActor = None)
 			; The share, if the deal is what the quest then made of it.
 			If Caps && Outcome() == OUT_EXPLOITED && TLM_G_CaravanMethod.GetValueInt() == METHOD_DEAL
 				Game.GetPlayer().AddItem(Caps, DEAL_SHARE)
+			EndIf
+		ElseIf offerAnswer693 == 0 && begun && talking && !quiet
+			; A refusal leaves the hold-up live. Only point back to the existing choice.
+			TLM:MQ01Quest offerRoad = HelpRoad()
+			If offerRoad && speakerActor && speakerActor == Alias_Dunmore.GetActorReference() && !speakerActor.IsDead() && !speakerActor.IsDisabled() && !speakerActor.IsInCombat() && !Game.GetPlayer().IsInCombat()
+				If TLM_MQ01.IsRunning() && !TLM_MQ01.GetStageDone(37) && !TLM_MQ01.GetStageDone(40) && offerRoad.ResolutionStagesSet() == 0 && offerRoad.IsLive() && !offerRoad.SheriffHelpPending && !helpReturnDue && offerEpoch == openingVoiceEpoch
+					Debug.Notification("Talk to Dunmore now for [Call for help].")
+				EndIf
 			EndIf
 		EndIf
 		; A27: "[Leave] No deal. I'm leaving." closes this menu without

@@ -28,6 +28,7 @@ from sim import SimError
 from test_act1 import MSG, REF, Person, need_act1_build
 from test_sim import PLUGIN, ROOT, SCRIPTS
 
+CUE = "Talk to Dunmore now for [Call for help]."
 HOLD = MSG + "DunmoreHold"
 # The five labels in the order the current script reads them: written out
 # here, as tools/DunmoreSafeChoices/check_world050.py writes them out for the
@@ -398,6 +399,7 @@ class TheFiveRoads(unittest.TestCase):
     def test_leave_is_peaceful(self):
         p = self.at_the_wagon()
         said = p.press("Dunmore", {"DunmoreHold": ["leave"]}, ["dunmore_talk", "walk_away_from_dunmore"])
+        self.assertNotIn(CUE, p.s.notifications)
         self.assertEqual(self.pressed(p, "leave"), "[Leave the caravan] I'm walking away.")
         self.assertEqual(said, ["DunmoreHold"])
         self.assertFalse(p.s.player_in_combat())
@@ -456,6 +458,7 @@ class TheFiveRoads(unittest.TestCase):
         self.assertEqual(self.pressed(p, "share"), "What if I help you?")
         self.assertEqual(said, ["DunmoreHold", "DunmoreOffer693", "DunmoreDeal"])
         self.assertIn(33, p.s.quests["TLM_MQ01"].done)
+        self.assertNotIn(CUE, p.s.notifications)
         self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=1", p.s.papyrus_log)
         self.assertEqual(p.has(p.caps), 20)
         self.assertFalse(p.s.player_in_combat())
@@ -590,6 +593,7 @@ class ShareQuestion689(unittest.TestCase):
                 if followup == 0:
                     answers["DunmoreOffer693"] = [followup]
                 p.press("Dunmore", answers, ["dunmore_refuse"])
+                self.assertEqual(p.s.notifications.count(CUE), int(followup == 0))
                 self.assertEqual(observed, [True])
                 self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=" + str(followup), p.s.papyrus_log)
                 self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
@@ -668,6 +672,7 @@ class VersionedOffer(unittest.TestCase):
                 said = p.press("Dunmore", {"DunmoreHold": ["share"]}, ["dunmore_refuse"])
                 self.assertEqual(reads, [(0x8DD, "TLMCommonwealthOpening141.esp")])
                 self.assertEqual(said, ["DunmoreHold"])
+                self.assertNotIn(CUE, s.notifications)
                 self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=-1", s.papyrus_log)
                 self.assertNotIn(33, s.quests["TLM_MQ01"].done)
                 self.assertEqual(p.has(p.caps), 0)
@@ -682,6 +687,79 @@ class VersionedOffer(unittest.TestCase):
             p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [0]}, ["dunmore_refuse"])
         self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
         self.assertEqual(p.has(p.caps), 0)
+
+
+class DeclineHint(unittest.TestCase):
+    def setUp(self):
+        need_act1_build(self)
+
+    def test_one_hint_same_timer_watch_objective_and_inventory(self):
+        p = Person(self, coin=NO_COIN)
+        p.to_the_ambush()
+        s = p.s
+        mq = s.quests["TLM_MQ01"]
+        def snapshot():
+            return (list(mq.done), dict(mq.displayed), dict(mq.completed_objectives), dict(s.player.inventory),
+                    s.timers[(id(mq.scripts[0]), 1)], list(s.distance_watches), list(s.fade_calls), p.g("TLM_G_CaravanOutcome"),
+                    p.g("TLM_G_CaravanMethod"), s.player_in_combat())
+        before = snapshot()
+        self.assertIn(30, mq.done)
+        self.assertTrue(s.timers and s.distance_watches)
+        seen = list(s.notifications)
+        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [0]}, ["dunmore_refuse"])
+        self.assertEqual(said, ["DunmoreHold", "DunmoreOffer693"])
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(s.notifications, seen + [CUE])
+        p.pause(4)
+        self.assertEqual(s.notifications, seen + [CUE])
+
+    def test_no_stale_hint_if_state_changes_during_offer(self):
+        for fault in (31, 32, 33, 34, 35, 37, 40, "missing30", "stopped", "resolved", "pending", "due",
+                      "load", "combat", "dead", "disabled"):
+            with self.subTest(fault=fault):
+                p = Person(self, coin=NO_COIN)
+                p.to_the_ambush()
+                s = p.s
+                mq = s.quests["TLM_MQ01"]
+                walk = s.quests["TLM_A1"].scripts[0]
+                actor = s.placed[REF + "Dunmore"]
+                def change(message):
+                    if message != pairing.OFFER:
+                        return
+                    if isinstance(fault, int):
+                        mq.done.append(fault)
+                    elif fault == "missing30":
+                        mq.done.remove(30)
+                    elif fault == "stopped":
+                        mq.running = False
+                    elif fault == "resolved":
+                        s.set_global("TLM_G_CaravanOutcome", 1)
+                    elif fault == "pending":
+                        mq.scripts[0].props["sheriffhelppending"] = True
+                    elif fault == "due":
+                        walk.vars["helpreturndue"] = True
+                    elif fault == "load":
+                        walk.vars["openingvoiceepoch"] += 1
+                    elif fault == "combat":
+                        actor.combat_target = s.player
+                    else:
+                        setattr(actor, fault, True)
+                s.on_box = change
+                s.answers = {HOLD: [p.hold["share"]], pairing.OFFER: [0]}
+                s.walk_to(REF + "Dunmore")
+                s.press_activate(REF + "Dunmore")
+                p.pause()
+                self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=0", s.papyrus_log)
+                self.assertNotIn(CUE, s.notifications)
+                self.assertEqual(p.has(p.caps), 0)
+
+    def test_no_mutation_in_hint(self):
+        for old, new in [("ElseIf offerAnswer693 == 0", "ElseIf offerAnswer693 != 1"),
+                         ("offerRoad.ResolutionStagesSet() == 0", "true"),
+                         ("offerEpoch == openingVoiceEpoch", "true"),
+                         ('Debug.Notification("' + CUE + '")', 'TLM_MQ01.SetStage(31)')]:
+            with self.subTest(old=old), self.assertRaises(PairingError):
+                pairing.script_actions(scripts_with((old, new)))
 
 
 if __name__ == "__main__":
