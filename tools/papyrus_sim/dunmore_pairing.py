@@ -250,6 +250,7 @@ def _offer_branch(code: str) -> bool:
     lines = [line.strip() for line in code.splitlines() if line.strip()]
     gate = [
         'Message offer693 = Game.GetFormFromFile(0x8DD,"TLMCommonwealthOpening141.esp") as Message',
+        "int offerEpoch = openingVoiceEpoch",
         "int offerAnswer693 = -1",
         "If offer693 && offer693 != SayDunmoreShare",
         "offerAnswer693 = ShowLine(offer693)",
@@ -259,10 +260,23 @@ def _offer_branch(code: str) -> bool:
         "ShowLine(SayDunmoreDeal)",
         "TLM_MQ01.SetStage(33)",
     ]
+    # The refusal may display one guarded hint. No other commands are allowed.
+    tail = [
+        'Game.GetPlayer().AddItem(Caps, DEAL_SHARE)',
+        'EndIf',
+        'ElseIf offerAnswer693 == 0 && begun && talking && !quiet',
+        'TLM:MQ01Quest offerRoad = HelpRoad()',
+        'If offerRoad && speakerActor && speakerActor == Alias_Dunmore.GetActorReference() && !speakerActor.IsDead() && !speakerActor.IsDisabled() && !speakerActor.IsInCombat() && !Game.GetPlayer().IsInCombat()',
+        'If TLM_MQ01.IsRunning() && !TLM_MQ01.GetStageDone(37) && !TLM_MQ01.GetStageDone(40) && offerRoad.ResolutionStagesSet() == 0 && offerRoad.IsLive() && !offerRoad.SheriffHelpPending && !helpReturnDue && offerEpoch == openingVoiceEpoch',
+        'Debug.Notification("Talk to Dunmore now for [Call for help].")',
+        'EndIf',
+        'EndIf',
+        'EndIf',
+    ]
     # Payment predicates have their own executable fault test in test_act1.
-    if (lines[:len(gate)] != gate or len(lines) != len(gate) + 4
+    if (lines[:len(gate)] != gate or len(lines) != len(gate) + len(tail) + 1
             or not lines[len(gate)].startswith("If Caps")
-            or lines[-3:] != ["Game.GetPlayer().AddItem(Caps, DEAL_SHARE)", "EndIf", "EndIf"]):
+            or lines[-len(tail):] != tail):
         raise PairingError("the versioned offer must select the deal only on explicit answer 1")
     return True
 
