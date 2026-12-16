@@ -684,7 +684,7 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def deal(self, coin=None):
         p = Person(self, coin=coin)
         p.to_the_ambush()
-        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
+        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [1], "DunmoreDeal": [0]}, ["dunmore_deal"])
         self.assertEqual((p.g("TLM_G_CaravanOutcome"), p.g("TLM_G_CaravanMethod")), (3, 1))
         self.assertEqual(p.has(p.caps), 20)
         self.assertEqual(p.s.placed[REF + "Wagon"].inventory, {})
@@ -721,8 +721,8 @@ class EveryRoadThroughTheChapter(unittest.TestCase):
     def refuse_share(self):
         p = Person(self)
         p.to_the_ambush()
-        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [1]}, ["dunmore_refuse"])
-        self.assertEqual(said, ["DunmoreHold", "DunmoreShare"])
+        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [0]}, ["dunmore_refuse"])
+        self.assertEqual(said, ["DunmoreHold", "DunmoreOffer693"])
         self.assertEqual(p.has(p.caps), 0)
         self.assertFalse(p.s.player_in_combat())
         self.assertNotIn(37, p.s.quests["TLM_MQ01"].done)
@@ -986,7 +986,7 @@ class WhatThePlayCatches(unittest.TestCase):
     def test_two_answers_the_wrong_way_round(self):
         scripts = changed_scripts("Act1Walk.psc", "If told == 0\n\t\t\tTLM_MQ01.SetStage(53)", "If told == 0\n\t\t\tTLM_MQ01.SetStage(54)")
         p = self.road(scripts)
-        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
+        p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [1], "DunmoreDeal": [0]}, ["dunmore_deal"])
         p.to_town()
         with self.assertRaises(AssertionError):
             p.hand_over("DebriefWitness", 0, "debrief_confess")
@@ -1053,7 +1053,7 @@ class WhatThePlayCatches(unittest.TestCase):
                 if message == MSG + "DunmoreDeal":
                     p.s.spawn(p.s.n_quest_setstage(mq, None, 31), "the wagon is saved meanwhile")
             p.s.on_box = meanwhile
-            p.s.answers = {MSG + "DunmoreHold": [p.hold["share"]], MSG + "DunmoreShare": [0], MSG + "DunmoreDeal": [0]}
+            p.s.answers = {MSG + "DunmoreHold": [p.hold["share"]], MSG + "DunmoreOffer693": [1], MSG + "DunmoreDeal": [0]}
             p.s.walk_to(REF + "Dunmore")
             p.s.press_activate(REF + "Dunmore")
             p.pause()

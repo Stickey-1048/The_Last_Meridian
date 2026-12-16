@@ -644,8 +644,15 @@ Function TalkDunmore(Actor speakerActor = None)
 		ShowLine(SayDunmoreTurns)
 		TLM_MQ01.SetStage(37)
 	ElseIf answer == 2
-		; "What kind of share?"
-		If ShowLine(SayDunmoreShare) == 0
+		; "What if I help you?" The original 084A has the opposite button order.
+		; Only the versioned offer may authorize a deal. Missing or failed display declines.
+		Message offer693 = Game.GetFormFromFile(0x8DD,"TLMCommonwealthOpening141.esp") as Message
+		int offerAnswer693 = -1
+		If offer693 && offer693 != SayDunmoreShare
+			offerAnswer693 = ShowLine(offer693)
+		EndIf
+		Debug.Trace("TLM_DUNMORE_OFFER ANSWER raw=" + offerAnswer693)
+		If offerAnswer693 == 1
 			ShowLine(SayDunmoreDeal)
 			TLM_MQ01.SetStage(33)
 			; The share, if the deal is what the quest then made of it.
