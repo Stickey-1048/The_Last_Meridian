@@ -4,7 +4,7 @@
 the message. The base plugin (tools/PluginBuilder/SpecAct1.cs) makes
 TLM_MSG_A1_DunmoreHold in one order; the world-slice build changes the caption
 (tools/WorldSliceBuilder/PrivateRoadVoices.cs, from
-tools/PrivateRoadVoices/audio-map.json) and then renames one button and puts
+tools/PrivateRoadVoices/audio-map.json) and then clarifies two buttons and puts
 the five in another order (tools/WorldSliceBuilder/DunmoreSafeChoices.cs). The
 current script is written for that second order. The stand-in's plugin
 description is of the base plugin, so a test of the current script against it
@@ -15,7 +15,7 @@ earlier world build and the game's master). This module is the explicit
 stand-in for those two steps ON THIS ONE MESSAGE, and it is checked rather than
 trusted:
 
-  * the old labels, the rename, the order and the caption are READ OUT of
+  * the old labels, the renames, the order and the caption are READ OUT of
     DunmoreSafeChoices.cs each time, not copied here; a file this cannot read
     exactly is refused;
   * the caption is made from audio-map.json the way PrivateRoadVoices.cs makes
@@ -60,6 +60,7 @@ LABEL_ACTION = {
     "[Leave] I'm walking away.": "leave",
     "[Leave the caravan] I'm walking away.": "leave",
     "What kind of share?": "share",
+    "What if I help you?": "share",
     "[Risk combat] Pritchard hangs road-takers. Leave.": "risk",
     "[Fight] Let them go.": "fight",
 }
@@ -139,7 +140,9 @@ def canonical(source: Path = REORDER_SOURCE) -> dict:
     text = source.read_text()
     caption = json.loads('"%s"' % _one(r'const string caption=' + _STRING + ';', text, "the caption"))
     old = _strings(_one(r'string\[\] old=\{(.*?)\};', text, "the old labels"))
-    place, renamed = _one(r'buttons\[(\d+)\]\.Text=' + _STRING + ';', text, "the rename")
+    renames = re.findall(r'buttons\[(\d+)\]\.Text=' + _STRING + ';', text)
+    if len(renames) != 2 or {int(place) for place, _ in renames} != {2, 3}:
+        raise PairingError("%s must clarify exactly the share and leave labels" % source.name)
     order = [int(x) for x in _one(r'int\[\] order=\{([0-9,]+)\};', text, "the order").split(",")]
     form = int(_one(r'new FormKey\(ModKey\.FromNameAndExtension\("TheLastMeridian\.esp"\),0x([0-9A-Fa-f]+)\)', text, "the form"), 16)
     edid = _one(r'm\.EditorID=="([A-Za-z0-9_]+)"', text, "the message's name")
@@ -148,9 +151,11 @@ def canonical(source: Path = REORDER_SOURCE) -> dict:
     if len(old) != 5 or sorted(order) != [0, 1, 2, 3, 4]:
         raise PairingError("%s does not put five buttons in an order of five" % source.name)
     new = list(old)
-    new[int(place)] = json.loads('"%s"' % renamed)
+    renamed = [(int(place), json.loads('"%s"' % words)) for place, words in renames]
+    for place, words in renamed:
+        new[place] = words
     return {"caption": caption, "old": old, "labels": [new[i] for i in order], "order": order,
-            "renamed": (int(place), json.loads('"%s"' % renamed))}
+            "renamed": next(r for r in renamed if r[0] == 3), "renames": renamed}
 
 
 def voiced_caption(source: Path = CAPTION_SOURCE) -> str:
@@ -190,7 +195,8 @@ def apply(description: dict, rule: dict = None, caption: str = None) -> dict:
     if not message.get("Box"):
         raise PairingError("%s is not a box with buttons" % MESSAGE)
     renamed = [dict(b) for b in buttons]
-    renamed[rule["renamed"][0]]["Text"] = rule["renamed"][1]
+    for place, words in rule["renames"]:
+        renamed[place]["Text"] = words
     message["Text"] = caption
     message["Buttons"] = [renamed[i] for i in rule["order"]]
     return message

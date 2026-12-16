@@ -32,7 +32,7 @@ HOLD = MSG + "DunmoreHold"
 # The five labels in the order the current script reads them: written out
 # here, as tools/DunmoreSafeChoices/check_world050.py writes them out for the
 # built file, so that a change to the builder's source shows as a failure.
-LABELS = ["[Call for help] Sheriff! Over here!", "[Leave the caravan] I'm walking away.", "What kind of share?",
+LABELS = ["[Call for help] Sheriff! Over here!", "[Leave the caravan] I'm walking away.", "What if I help you?",
           "[Risk combat] Pritchard hangs road-takers. Leave.", "[Fight] Let them go."]
 OLD = ["[Risk combat] Pritchard hangs road-takers. Leave.", "[Fight] Let them go.", "What kind of share?",
        "[Leave] I'm walking away.", "[Call for help] Sheriff! Over here!"]
@@ -136,13 +136,15 @@ class TheCopy(unittest.TestCase):
         message["Text"], message["Buttons"] = was["Text"], was["Buttons"]
         self.assertEqual(data, before)
 
-    def test_each_button_keeps_its_own_words_but_for_the_one_renamed(self):
+    def test_each_button_keeps_its_own_words_but_for_the_two_clarified(self):
         data = paired()
         new = pairing.labels(data)
         for place, old_place in enumerate([4, 3, 2, 0, 1]):
             if old_place == 3:
                 self.assertEqual((OLD[old_place], new[place]),
                                  ("[Leave] I'm walking away.", "[Leave the caravan] I'm walking away."))
+            elif old_place == 2:
+                self.assertEqual((OLD[old_place], new[place]), ("What kind of share?", "What if I help you?"))
             else:
                 self.assertEqual(new[place], OLD[old_place])
 
@@ -451,7 +453,7 @@ class TheFiveRoads(unittest.TestCase):
     def test_share_taken(self):
         p = self.at_the_wagon()
         said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
-        self.assertEqual(self.pressed(p, "share"), "What kind of share?")
+        self.assertEqual(self.pressed(p, "share"), "What if I help you?")
         self.assertEqual(said, ["DunmoreHold", "DunmoreShare", "DunmoreDeal"])
         self.assertIn(33, p.s.quests["TLM_MQ01"].done)
         self.assertFalse(p.s.player_in_combat())
@@ -544,6 +546,52 @@ class TheFiveRoads(unittest.TestCase):
     def test_no_road_shares_a_button(self):
         self.assertEqual(sorted(ROADS.values()), [0, 1, 2, 3, 4])
         self.assertEqual(Person(self).hold, ROADS)
+
+
+class ShareQuestion689(unittest.TestCase):
+    def setUp(self):
+        need_act1_build(self)
+
+    def test_question_rename_is_required_once_and_cannot_be_duplicated(self):
+        rename = 'buttons[2].Text="What if I help you?";'
+        for replacement in ("", rename + rename):
+            with self.subTest(replacement=replacement), self.assertRaises(PairingError):
+                pairing.canonical(source_with(rename, replacement))
+
+    def test_original_input_and_base_label_are_preserved_but_winning_label_is_a_question(self):
+        rule = pairing.canonical()
+        self.assertEqual(rule["old"], OLD)
+        self.assertEqual(pairing.labels(base()), OLD)
+        self.assertEqual(rule["renames"], [(3, "[Leave the caravan] I'm walking away."), (2, "What if I help you?")])
+        self.assertEqual(pairing.labels(paired())[2], "What if I help you?")
+        self.assertEqual(pairing.script_actions(SCRIPTS)[2], "share")
+
+    def test_question_does_not_commit_or_pay_before_explicit_followup_accept(self):
+        for followup in (1, -1):
+            with self.subTest(followup=followup):
+                p = Person(self, coin=NO_COIN)
+                p.to_the_ambush()
+                native = p.s.native
+                observed = []
+                caps = p.has(p.caps)
+                def hook(gs, obj, ctx, name, args, frame, line):
+                    if name.lower() == "show" and getattr(obj, "editor_id", None) == MSG + "DunmoreShare":
+                        observed.append(True)
+                        self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
+                        self.assertEqual(p.has(p.caps), caps)
+                        self.assertFalse(p.s.player_in_combat())
+                        if followup == -1:
+                            return -1  # Explicit failed-Show double, not an invalid button press.
+                    return (yield from native(gs, obj, ctx, name, args, frame, line))
+                p.s.native = hook
+                answers = {"DunmoreHold": ["share"]}
+                if followup >= 0:
+                    answers["DunmoreShare"] = [followup]
+                p.press("Dunmore", answers, ["dunmore_refuse"])
+                self.assertEqual(observed, [True])
+                self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
+                self.assertEqual(p.has(p.caps), caps)
+                self.assertFalse(p.s.player_in_combat())
 
 
 if __name__ == "__main__":

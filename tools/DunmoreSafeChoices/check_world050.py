@@ -1,7 +1,7 @@
 from pathlib import Path
 import struct,sys,hashlib,unittest,copy
 R=Path(__file__).resolve().parents[2];W=R.parent;sys.path.insert(0,str(R/'tools/SheriffWorld'));from raw import records
-BASE=W/'opening-visible-slope-finish-047/build/visible-slope-finish-world-001/TLMWorldSlice.esp';OUT=R/'build/dunmore-safe-choices-world-050-002/TLMWorldSlice.esp';OLD,_=records(BASE);NOW,_=records(OUT);ID=0x1000849;sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest().upper();LABELS=["[Call for help] Sheriff! Over here!","[Leave the caravan] I'm walking away.","What kind of share?","[Risk combat] Pritchard hangs road-takers. Leave.","[Fight] Let them go."]
+BASE=W/'opening-visible-slope-finish-047/build/visible-slope-finish-world-001/TLMWorldSlice.esp';OUT=R/'build/dunmore-safe-choices-world-050-002/TLMWorldSlice.esp';OLD,_=records(BASE);NOW,_=records(OUT);ID=0x1000849;sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest().upper();LABELS=["[Call for help] Sheriff! Over here!","[Leave the caravan] I'm walking away.","What if I help you?","[Risk combat] Pritchard hangs road-takers. Leave.","[Fight] Let them go."]
 def serialized(path,row):
  b=path.read_bytes();h=row['header'];i=b.index(h);return b[i:i+24+struct.unpack_from('<I',h,4)[0]]
 def restore():
@@ -23,7 +23,7 @@ class Checks(unittest.TestCase):
   self.assertEqual(len(NOW),900);self.assertEqual(set(NOW),set(OLD));self.assertEqual(restore(),BASE.read_bytes())
   for fid,q in OLD.items():
    if fid!=ID:self.assertEqual(serialized(OUT,NOW[fid]),serialized(BASE,q),hex(fid))
- def test_actual_order_only_leave_copy_and_recordedcaption_literal(self):
+ def test_actual_order_only_share_and_leave_copy_and_recordedcaption_literal(self):
   q=NOW[ID];check_message(q);self.assertEqual(q['parents'],OLD[ID]['parents']);self.assertEqual(q['header'][:4]+OLD[ID]['header'][4:8]+q['header'][8:],OLD[ID]['header']);self.assertEqual([len(x)for x in LABELS],[35,37,19,49,20]);self.assertLessEqual(len(LABELS[1]),48);self.assertEqual(struct.unpack('<fII',NOW[0]['tags'][b'HEDR'])[1:],(948,2945))
  def test_wrong_order_or_voicedcaption_mutants_refused(self):
   for mode in('order','caption'):
