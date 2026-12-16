@@ -29,6 +29,10 @@ trusted:
     each label says. A description and a script that do not agree are refused
     before anybody plays.
 
+The paired session also models the opening add-on's versioned 08DD offer
+in memory. Its legacy 084A stays unchanged. A stand-in cannot prove the
+shipping add-on's contents or make an absent add-on work in the game.
+
 It writes a copy. The base description, the recorded game runs and the tests
 that replay them are not touched and do not use this.
 
@@ -202,6 +206,67 @@ def apply(description: dict, rule: dict = None, caption: str = None) -> dict:
     return message
 
 
+# The optional opening add-on owns this form. It is never a master of the
+# base plugin. Model only its exact file-local lookup on a paired session.
+OFFER_FILE = "TLMCommonwealthOpening141.esp"
+OFFER_ID = 0x8DD
+OFFER = "TLM_MSG_A1_DunmoreOffer693"
+OFFER_LABELS = ("[Leave] No deal. I'm leaving.", "[Help rob the wagon] Take the share.")
+
+
+def offer_buttons(description: dict) -> list:
+    """Derive a private copy from the unchanged base offer. No base writes."""
+    legacy = "TLM_MSG_A1_DunmoreShare"
+    key = "00084A:TheLastMeridian.esp"
+    rows = [m for m in description["Messages"] if m.get("EditorId") == legacy or m.get("FormKey") == key]
+    expected = [{"Text": text, "Conditions": []} for text in OFFER_LABELS]
+    if (len(rows) != 1 or rows[0].get("EditorId") != legacy or rows[0].get("FormKey") != key
+            or rows[0].get("Box") is not True or rows[0].get("Buttons") != expected[::-1]):
+        raise PairingError("expected the original unconditional, accept-first 084A offer")
+    return copy.deepcopy(rows[0]["Buttons"][::-1])
+
+
+def _offer_lookup(session):
+    from sim import Message
+
+    if OFFER in session.forms or OFFER_FILE in session.plugin.get("Masters", []):
+        raise PairingError("ambiguous opening offer in the base description")
+    offer = Message(OFFER, True, offer_buttons(session.plugin))
+    lookup = session.g_game_getformfromfile
+
+    def resolve(form_id, filename):
+        if form_id == OFFER_ID and filename == OFFER_FILE:
+            return offer
+        return lookup(form_id, filename)
+
+    session.g_game_getformfromfile = resolve
+    return offer
+
+
+def _offer_branch(code: str) -> bool:
+    """The guarded single Show and positive decision must enclose stage 33."""
+    if "offer693" not in code and "SayDunmoreShare" not in code:
+        return False
+    lines = [line.strip() for line in code.splitlines() if line.strip()]
+    gate = [
+        'Message offer693 = Game.GetFormFromFile(0x8DD,"TLMCommonwealthOpening141.esp") as Message',
+        "int offerAnswer693 = -1",
+        "If offer693 && offer693 != SayDunmoreShare",
+        "offerAnswer693 = ShowLine(offer693)",
+        "EndIf",
+        'Debug.Trace("TLM_DUNMORE_OFFER ANSWER raw=" + offerAnswer693)',
+        "If offerAnswer693 == 1",
+        "ShowLine(SayDunmoreDeal)",
+        "TLM_MQ01.SetStage(33)",
+    ]
+    # Payment predicates have their own executable fault test in test_act1.
+    if (lines[:len(gate)] != gate or len(lines) != len(gate) + 4
+            or not lines[len(gate)].startswith("If Caps")
+            or lines[-3:] != ["Game.GetPlayer().AddItem(Caps, DEAL_SHARE)", "EndIf", "EndIf"]):
+        raise PairingError("the versioned offer must select the deal only on explicit answer 1")
+    return True
+
+
 # ------------------------------------------------------------ the script
 
 _BRANCH = re.compile(r'^\s*(?:Else)?If answer == (\d+)\b(.*)$')
@@ -224,7 +289,7 @@ def script_actions(scripts: Path) -> dict:
         end = starts[n + 1][0] if n + 1 < len(starts) else len(lines) - 1
         code = "\n".join(l.split(";")[0] for l in lines[at + 1:end])
         coin, turns, fight = "Coin()" in code, "ShowLine(SayDunmoreTurns)" in code, "SetStage(37)" in code
-        share, sheriff = "ShowLine(SayDunmoreShare)" in code, "CallSheriffHelp()" in code
+        share, sheriff = _offer_branch(code), "CallSheriffHelp()" in code
         if coin and turns and fight and "ShowLine(SayDunmoreBreaks)" in code and "SetStage(31)" in code and not (share or sheriff):
             action = "risk"
         elif turns and fight and not (coin or share or sheriff or "SetStage(31)" in code):
@@ -296,11 +361,15 @@ def guard(session, hold: dict):
     through the person's press(), by the message's full name, or was put
     straight into the session's answers. sim.py is not changed: the session
     looks its natives up by name, on itself."""
+    offer = _offer_lookup(session)
     show = session.n_message_show
 
     def guarded_show(message, context, *floats):
         if message.editor_id == MESSAGE:
             check_waiting(session.answers.get(MESSAGE), hold)
+        if message.editor_id == OFFER:
+            if message is not offer or not message.box or message.buttons != offer_buttons(session.plugin):
+                raise PairingError("the versioned offer must have Leave first and explicit acceptance second")
         return show(message, context, *floats)
 
     session.n_message_show = guarded_show

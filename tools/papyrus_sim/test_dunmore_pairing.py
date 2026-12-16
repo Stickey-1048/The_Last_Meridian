@@ -452,16 +452,18 @@ class TheFiveRoads(unittest.TestCase):
 
     def test_share_taken(self):
         p = self.at_the_wagon()
-        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [0], "DunmoreDeal": [0]}, ["dunmore_deal"])
+        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [1], "DunmoreDeal": [0]}, ["dunmore_deal"])
         self.assertEqual(self.pressed(p, "share"), "What if I help you?")
-        self.assertEqual(said, ["DunmoreHold", "DunmoreShare", "DunmoreDeal"])
+        self.assertEqual(said, ["DunmoreHold", "DunmoreOffer693", "DunmoreDeal"])
         self.assertIn(33, p.s.quests["TLM_MQ01"].done)
+        self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=1", p.s.papyrus_log)
+        self.assertEqual(p.has(p.caps), 20)
         self.assertFalse(p.s.player_in_combat())
 
     def test_share_asked_about_and_turned_down(self):
         p = self.at_the_wagon()
-        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreShare": [1]}, ["dunmore_refuse"])
-        self.assertEqual(said, ["DunmoreHold", "DunmoreShare"])
+        said = p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [0]}, ["dunmore_refuse"])
+        self.assertEqual(said, ["DunmoreHold", "DunmoreOffer693"])
         for stage in (31, 33, 37):
             self.assertNotIn(stage, p.s.quests["TLM_MQ01"].done)
         self.assertFalse(p.s.player_in_combat())
@@ -567,7 +569,7 @@ class ShareQuestion689(unittest.TestCase):
         self.assertEqual(pairing.script_actions(SCRIPTS)[2], "share")
 
     def test_question_does_not_commit_or_pay_before_explicit_followup_accept(self):
-        for followup in (1, -1):
+        for followup in (0, -1, 2):
             with self.subTest(followup=followup):
                 p = Person(self, coin=NO_COIN)
                 p.to_the_ambush()
@@ -575,23 +577,111 @@ class ShareQuestion689(unittest.TestCase):
                 observed = []
                 caps = p.has(p.caps)
                 def hook(gs, obj, ctx, name, args, frame, line):
-                    if name.lower() == "show" and getattr(obj, "editor_id", None) == MSG + "DunmoreShare":
+                    if name.lower() == "show" and getattr(obj, "editor_id", None) == MSG + "DunmoreOffer693":
                         observed.append(True)
                         self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
                         self.assertEqual(p.has(p.caps), caps)
                         self.assertFalse(p.s.player_in_combat())
-                        if followup == -1:
-                            return -1  # Explicit failed-Show double, not an invalid button press.
+                        if followup != 0:
+                            return followup  # Failed or malformed Show result, not a button press.
                     return (yield from native(gs, obj, ctx, name, args, frame, line))
                 p.s.native = hook
                 answers = {"DunmoreHold": ["share"]}
-                if followup >= 0:
-                    answers["DunmoreShare"] = [followup]
+                if followup == 0:
+                    answers["DunmoreOffer693"] = [followup]
                 p.press("Dunmore", answers, ["dunmore_refuse"])
                 self.assertEqual(observed, [True])
+                self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=" + str(followup), p.s.papyrus_log)
                 self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
                 self.assertEqual(p.has(p.caps), caps)
                 self.assertFalse(p.s.player_in_combat())
+
+
+class VersionedOffer(unittest.TestCase):
+    def setUp(self):
+        need_act1_build(self)
+
+    def test_leave_first_copy_and_legacy_untouched(self):
+        data = base()
+        before = copy.deepcopy(data)
+        buttons = pairing.offer_buttons(data)
+        self.assertEqual([b["Text"] for b in buttons], [
+            "[Leave] No deal. I'm leaving.", "[Help rob the wagon] Take the share."])
+        self.assertTrue(all(b["Conditions"] == [] for b in buttons))
+        buttons[0]["Text"] = "changed copy"
+        self.assertEqual(data, before)
+        self.assertEqual((pairing.OFFER_FILE, pairing.OFFER_ID, pairing.OFFER),
+                         ("TLMCommonwealthOpening141.esp", 0x8DD, MSG + "DunmoreOffer693"))
+
+    def test_legacy_drift_is_refused(self):
+        for defect in ("key", "id", "box", "duplicate", "reversed", "condition", "label", "missing"):
+            with self.subTest(defect=defect):
+                data = base()
+                item, = [m for m in data["Messages"] if m["EditorId"] == MSG + "DunmoreShare"]
+                if defect == "key":
+                    item["FormKey"] = "00084B:TheLastMeridian.esp"
+                elif defect == "id":
+                    item["EditorId"] += "_other"
+                elif defect == "box":
+                    item["Box"] = False
+                elif defect == "duplicate":
+                    data["Messages"].append(copy.deepcopy(item))
+                elif defect == "reversed":
+                    item["Buttons"].reverse()
+                elif defect == "condition":
+                    item["Buttons"][0]["Conditions"] = ["hidden"]
+                elif defect == "label":
+                    item["Buttons"][1]["Text"] = "yes"
+                else:
+                    del item["Buttons"][0]
+                with self.assertRaises(PairingError):
+                    pairing.offer_buttons(data)
+
+    def test_unguarded_or_mispaired_caller_is_refused(self):
+        for old, new in [
+                ('0x8DD,"TLMCommonwealthOpening141.esp"', '0x84A,"TheLastMeridian.esp"'),
+                ("If offer693 && offer693 != SayDunmoreShare", "If offer693"),
+                ("int offerAnswer693 = -1", "int offerAnswer693 = 1"),
+                ("If offerAnswer693 == 1", "If offerAnswer693 == 0"),
+                ("If offerAnswer693 == 1", "If offerAnswer693 != 0"),
+                ("ShowLine(offer693)", "ShowLine(SayDunmoreShare)"),
+                ("ShowLine(offer693)", "ShowLine(offer693)\n\t\t\tShowLine(offer693)"),
+                ("If offerAnswer693 == 1", "TLM_MQ01.SetStage(33)\n\t\tIf offerAnswer693 == 1")]:
+            with self.subTest(old=old, new=new), self.assertRaises(PairingError):
+                pairing.script_actions(scripts_with((old, new)))
+
+    def test_no_fallback_for_absent_wrong_type_or_legacy_form(self):
+        for kind in ("missing", "wrong_type", "legacy"):
+            with self.subTest(kind=kind):
+                p = Person(self, coin=NO_COIN)
+                p.to_the_ambush()
+                s = p.s
+                wrong = {"missing": None, "wrong_type": s.player,
+                         "legacy": s.forms[MSG + "DunmoreShare"]}[kind]
+                reads = []
+
+                def lookup(form_id, filename):
+                    reads.append((form_id, filename))
+                    return wrong
+
+                s.g_game_getformfromfile = lookup
+                said = p.press("Dunmore", {"DunmoreHold": ["share"]}, ["dunmore_refuse"])
+                self.assertEqual(reads, [(0x8DD, "TLMCommonwealthOpening141.esp")])
+                self.assertEqual(said, ["DunmoreHold"])
+                self.assertIn("TLM_DUNMORE_OFFER ANSWER raw=-1", s.papyrus_log)
+                self.assertNotIn(33, s.quests["TLM_MQ01"].done)
+                self.assertEqual(p.has(p.caps), 0)
+                self.assertFalse(s.player_in_combat())
+
+    def test_versioned_form_must_keep_the_paired_order_at_display(self):
+        p = Person(self, coin=NO_COIN)
+        p.to_the_ambush()
+        offer = p.s.g_game_getformfromfile(0x8DD, "TLMCommonwealthOpening141.esp")
+        offer.buttons.reverse()
+        with self.assertRaises(PairingError):
+            p.press("Dunmore", {"DunmoreHold": ["share"], "DunmoreOffer693": [0]}, ["dunmore_refuse"])
+        self.assertNotIn(33, p.s.quests["TLM_MQ01"].done)
+        self.assertEqual(p.has(p.caps), 0)
 
 
 if __name__ == "__main__":
