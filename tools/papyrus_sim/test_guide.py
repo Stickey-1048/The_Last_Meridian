@@ -137,7 +137,7 @@ class DemoGuide(unittest.TestCase):
                          {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox',
                           'IsRunning', 'IsCompleted', 'IsObjectiveDisplayed', 'IsObjectiveCompleted',
                           'InquiryLoadOwned', 'OpeningLoadOwned', 'InquiryMarkerBindings',
-                          'HelpVisitUnfinished'})
+                          'HelpVisitUnfinished', 'CanRevisitBrakeOffer'})
         a1 = next(q for q in self.data['Quests'] if q['EditorId'] == 'TLM_A1')
         guides = a1['Aliases'][33:36]
         old_prefix = ['Marshal', 'Dispatch', 'Revolver', 'Journal', 'Ledger', 'BrakeShoes', 'DrawBar',
@@ -155,6 +155,96 @@ class DemoGuide(unittest.TestCase):
         activators = {a['EditorId']: a for a in self.data['Records']}
         for name in ('GuideWreck', 'GuideRoad', 'GuideMercy'):
             self.assertIn('Demo guide', activators['TLM_ACTI_' + name]['Name'])
+
+    def test_brake_offer_predicate_only_reads_state(self):
+        import re
+        source = (SCRIPTS / 'Act1Walk.psc').read_text()
+        start = 'bool Function CanRevisitBrakeOffer('
+        self.assertEqual(source.count(start), 1)
+        body = source.split(start, 1)[1].split('EndFunction', 1)[0]
+        body = '\n'.join(line.split(';', 1)[0] for line in body.splitlines())
+        self.assertEqual(set(re.findall(r'\b(\w+)\(', body)),
+                         {'CanReadGuide', 'InquiryBindings', 'GetStageDone', 'DeliveryAcknowledged',
+                          'GetItemCount', 'InquiryActor', 'InquiryActorAvailable', 'IsInCombat',
+                          'IsDead', 'IsDisabled', 'IsObjectiveDisplayed', 'IsObjectiveCompleted',
+                          'IsActive', 'IsCompleted', 'IsRunning', 'GetPlayer'})
+        for line in body.splitlines():
+            if re.search(r'(?<![=!<>])=(?!=)', line):
+                self.assertRegex(line, r'^\s*(int|Actor|TLM:MQ01Quest) \w+ = ')
+
+    def test_deferred_brake_offer_can_be_found_without_starting_it(self):
+        """Project the exterior bindings, then earn each conversation through actual script calls."""
+        import json
+        from pathlib import Path
+        from sim import Quest, Alias, Message
+
+        root = Path(__file__).resolve().parents[2]
+        spec = json.loads((root / 'tools/FirstBrakeInquiry/contract.json').read_bytes())
+        p = Person(self, coin=99)
+        s = p.s
+        owner = s.quests['TLM_A1'].scripts[0]
+        quest = spec['quest']
+        j = Quest({'EditorId': quest['editorId'], 'Flags': ['WarnOnAliasFillFailure'],
+                   'Stages': [], 'Objectives': [{'Index': row['id']} for row in quest['objectives']]})
+        for row in quest['aliases']:
+            alias = Alias(j, {'Id': row['id'], 'Name': row['name'], 'Flags': row['flags']})
+            alias.ref = s.placed[REF + row['name']]
+            j.aliases[row['id']] = alias
+        self.assertNotIn(j.editor_id, s.quests)
+        s.quests[j.editor_id] = s.forms[j.editor_id] = j
+        j.active = False
+        owner.props.update(firstbrakeinquiry=j, blackledgeroriginalsheriff=s.placed[REF + 'Pritchard'],
+                           openingoriginalpike=s.placed[REF + 'Pike'])
+        for msg in spec['messages']:
+            key = msg['property']
+            owner.props[key.lower()] = Message('TLM_MSG_' + key, True, [
+                {'Text': button, 'Conditions': []} for button in msg['buttons']])
+        for alias in s.quests['TLM_A1'].aliases.values():
+            if alias.name in ('GuideMercy', 'GuideWreck', 'GuideRoad'):
+                alias.scripts[0].props['exterior'] = True
+        original = s.native
+
+        def native(gs, obj, ctx, name, args, frame, line):
+            if obj is j:
+                if name.lower() == 'setactive':
+                    j.active = args[0]
+                    return
+                if name.lower() == 'isactive':
+                    return j.active
+            return (yield from original(gs, obj, ctx, name, args, frame, line))
+
+        def snapshot():
+            return (list(s.quests['TLM_MQ01'].done), dict(s.player.inventory),
+                    owner.vars['inquirystate'], j.running, j.active, j.completed,
+                    dict(j.displayed), dict(j.completed_objectives))
+
+        s.native = native
+        p.to_the_ambush()
+        p.press('Dunmore', {'DunmoreHold': ['leave']}, ['dunmore_talk', 'walk_away_from_dunmore'])
+        p.wait(95, 'evade_timer')
+        p.to_town()
+        offer = 'TLM_MSG_SayInquiryOfferDead'
+        p.press('Pritchard', {'PritchardCase': [0], 'DebriefEvaded': [0]},
+                ['pritchard_handover', 'debrief_admit', 'pritchard_handoff'], boxes={offer: [1]})
+        self.assertEqual(owner.vars['inquirystate'], 1)
+        self.assertFalse(j.running or j.active)
+        for answer in (1, 0):
+            before = snapshot()
+            hint = self.read(p, 'GuideMercy')
+            self.assertIn("Talk to Pritchard again", hint)
+            self.assertIn("Choose 'I'll ask Ada.'", hint)
+            self.assertIn("clipboards on the supply crate", hint)
+            for place in ('GuideRoad', 'GuideWreck'):
+                self.assertNotIn("I'll ask Ada.", self.read(p, place))
+            self.assertEqual(before, snapshot())
+            p.press('Pritchard', boxes={offer: [answer]})
+        self.assertTrue(j.running and j.active and j.displayed[10] and not j.displayed[20])
+        before = snapshot()
+        hint = self.read(p, 'GuideMercy')
+        self.assertIn('ask Ada Pike', hint)
+        self.assertNotIn("I'll ask Ada.", hint)
+        self.assertEqual(before, snapshot())
+        self.assertFalse([line for line in s.papyrus_log if line.startswith('error')])
 
 if __name__ == '__main__':
     unittest.main()
