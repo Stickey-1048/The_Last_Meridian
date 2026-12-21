@@ -136,7 +136,8 @@ class DemoGuide(unittest.TestCase):
         self.assertEqual(set(re.findall(r'\.(\w+)\(', source)),
                          {'GetPlayer', 'CanReadGuide', 'GetStageDone', 'MessageBox',
                           'IsRunning', 'IsCompleted', 'IsObjectiveDisplayed', 'IsObjectiveCompleted',
-                          'InquiryLoadOwned', 'OpeningLoadOwned', 'InquiryMarkerBindings'})
+                          'InquiryLoadOwned', 'OpeningLoadOwned', 'InquiryMarkerBindings',
+                          'HelpVisitUnfinished'})
         a1 = next(q for q in self.data['Quests'] if q['EditorId'] == 'TLM_A1')
         guides = a1['Aliases'][33:36]
         old_prefix = ['Marshal', 'Dispatch', 'Revolver', 'Journal', 'Ledger', 'BrakeShoes', 'DrawBar',
