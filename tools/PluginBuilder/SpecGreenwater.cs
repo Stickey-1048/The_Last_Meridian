@@ -128,7 +128,7 @@ public static class Greenwater
 
     // ------------------------------------------------------------------ UI
     // This build speaking, never a character. In square brackets on the screen.
-    public const string UiTravelName = "Greenwater story test";
+    public const string UiTravelName = "Road to Greenwater";
     // NIGHT-MAIL-STORY-001: in the composed candidate two roads are playable. The 016b source keeps the one-road wording.
     public const string UiOnlyGreenwater = "Three roads are playable. Four Flags entry is available after the first section.";
     public const string UiRoadComplete = "Greenwater road complete. The other roads and Four Flags entry remain available.";

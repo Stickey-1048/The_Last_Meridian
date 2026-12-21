@@ -1098,8 +1098,10 @@ class AtMercy(unittest.TestCase):
                          ["Mercy briefing. Three roads and the qualified Four Flags entry are available.",
                           "Mercy briefing complete. Three roads and qualified Four Flags entry remain available."])
         guide = (SCRIPTS / "Act1Guide.psc").read_text()
-        self.assertIn("Asking Pritchard about a road gives information; it does not start the journey. In Mercy Crossing, use the clipboards on the supply crate beside the weapons bench. 'Road to Iron Junction' offers 'Travel to Iron Junction'; 'Greenwater story test' offers 'Travel to Greenwater'. Choose that destination's Travel button to leave Mercy. You can ask Pritchard about another road on a later visit.", guide)
+        self.assertIn("Asking Pritchard about a road gives information; it does not start the journey. In Mercy Crossing, use the clipboards on the supply crate beside the weapons bench. 'Road to Iron Junction' offers 'Travel to Iron Junction'; 'Road to Greenwater' offers 'Travel to Greenwater'. Choose that destination's Travel button to leave Mercy. You can ask Pritchard about another road on a later visit.", guide)
         self.assertNotIn("are not implemented here", guide)
+        travel = next(r for r in json.loads(PLUGIN.read_text())["Records"] if r["EditorId"] == "TLM_ACTI_GW_Travel")
+        self.assertEqual(travel["Name"], "Road to Greenwater")
 
     def test_scenario_twelve_meets_none_of_it(self):
         from sim import run_scenario

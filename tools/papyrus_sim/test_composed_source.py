@@ -75,8 +75,9 @@ class CurrentComposition(unittest.TestCase):
         now=json.loads(candidate.MANIFEST.read_text())
         self.assertEqual(now['sourceTextSha256'],old['sourceTextSha256']);self.assertEqual(now['runtimeSelection'],old['runtimeSelection'])
     def test_default_master_preserves_all_legacy_ids_and_appends_only_four_new_statics(self):
-        from composed_test_contexts import context,FD7
-        old=context(FD7)/'build/composed-own/Fallout4.esm';now=ROOT/'build/composed/Fallout4.esm'
+        from composed_test_contexts import context,FD7,AFTERMATH_BASE
+        # This prefix oracle predates current native-ID donor fixtures.
+        old=context(FD7)/'build/composed-own/Fallout4.esm';now=context(AFTERMATH_BASE)/'build/composed-own/Fallout4.esm'
         legacy_master_prefix(old.read_bytes(),now.read_bytes())
         with self.assertRaises(AssertionError):legacy_master_prefix(old.read_bytes(),bad_constructor_master('default'))
     def test_declared_floor_variants_remain_actual_synthetic_missing_and_bad_width_inputs(self):
